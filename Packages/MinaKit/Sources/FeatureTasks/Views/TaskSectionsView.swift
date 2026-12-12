@@ -95,6 +95,7 @@ public struct TaskSectionsView: View {
         ForEach(tasks) { task in
             TaskRow(task: task, listName: listNames[task.id], status: statuses[task.id]) { onToggle(task) }
                 .tag(task.id)
+                .draggable(TaskDrag.payload(task.id))
                 .contextMenu {
                     Button(task.isDone ? "Mark as Not Done" : "Mark as Done") { onToggle(task) }
                     Divider()

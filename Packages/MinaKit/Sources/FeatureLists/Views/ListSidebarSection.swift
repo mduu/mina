@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Sidebar entries for groups and their lists. Pure: data in, closures out; selection by tag `SidebarItem.list`.
 /// A list moves into a group by dragging it onto the group (its title or one of its lists), out of every group by
-/// dragging it onto *Lists*, or with *Move to Group* in its context menu.
+/// dragging it onto *Lists*, or with *Move to Group* in its context menu. Tasks dropped on a list move into it.
 public struct ListSidebarSection: View {
     let groups: [ListGroup]
     let lists: [TaskList]
@@ -83,6 +83,12 @@ public struct ListSidebarSection: View {
             .badge(counts[list.id] ?? 0)
             .tag(SidebarItem.list(list.id))
             .draggable(SidebarDrag.list(list.id).payload)
+            .dropDestination(for: String.self) { items, _ in
+                let tasks = TaskDrag.taskIDs(items)
+                guard !tasks.isEmpty else { return false }
+                actions.moveTasks(tasks, .list(list.id))
+                return true
+            }
             .contextMenu {
                 Button("List Settings…") { actions.listSettings(list) }
                 if !groups.isEmpty {
@@ -123,13 +129,16 @@ public struct ListSidebarActions {
     public var placeGroup: (ItemID, Int) -> Void
     public var deleteList: (TaskList) -> Void
     public var deleteGroup: (ListGroup) -> Void
+    /// Moves dragged tasks into a list.
+    public var moveTasks: ([ItemID], ListRef) -> Void
 
     public init(
         listSettings: @escaping (TaskList) -> Void = { _ in }, groupSettings: @escaping (ListGroup) -> Void = { _ in },
         move: @escaping (TaskList, ItemID?) -> Void = { _, _ in },
         placeLists: @escaping ([ItemID], ItemID?, Int) -> Void = { _, _, _ in },
         placeGroup: @escaping (ItemID, Int) -> Void = { _, _ in }, deleteList: @escaping (TaskList) -> Void = { _ in },
-        deleteGroup: @escaping (ListGroup) -> Void = { _ in }
+        deleteGroup: @escaping (ListGroup) -> Void = { _ in },
+        moveTasks: @escaping ([ItemID], ListRef) -> Void = { _, _ in }
     ) {
         self.listSettings = listSettings
         self.groupSettings = groupSettings
@@ -138,6 +147,7 @@ public struct ListSidebarActions {
         self.placeGroup = placeGroup
         self.deleteList = deleteList
         self.deleteGroup = deleteGroup
+        self.moveTasks = moveTasks
     }
 }
 

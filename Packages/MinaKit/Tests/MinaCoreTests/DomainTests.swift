@@ -135,3 +135,10 @@ struct RunHostTests {
         #expect(ContextChoice().adding(id).removing(id).isEmpty)
     }
 }
+
+struct TaskDragTests {
+    @Test func roundTripsTaskIDsAndIgnoresOtherPayloads() {
+        let id = ItemID.random()
+        #expect(TaskDrag.taskIDs([TaskDrag.payload(id), "list:\(id.rawValue)", "task:not an id"]) == [id])
+    }
+}

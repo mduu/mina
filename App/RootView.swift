@@ -65,6 +65,7 @@ struct RootView: View {
                 SidebarLabel("Today", systemImage: "sun.max").badge(todayCount).tag(SidebarItem.today)
                 SidebarLabel("Scheduled", systemImage: "calendar").tag(SidebarItem.scheduled)
                 SidebarLabel("Inbox", systemImage: "tray").badge(openCount(.inbox)).tag(SidebarItem.inbox)
+                    .dropDestination(for: String.self) { items, _ in moveTasks(TaskDrag.taskIDs(items), to: .inbox) }
             }
             ListSidebarSection(
                 groups: model.snapshot.groups, lists: model.snapshot.lists, counts: listCounts,
@@ -72,7 +73,7 @@ struct RootView: View {
                     listSettings: { settingsTarget = .list($0.id) }, groupSettings: { settingsTarget = .group($0.id) },
                     move: { model.move($0, to: $1) }, placeLists: { model.placeLists($0, inGroup: $1, at: $2) },
                     placeGroup: { model.placeGroup($0, at: $1) }, deleteList: { listToDelete = $0 },
-                    deleteGroup: { groupToDelete = $0 }))
+                    deleteGroup: { groupToDelete = $0 }, moveTasks: { _ = moveTasks($0, to: $1) }))
             Section("More") {
                 SidebarLabel("Knowledge", systemImage: "books.vertical").badge(model.snapshot.proposals.count)
                     .tag(SidebarItem.knowledge)
@@ -305,6 +306,13 @@ extension RootView {
             labels[record.taskID] = record.state.label
         }
         return labels
+    }
+
+    /// Moves dropped tasks into a list; false when nothing was a task.
+    func moveTasks(_ ids: [ItemID], to list: ListRef) -> Bool {
+        let tasks = ids.compactMap(model.snapshot.task)
+        tasks.forEach { model.move($0, to: list) }
+        return !tasks.isEmpty
     }
 
     func openCount(_ list: ListRef) -> Int {
