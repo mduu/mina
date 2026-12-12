@@ -10,6 +10,7 @@ struct SessionPane: View {
     @Environment(\.minaPalette) private var palette
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
+    @AppStorage(TerminalPreferences.externalTerminalKey) private var externalApp = ""
 
     var body: some View {
         let record = model.sessions.latest(of: task.id)
@@ -71,6 +72,10 @@ struct SessionPane: View {
         }
     }
 
+    private var externalTerminal: ExternalTerminal {
+        externalApp.isEmpty ? .terminal : .named(externalApp)
+    }
+
     @ViewBuilder private func actions(_ record: SessionRecord?) -> some View {
         if let record, record.state.isActive, model.terminals.isRunning(record.id) {
             if !model.detachedTerminals.contains(record.id) {
@@ -82,8 +87,10 @@ struct SessionPane: View {
                 .help("Open the terminal in its own window")
                 .accessibilityLabel("Open in Window")
             }
-            Button("Continue in Terminal…") { model.continueExternally(record) }
-                .help("Resume this session in your external terminal; it ends here")
+            Button("Continue in \(externalTerminal.name)…") { model.continueExternally(record) }
+                .help(
+                    "Resume this session in \(externalTerminal.name); it ends here. Choose the app in Settings › Sessions"
+                )
             Button("Stop", role: .destructive) { model.stopSession(record) }
                 .help("End the session's process")
         } else if model.startingSessions.contains(task.id) {
