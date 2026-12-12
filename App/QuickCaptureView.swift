@@ -2,36 +2,54 @@ import FeatureTasks
 import MinaCore
 import SwiftUI
 
-/// Quick capture (specs/ux_design.md §2): type a task, Return adds it to the Inbox.
-/// Plain-word dates become the due date (`tomorrow 9:00`), `!` flags, `#tag` tags.
+/// Quick capture (specs/ux_design.md §2): type a task, Return adds it to the chosen list (the Inbox unless picked).
+/// Plain-word dates become the due date (`tomorrow 9:00`), `!` flags, `#tag` tags, `@list` picks the list.
 struct QuickCaptureView: View {
     let model: AppModel
     var onDone: () -> Void = {}
     @State private var text = ""
+    @State private var picked: ListRef = .inbox
     @FocusState private var focused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(Color.accentColor)
-                TextField("New task in Inbox", text: $text)
+                TextField("New task in \(title(of: target))", text: $text)
                     .textFieldStyle(.plain)
                     .font(.title3)
                     .focused($focused)
                     .onSubmit(add)
+                Picker("List", selection: $picked) {
+                    ForEach(model.listChoices, id: \.ref) { Text($0.title).tag($0.ref) }
+                }
+                .labelsHidden()
+                .fixedSize()
+                .help("The list the task goes to, with its context; typing @ and a list's name picks it too")
             }
             Text(hint).font(.caption).foregroundStyle(.secondary).lineLimit(1)
         }
         .padding(16)
-        .frame(width: 460)
+        .frame(width: 520)
         .onAppear { focused = true }
         .onExitCommand(perform: onDone)
     }
 
+    private var entry: QuickEntry { QuickEntry.parse(text) }
+
+    /// `@list` in the text wins over the picker.
+    private var target: ListRef { entry.list(in: model.listChoices) ?? picked }
+
+    private func title(of list: ListRef) -> String {
+        model.listChoices.first { $0.ref == list }?.title ?? "Inbox"
+    }
+
     private var hint: String {
-        guard !text.isEmpty else { return "Try: Call the bank tomorrow 9:00 #admin !" }
-        let entry = QuickEntry.parse(text)
-        var parts = ["“\(entry.title)”"]
+        guard !text.isEmpty else { return "Try: Call the bank tomorrow 9:00 #admin @home !" }
+        var parts = ["“\(entry.title)”", "in \(title(of: target))"]
+        if entry.list != nil, entry.list(in: model.listChoices) == nil {
+            parts.append("no list matches @\(entry.list ?? "")")
+        }
         if let due = entry.due { parts.append("due " + DueFormat.text(due)) }
         if entry.flagged { parts.append("flagged") }
         if !entry.tags.isEmpty { parts.append(entry.tags.map { "#" + $0 }.joined(separator: " ")) }
@@ -41,8 +59,9 @@ struct QuickCaptureView: View {
     private func add() {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        model.quickAdd(trimmed)
+        model.quickAdd(trimmed, to: target)
         text = ""
+        picked = .inbox
         onDone()
     }
 }

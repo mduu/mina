@@ -41,4 +41,16 @@ struct QuickEntryTests {
         #expect(entry.flagged)
         #expect(entry.tags == ["admin", "home"])
     }
+
+    @Test func atWordPicksTheList() {
+        let entry = QuickEntry.parse("Buy paint @house #diy", now: now, calendar: calendar)
+        #expect(entry.title == "Buy paint")
+        #expect(entry.list == "house")
+        let household = ItemID.random()
+        let choices: [(ref: ListRef, title: String)] = [(.inbox, "Inbox"), (.list(household), "Household Chores")]
+        #expect(entry.list(in: choices) == .list(household))
+        #expect(
+            QuickEntry.parse("Read @householdc", now: now, calendar: calendar).list(in: choices) == .list(household))
+        #expect(QuickEntry.parse("Read @garden", now: now, calendar: calendar).list(in: choices) == nil)
+    }
 }

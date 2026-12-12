@@ -86,13 +86,14 @@ final class MobileModel {
 
     // MARK: Tasks
 
-    /// Adds a task typed in the capture field: plain-word dates, `!` and `#tags` are understood. `startsToday`
+    /// Adds a task typed in the capture field: plain-word dates, `!`, `#tags` and `@list` are understood. `startsToday`
     /// gives it today as its start (captured on *Today*, so it shows there). Returns false when nothing is left to add
     /// (only tags, for example), so the field keeps the text.
     @discardableResult
     func quickAdd(_ text: String, to list: ListRef = .inbox, startsToday: Bool = false) -> Bool {
         let entry = QuickEntry.parse(text)
         guard !entry.title.isEmpty else { return false }
+        let list = entry.list(in: listChoices) ?? list
         perform { store in
             try await store.addTask(title: entry.title, to: list) { task in
                 task.due = entry.due

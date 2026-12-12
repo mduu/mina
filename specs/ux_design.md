@@ -35,7 +35,7 @@ One `NavigationSplitView` with sidebar, list and detail, like Reminders or Mail.
 
 - At most one optional inspector on the right. One toolbar per window. No nested panels, no tool strips, no tab groups.
 - The session terminal lives in the task's detail and can be detached into its own window.
-- **Quick capture:** a global shortcut and a menu bar item, like Reminders' quick entry.
+- **Quick capture:** a global shortcut and a menu bar item, like Reminders' quick entry. A menu beside the field picks the list (the Inbox by default), so the task lands with its list's context; `@` and the start of a list's name does the same while typing (`Buy paint @house`), also in the task fields of the lists and on the iPhone.
 - **Command palette** (⌘K): finds tasks, lists, sessions, contexts and knowledge.
 - **Menu bar item:** quick capture, the current and next meeting (a click opens its note), *Needs you*, and every running session and automation run with *Stop* and *Stop all*; it stays when the window is closed (see [`session_host.md`](session_host.md) §2.1).
 - **Command log** (a window from the *Window* menu): every process Mina started and every MCP call, newest first, filterable, failures in red; tokens never shown, file contents only as their size. For transparency and debugging, as in Sylvra.

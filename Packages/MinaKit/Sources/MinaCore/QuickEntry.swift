@@ -1,18 +1,31 @@
 import Foundation
 
 /// Reads a quickly typed task (`specs/ux_design.md` §2.1): a date in plain words becomes the due date, `!` flags it,
-/// `#word` adds a tag. Example: `Call the bank tomorrow 9:00 #admin !` → due tomorrow at 9:00, tag `admin`, flagged.
+/// `#word` adds a tag, `@word` picks the list. Example: `Call the bank tomorrow 9:00 #admin @home !` → due tomorrow at
+/// 9:00, tag `admin`, in the list starting with "home", flagged.
 public struct QuickEntry: Equatable, Sendable {
     public var title: String
     public var due: DateValue?
     public var flagged: Bool
     public var tags: [String]
+    /// The word after `@`: the start of a list's title (see `list(in:)`).
+    public var list: String?
 
-    public init(title: String, due: DateValue? = nil, flagged: Bool = false, tags: [String] = []) {
+    public init(
+        title: String, due: DateValue? = nil, flagged: Bool = false, tags: [String] = [], list: String? = nil
+    ) {
         self.title = title
         self.due = due
         self.flagged = flagged
         self.tags = tags
+        self.list = list
+    }
+
+    /// The list `@word` names: the first whose title, without spaces, starts with the word (case ignored).
+    public func list(in choices: [(ref: ListRef, title: String)]) -> ListRef? {
+        guard let list, !list.isEmpty else { return nil }
+        let key = list.lowercased()
+        return choices.first { $0.title.replacingOccurrences(of: " ", with: "").lowercased().hasPrefix(key) }?.ref
     }
 
     /// Parses `text`, relative dates counted from `now`.
@@ -20,7 +33,12 @@ public struct QuickEntry: Equatable, Sendable {
         var words = text.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
         var flagged = false
         var tags: [String] = []
+        var list: String?
         words.removeAll { word in
+            if word.hasPrefix("@"), word.count > 1 {
+                list = String(word.dropFirst())
+                return true
+            }
             if word == "!" {
                 flagged = true
                 return true
@@ -53,7 +71,7 @@ public struct QuickEntry: Equatable, Sendable {
                 title = String(title.dropLast(dangling.count))
             }
         }
-        return QuickEntry(title: title.isEmpty ? text : title, due: due, flagged: flagged, tags: tags)
+        return QuickEntry(title: title.isEmpty ? text : title, due: due, flagged: flagged, tags: tags, list: list)
     }
 
     private static func mentionsTime(_ phrase: String) -> Bool {
