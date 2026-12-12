@@ -37,8 +37,13 @@ public struct QuickEntry: Equatable, Sendable {
             let match = detector.matches(in: title, range: NSRange(title.startIndex..., in: title)).last,
             let detected = match.date, let range = Range(match.range, in: title)
         {
-            // The detector counts relative dates from the real clock; move them to `now`.
-            let date = detected.addingTimeInterval(now.timeIntervalSince(Date()))
+            // The detector counts relative dates from the real clock; move them to `now` by whole days, so the time
+            // it picks (noon for "tomorrow", or the one typed) stays and late evenings don't slip to another day.
+            let days =
+                calendar.dateComponents(
+                    [.day], from: calendar.startOfDay(for: Date()), to: calendar.startOfDay(for: now)
+                ).day ?? 0
+            let date = calendar.date(byAdding: .day, value: days, to: detected) ?? detected
             let phrase = String(title[range])
             let hasTime = Self.mentionsTime(phrase)
             due = hasTime ? .moment(date) : .day(of: date, in: calendar)
