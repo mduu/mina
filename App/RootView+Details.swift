@@ -110,6 +110,24 @@ extension RootView {
 
     /// Today in columns: meetings, tasks, briefing (specs/ux_design.md §2.1), in a split view the user can resize.
     @ViewBuilder var todayContent: some View {
+        GeometryReader { geometry in
+            todayColumns(widths: todaySideWidths(available: geometry.size.width))
+        }
+        // Side columns give way down to their minimum when the window is narrow.
+        .navigationSplitViewColumnWidth(min: todayMinimumWidth, ideal: todayIdealWidth)
+    }
+
+    /// The meetings and briefing widths that fit beside the tasks at their minimum.
+    private func todaySideWidths(available: CGFloat) -> (meetings: CGFloat, briefing: CGFloat) {
+        let showsMeetings = model.calendarAccess == .granted
+        let showsBriefing = model.briefingRun != nil
+        let wanted = [showsMeetings ? meetingsWidth : 0, showsBriefing ? briefingWidth : 0]
+        let fitted = SideColumns.widths(
+            wanted, available: available - 2, main: 300, minimum: Self.sideColumnWidths.lowerBound)
+        return (fitted[0], fitted[1])
+    }
+
+    private func todayColumns(widths: (meetings: CGFloat, briefing: CGFloat)) -> some View {
         HStack(alignment: .top, spacing: 0) {
             if model.calendarAccess == .granted {
                 ScrollView {
@@ -119,7 +137,7 @@ extension RootView {
                     )
                     .padding(16)
                 }
-                .frame(minWidth: Self.sideColumnWidths.lowerBound, idealWidth: meetingsWidth, maxWidth: meetingsWidth)
+                .frame(width: widths.meetings)
                 .frame(maxHeight: .infinity)
                 .background(palette.elevated, ignoresSafeAreaEdges: [])
                 ColumnSplitter(width: $meetingsWidth, range: Self.sideColumnWidths, edge: .leading)
@@ -139,7 +157,6 @@ extension RootView {
                 }
             }
             .frame(minWidth: 300, maxWidth: .infinity)
-            .layoutPriority(1)
             if let run = model.briefingRun {
                 ColumnSplitter(width: $briefingWidth, range: Self.sideColumnWidths, edge: .trailing)
                 ScrollView {
@@ -149,13 +166,11 @@ extension RootView {
                     }
                     .padding(16)
                 }
-                .frame(minWidth: Self.sideColumnWidths.lowerBound, idealWidth: briefingWidth, maxWidth: briefingWidth)
+                .frame(width: widths.briefing)
                 .frame(maxHeight: .infinity)
                 .background(palette.elevated, ignoresSafeAreaEdges: [])
             }
         }
-        // Side columns give way down to their minimum when the window is narrow.
-        .navigationSplitViewColumnWidth(min: todayMinimumWidth, ideal: todayIdealWidth)
     }
 
     /// The task detail: its fields, its context and its Remote Control setting.
@@ -171,7 +186,8 @@ extension RootView {
             },
             contextSection: {
                 EffectiveContextsView(
-                    entries: model.entries(effective), available: model.contextChoices, host: hostLine.host,
+                    entries: model.snapshot.contextEntries(effective), available: model.snapshot.contextChoices,
+                    host: hostLine.host,
                     hostConflict: hostLine.conflict,
                     onAdd: { model.setContexts(task.contexts.adding($0), of: task) },
                     onRemove: { model.setContexts(task.contexts.removing($0), of: task) })

@@ -3,7 +3,7 @@ import FeaturePlanning
 import MinaCore
 import SwiftUI
 
-/// The week calendar in the content column, with the week navigation in the toolbar.
+/// The week calendar in the content column, with its own header for the days shown and the week.
 extension RootView {
     var weekContent: some View {
         VStack(spacing: 0) {

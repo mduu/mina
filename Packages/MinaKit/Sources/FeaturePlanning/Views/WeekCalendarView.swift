@@ -145,17 +145,13 @@ public struct WeekCalendarView: View {
                 .help("All day · open the note of this meeting")
             }
             ForEach(day.chips) { task in
-                chip(task, overdue: day.isToday && isBefore(task, day.date))
+                chip(task, overdue: day.overdue.contains(task.id))
             }
         }
         .padding(4)
         .frame(maxWidth: .infinity, minHeight: 34, alignment: .topLeading)
         .contentShape(Rectangle())
         .dropDestination(for: String.self) { items, _ in actions.drop(TaskDrag.taskIDs(items), day.date, nil) }
-    }
-
-    private func isBefore(_ task: TaskItem, _ day: Date) -> Bool {
-        [task.start, task.due].compactMap { $0?.date() }.min().map { $0 < day } ?? false
     }
 
     private func chip(_ task: TaskItem, overdue: Bool) -> some View {

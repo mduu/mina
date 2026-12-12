@@ -18,6 +18,8 @@ public struct WeekDayPlan: Identifiable, Hashable, Sendable {
     public var timedTasks: [TimedTask] = []
     /// Open tasks planned for the day without a time; on today also the overdue ones.
     public var chips: [TaskItem] = []
+    /// Chips whose due date has passed (started tasks on today are not overdue).
+    public var overdue: Set<ItemID> = []
     public var plannedMinutes = 0
     /// Working time not taken by meetings; nil without calendar access.
     public var freeMinutes: Int?
@@ -72,6 +74,7 @@ public struct WeekPlan: Sendable {
                         TimedTask(task: task, start: date, end: date.addingTimeInterval(Double(minutes) * 60)))
                 } else {
                     plan.chips.append(task)
+                    if rules.isOverdue(task) { plan.overdue.insert(task.id) }
                 }
             }
             plan.chips.sort {

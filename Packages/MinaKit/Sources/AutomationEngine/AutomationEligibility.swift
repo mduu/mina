@@ -33,9 +33,7 @@ public enum AutomationEligibility {
 
     /// The same check for a task alone (pickup of tasks marked to run uses it too).
     public static func verdict(forTask task: TaskItem, snapshot: Snapshot, hostID: String) -> Verdict {
-        let contexts = Dictionary(snapshot.contexts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let effective = snapshot.effectiveContexts(of: task)
-        let run = ContextResolver.runHost(of: effective, contexts: contexts)
+        let run = ContextResolver.runHost(of: snapshot.effectiveContexts(of: task), contexts: snapshot.contextsByID)
         guard let run, run.host == hostID else { return .otherHost(run?.host) }
         return run.allowed ? .allowed : .runNotAllowed
     }

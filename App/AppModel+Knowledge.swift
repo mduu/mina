@@ -66,20 +66,8 @@ extension AppModel {
         Dictionary(hostChoices.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     }
 
-    var contextChoices: [(id: ItemID, name: String)] {
-        snapshot.contexts.map { ($0.id, $0.name) }
-    }
-
-    func entries(_ effective: [ContextResolver.Effective]) -> [EffectiveContextEntry] {
-        effective.compactMap { item in
-            snapshot.context(item.id).map { EffectiveContextEntry(id: item.id, name: $0.name, origin: item.origin) }
-        }
-    }
-
     func hostLine(_ effective: [ContextResolver.Effective]) -> (host: String?, conflict: [String]) {
-        let contexts = Dictionary(snapshot.contexts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let result = ContextResolver.host(of: effective, contexts: contexts)
-        return (result.host.map { hostNames[$0] ?? $0 }, result.conflict.map { hostNames[$0] ?? $0 })
+        snapshot.hostLine(effective, hostNames: hostNames)
     }
 
     func setContexts(_ choice: ContextChoice, of task: TaskItem) {

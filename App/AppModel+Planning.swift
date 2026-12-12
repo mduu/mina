@@ -99,7 +99,6 @@ extension AppModel {
         Set(todayEvents.filter { meetingNote(for: $0) != nil }.map(\.id))
     }
 
-    /// Opens the note of a meeting in the floating window, creating it first if there is none.
     /// Opens the floating note window of a meeting, writing the note first if it has none.
     func openMeetingNote(for event: CalendarEvent) {
         createMeetingNote(for: event) { [weak self] note in

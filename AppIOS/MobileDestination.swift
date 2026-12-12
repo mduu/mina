@@ -35,7 +35,8 @@ struct MobileDestination: View {
                     contextSection: {
                         let hostLine = model.hostLine(of: task)
                         EffectiveContextsView(
-                            entries: model.contextEntries(of: task), available: model.contextChoices,
+                            entries: model.snapshot.contextEntries(model.snapshot.effectiveContexts(of: task)),
+                            available: model.snapshot.contextChoices,
                             host: hostLine.host, hostConflict: hostLine.conflict,
                             onAdd: { model.setContexts(task.contexts.adding($0), of: task) },
                             onRemove: { model.setContexts(task.contexts.removing($0), of: task) })

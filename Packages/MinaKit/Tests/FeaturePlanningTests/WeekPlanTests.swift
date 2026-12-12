@@ -39,6 +39,12 @@ struct WeekPlanTests {
         let monday = TaskItem(title: "Monday", due: .day(year: 2026, month: 12, day: 14))
         let week = plan.days(from: date(14), events: nil, tasks: [monday])
         #expect(week[0].chips.isEmpty && week[2].chips.map(\.title) == ["Monday"])
+        #expect(week[2].overdue == [monday.id])
+        // Regression: a task started earlier but due later showed as overdue on today.
+        let started = TaskItem(
+            title: "Started", start: .day(year: 2026, month: 12, day: 14), due: .day(year: 2026, month: 12, day: 18))
+        let today = plan.days(from: date(14), events: nil, tasks: [started])[2]
+        #expect(today.chips.map(\.title) == ["Started"] && today.overdue.isEmpty)
         #expect(days.allSatisfy { $0.freeMinutes == nil })
     }
 
@@ -79,5 +85,13 @@ struct WeekPlanTests {
         ])
         #expect(lanes.map(\.lane) == [0, 1, 0, 0])
         #expect(lanes.map(\.lanes) == [2, 2, 2, 1])
+    }
+}
+
+struct SideColumnsTests {
+    @Test func keepTheirWidthWhileItFitsElseGiveWayDownToTheMinimum() {
+        #expect(SideColumns.widths([280, 280], available: 1000, main: 300, minimum: 200) == [280, 280])
+        #expect(SideColumns.widths([280, 240], available: 790, main: 300, minimum: 200) == [260, 230])
+        #expect(SideColumns.widths([280, 280], available: 500, main: 300, minimum: 200) == [200, 200])
     }
 }

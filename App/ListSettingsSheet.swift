@@ -92,7 +92,8 @@ struct ListSettingsSheet: View {
                 let effective = model.snapshot.effectiveContexts(of: .list(id))
                 let hostLine = model.hostLine(effective)
                 EffectiveContextsView(
-                    entries: model.entries(effective), available: model.contextChoices, host: hostLine.host,
+                    entries: model.snapshot.contextEntries(effective), available: model.snapshot.contextChoices,
+                    host: hostLine.host,
                     hostConflict: hostLine.conflict,
                     onAdd: { model.setContexts(list.contexts.adding($0), of: list) },
                     onRemove: { model.setContexts(list.contexts.removing($0), of: list) })
@@ -101,8 +102,9 @@ struct ListSettingsSheet: View {
         case .group(let id):
             if let group = model.snapshot.group(id) {
                 EffectiveContextsView(
-                    entries: model.entries(group.contexts.map { ContextResolver.Effective(id: $0, origin: .group) }),
-                    available: model.contextChoices,
+                    entries: model.snapshot.contextEntries(
+                        group.contexts.map { ContextResolver.Effective(id: $0, origin: .group) }),
+                    available: model.snapshot.contextChoices,
                     onAdd: { contextID in
                         var updated = group
                         if !updated.contexts.contains(contextID) { updated.contexts.append(contextID) }
