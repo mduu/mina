@@ -25,6 +25,16 @@ public struct HostRowData: Identifiable, Hashable, Sendable {
         self.work = work
     }
 
+    /// When a host was last seen, in minutes at most: "just now", "3 min. ago", "2 hr. ago".
+    public static func seenText(_ lastSeen: Date, now: Date) -> String {
+        guard now.timeIntervalSince(lastSeen) >= 60 else { return String(localized: "just now") }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .abbreviated
+        // Whole minutes, so the text changes once a minute and never shows seconds.
+        let minutes = (lastSeen.timeIntervalSince(now) / 60).rounded(.towardZero) * 60
+        return formatter.localizedString(fromTimeInterval: minutes)
+    }
+
     /// The order of the Hosts view: this Mac, then the online ones, then by name.
     public static func sortedForDisplay(_ hosts: [HostRowData]) -> [HostRowData] {
         hosts.sorted {
@@ -59,8 +69,14 @@ public struct HostListView: View {
                                 .background(palette.tint, in: .capsule)
                         }
                         Spacer()
-                        if let lastSeen = host.lastSeen {
-                            Text("seen \(lastSeen, style: .relative) ago").font(.caption).foregroundStyle(palette.text2)
+                        if host.isThisMac {
+                            Text("running now").font(.caption).foregroundStyle(palette.text2)
+                        } else if let lastSeen = host.lastSeen {
+                            // Minutes are enough: hosts report every five minutes, a ticking seconds count is noise.
+                            TimelineView(.everyMinute) { context in
+                                Text("seen \(HostRowData.seenText(lastSeen, now: context.date))")
+                                    .font(.caption).foregroundStyle(palette.text2)
+                            }
                         }
                     }
                     if !host.agents.isEmpty {

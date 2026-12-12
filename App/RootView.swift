@@ -237,6 +237,7 @@ struct RootView: View {
                         + "and its context names that Mac and allows running. Everything else you start yourself."
                 )
             )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(palette.elevated)
         } else if let task = model.selectedTask {
             let effective = model.snapshot.effectiveContexts(of: task)
