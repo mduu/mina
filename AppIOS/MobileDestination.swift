@@ -15,7 +15,7 @@ struct MobileDestination: View {
     var body: some View {
         switch route {
         case .today:
-            MobileToday(model: model) { path.append(.task($0)) }
+            MobileToday(model: model, openMeeting: { path.append(.meeting($0)) }, openTask: { path.append(.task($0)) })
         case .scheduled:
             MobileTaskList(
                 model: model, title: "Scheduled", sections: TaskSectionBuilder(snapshot: model.snapshot).scheduled(),
@@ -82,6 +82,12 @@ struct MobileDestination: View {
             }
         case .runs:
             MobileRunsList(model: model)
+        case .meeting(let id):
+            if let event = model.events.first(where: { $0.id == id }) {
+                MobileMeeting(model: model, event: event) { path.append(.task($0)) }
+            } else {
+                missing("This meeting is gone", detail: "It was moved or cancelled in your calendar.")
+            }
         }
     }
 

@@ -4,10 +4,12 @@ import FeatureTasks
 import MinaCore
 import SwiftUI
 
-/// Today on iOS: planned against free time, the AI briefing, today's meetings (a tap opens or creates the note) and
-/// the tasks of the day.
+/// Today on iOS: planned against free time, the AI briefing, today's meetings (a tap opens the meeting: its details
+/// and note) and the tasks of the day.
 struct MobileToday: View {
     let model: MobileModel
+    /// Opens a meeting by its `CalendarEvent.id`.
+    let openMeeting: @MainActor (String) -> Void
     let openTask: @MainActor @Sendable (ItemID) -> Void
     @Environment(\.minaPalette) private var palette
 
@@ -33,7 +35,7 @@ struct MobileToday: View {
         case .granted:
             MeetingTimelineView(
                 events: model.todayEvents, calendarColors: colors, notes: model.notedEventIDs,
-                onOpenNote: { model.openMeetingNote(for: $0, open: openTask) }
+                onOpenNote: { openMeeting($0.id) }
             )
             .padding(14)
             .background(palette.elevated, in: .rect(cornerRadius: 18, style: .continuous))

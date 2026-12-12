@@ -9,6 +9,8 @@ enum MobileRoute: Hashable {
     case list(ListRef)
     case task(ItemID)
     case page(ItemID, String)
+    /// A meeting by its `CalendarEvent.id`.
+    case meeting(String)
 }
 
 /// The iOS home: capture, the smart views, the lists by group, knowledge and runs.
@@ -56,7 +58,7 @@ struct MobileRootView: View {
         switch path.last {
         case nil, .today, .scheduled, .knowledge: .inbox
         case .list(let ref): ref
-        case .task, .page, .runs: nil
+        case .task, .page, .runs, .meeting: nil
         }
     }
 
