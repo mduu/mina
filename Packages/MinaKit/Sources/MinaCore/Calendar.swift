@@ -32,13 +32,18 @@ public struct CalendarEvent: Identifiable, Hashable, Sendable {
     public var isDeclined: Bool
     public var location: String?
     public var url: URL?
+    /// The invitation's text (for Teams meetings it ends with the join block).
+    public var notes: String?
+    /// Who is invited, the organizer first.
+    public var attendees: [MeetingAttendee]
 
     /// Unique per occurrence: the external identifier plus the start.
     public var id: String { "\(externalID)@\(Int(start.timeIntervalSince1970))" }
 
     public init(
         externalID: String, title: String, start: Date, end: Date, isAllDay: Bool = false, calendarID: String,
-        isDeclined: Bool = false, location: String? = nil, url: URL? = nil
+        isDeclined: Bool = false, location: String? = nil, url: URL? = nil, notes: String? = nil,
+        attendees: [MeetingAttendee] = []
     ) {
         self.externalID = externalID
         self.title = title
@@ -49,10 +54,74 @@ public struct CalendarEvent: Identifiable, Hashable, Sendable {
         self.isDeclined = isDeclined
         self.location = location
         self.url = url
+        self.notes = notes
+        self.attendees = attendees
     }
 
     /// Whether it takes my time: not declined, not all-day.
     public var isBusy: Bool { !isDeclined && !isAllDay }
+}
+
+/// Someone invited to a meeting, with their answer.
+public struct MeetingAttendee: Hashable, Sendable {
+    public enum Response: Sendable {
+        case accepted, declined, tentative, pending
+    }
+
+    public var name: String
+    public var email: String?
+    public var response: Response
+    public var isOrganizer: Bool
+    public var isMe: Bool
+
+    public init(
+        name: String, email: String? = nil, response: Response = .pending, isOrganizer: Bool = false, isMe: Bool = false
+    ) {
+        self.name = name
+        self.email = email
+        self.response = response
+        self.isOrganizer = isOrganizer
+        self.isMe = isMe
+    }
+}
+
+extension CalendarEvent {
+    /// Hosts of online meeting services, for the *Join* link.
+    static let meetingHosts = [
+        "teams.microsoft.com", "teams.live.com", "zoom.us", "meet.google.com", "webex.com", "whereby.com",
+    ]
+
+    /// The link to join the meeting online: the first link to a meeting service in the URL, the location or the
+    /// invitation (Teams puts it there), else the event's URL.
+    public var joinURL: URL? {
+        let texts = [url?.absoluteString, location, notes].compactMap { $0 }
+        let links = texts.flatMap(Self.links)
+        return links.first { link in
+            guard let host = link.host()?.lowercased() else { return false }
+            return Self.meetingHosts.contains { host == $0 || host.hasSuffix("." + $0) }
+        } ?? url
+    }
+
+    /// The invitation without the join block that Teams and others append after a line of underscores, trimmed;
+    /// nil when nothing is left.
+    public var invitationText: String? {
+        guard let notes else { return nil }
+        var lines: [Substring] = []
+        for line in notes.split(separator: "\n", omittingEmptySubsequences: false) {
+            if line.trimmingCharacters(in: .whitespaces).hasPrefix("________") { break }
+            lines.append(line)
+        }
+        let text = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : text
+    }
+
+    private static func links(in text: String) -> [URL] {
+        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else {
+            return []
+        }
+        return detector.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap(\.url)
+            .filter { $0.scheme == "https" || $0.scheme == "http" }
+    }
 }
 
 /// The link of a meeting note to its meeting (`specs/file_formats.md` §4.2).

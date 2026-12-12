@@ -121,6 +121,12 @@ extension AppModel {
         return .inbox
     }
 
+    /// The calendar's occurrence a note belongs to, from the loaded days and the shown week.
+    func event(for note: TaskItem) -> CalendarEvent? {
+        guard let link = note.meeting else { return nil }
+        return (events + weekEvents).first { link.matches($0) }
+    }
+
     /// Ticks off a meeting note; a series note moves to the next occurrence.
     func finishMeetingNote(_ note: TaskItem) {
         guard let link = note.meeting else { return toggle(note) }

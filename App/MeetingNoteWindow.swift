@@ -20,7 +20,7 @@ final class MeetingNoteWindow {
             return
         }
         let panel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 380, height: 360),
+            contentRect: NSRect(x: 0, y: 0, width: 420, height: 560),
             styleMask: [.titled, .closable, .resizable, .utilityWindow, .nonactivatingPanel], backing: .buffered,
             defer: false)
         panel.title = "Meeting Note"
@@ -50,7 +50,7 @@ private struct MeetingNotePanelContent: View {
     var body: some View {
         if let note = model.snapshot.task(noteID) {
             MeetingNoteEditor(
-                note: note,
+                note: note, event: model.event(for: note),
                 onChange: { body in
                     var updated = note
                     updated.body = body

@@ -142,3 +142,26 @@ struct TaskDragTests {
         #expect(TaskDrag.taskIDs([TaskDrag.payload(id), "list:\(id.rawValue)", "task:not an id"]) == [id])
     }
 }
+
+struct MeetingDetailsTests {
+    func event(location: String? = nil, url: URL? = nil, notes: String? = nil) -> CalendarEvent {
+        CalendarEvent(
+            externalID: "x", title: "Sync", start: Date(), end: Date(), calendarID: "c", location: location, url: url,
+            notes: notes)
+    }
+
+    @Test func findsTheTeamsLinkInTheInvitation() {
+        let notes =
+            "Agenda\n_____________________\nMicrosoft Teams meeting\nJoin: https://teams.microsoft.com/l/meetup-join/abc"
+        let meeting = event(location: "Room 3", url: URL(string: "https://example.com/event"), notes: notes)
+        #expect(meeting.joinURL?.host() == "teams.microsoft.com")
+        #expect(meeting.invitationText == "Agenda")
+    }
+
+    @Test func fallsBackToTheEventURLAndDropsAnEmptyInvitation() {
+        let meeting = event(url: URL(string: "https://example.com/event"), notes: "  \n______________\nJoin")
+        #expect(meeting.joinURL?.host() == "example.com")
+        #expect(meeting.invitationText == nil)
+        #expect(event(location: "https://us02web.zoom.us/j/123").joinURL?.host() == "us02web.zoom.us")
+    }
+}

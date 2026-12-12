@@ -3,17 +3,25 @@ import MinaCore
 import SwiftUI
 
 /// The note of one meeting, for the floating window (`specs/ux_design.md` §2.1): title, time and Markdown with
-/// checklists. Typing saves right away (through `onChange`). Pure view.
+/// checklists, with the meeting's details from the calendar above it. Typing saves right away (through
+/// `onChange`). Pure view.
 public struct MeetingNoteEditor: View {
     let note: TaskItem
+    let event: CalendarEvent?
     let onChange: (String) -> Void
     let onFinish: () -> Void
 
     @State private var text = ""
+    @AppStorage("meetingNote.showsDetails") private var showsDetails = true
     @Environment(\.minaPalette) private var palette
 
-    public init(note: TaskItem, onChange: @escaping (String) -> Void, onFinish: @escaping () -> Void) {
+    /// - Parameter event: the meeting as the calendar has it (nil when it is not loaded, e.g. far in the past).
+    public init(
+        note: TaskItem, event: CalendarEvent? = nil, onChange: @escaping (String) -> Void,
+        onFinish: @escaping () -> Void
+    ) {
         self.note = note
+        self.event = event
         self.onChange = onChange
         self.onFinish = onFinish
     }
@@ -38,6 +46,15 @@ public struct MeetingNoteEditor: View {
                         note.meeting?.series == true
                             ? "Keep this as the minutes of the meeting; open points move to the next one"
                             : "Keep this as the minutes of the meeting")
+            }
+            if let event {
+                DisclosureGroup("Details", isExpanded: $showsDetails) {
+                    ScrollView {
+                        MeetingDetailsView(event: event).padding(.vertical, 4)
+                    }
+                    .frame(maxHeight: 260)
+                }
+                .help("Location, link, attendees and the invitation, from your calendar")
             }
             MarkdownEditor(text: $text)
                 .padding(6)

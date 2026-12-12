@@ -90,7 +90,37 @@ public actor EventKitCalendarSource: CalendarSource {
         return CalendarEvent(
             externalID: externalID, title: event.title ?? "", start: event.startDate, end: event.endDate,
             isAllDay: event.isAllDay, calendarID: calendar.calendarIdentifier,
-            isDeclined: isDeclined(attendees: attendees), location: event.location, url: event.url)
+            isDeclined: isDeclined(attendees: attendees), location: event.location, url: event.url,
+            notes: event.hasNotes ? event.notes : nil, attendees: Self.attendees(of: event))
+    }
+
+    /// The organizer, then the other attendees (rooms and resources left out), as the calendar lists them.
+    private static func attendees(of event: EKEvent) -> [MeetingAttendee] {
+        let organizer = event.organizer.map { attendee($0, isOrganizer: true) }
+        let others = (event.attendees ?? [])
+            .filter { $0.participantType != .room && $0.participantType != .resource }
+            .filter { participant in !(event.organizer.map { $0.url == participant.url } ?? false) }
+            .map { attendee($0, isOrganizer: false) }
+        return (organizer.map { [$0] } ?? []) + others
+    }
+
+    private static func attendee(_ participant: EKParticipant, isOrganizer: Bool) -> MeetingAttendee {
+        let email =
+            participant.url.scheme == "mailto"
+            ? participant.url.absoluteString.replacingOccurrences(of: "mailto:", with: "") : nil
+        return MeetingAttendee(
+            name: participant.name ?? email ?? "Unknown", email: email,
+            response: response(participant.participantStatus),
+            isOrganizer: isOrganizer, isMe: participant.isCurrentUser)
+    }
+
+    static func response(_ status: EKParticipantStatus) -> MeetingAttendee.Response {
+        switch status {
+        case .accepted, .completed, .delegated: .accepted
+        case .declined: .declined
+        case .tentative: .tentative
+        default: .pending
+        }
     }
 
     /// The current user is among the attendees and declined.
@@ -182,6 +212,17 @@ public final class FakeCalendarSource: CalendarSource {
 
 extension FakeCalendarSource {
     /// A demo day of meetings (`--demo-calendar`, screenshots and checks without calendar access).
+    static let demoInvitation = """
+        Let's walk through the retry design before the release.
+
+        Agenda:
+        - Retry policy
+        - Open questions
+        ________________________________________________________________________________
+        Microsoft Teams meeting
+        Join: https://teams.microsoft.com/l/meetup-join/demo
+        """
+
     public static func demo(now: Date = Date()) -> FakeCalendarSource {
         let calendar = Calendar.current
         func at(_ hour: Int, _ minute: Int = 0, dayOffset: Int = 0) -> Date {
@@ -198,7 +239,14 @@ extension FakeCalendarSource {
                 externalID: "weekly", title: "Weekly sync", start: at(10, dayOffset: 7), end: at(11, dayOffset: 7),
                 calendarID: work.id),
             CalendarEvent(
-                externalID: "review", title: "Architecture review", start: at(14), end: at(15, 30), calendarID: work.id),
+                externalID: "review", title: "Architecture review", start: at(14), end: at(15, 30), calendarID: work.id,
+                location: "Room Nord", notes: Self.demoInvitation,
+                attendees: [
+                    MeetingAttendee(name: "Alex Example", response: .accepted, isOrganizer: true),
+                    MeetingAttendee(name: "Sam Sample", response: .tentative),
+                    MeetingAttendee(name: "Me", response: .accepted, isMe: true),
+                    MeetingAttendee(name: "Robin Placeholder", response: .declined),
+                ]),
             CalendarEvent(externalID: "dentist", title: "Dentist", start: at(17, 30), end: at(18), calendarID: home.id),
         ]
         return FakeCalendarSource(calendars: [work, home], events: events, access: .granted, accessOnRequest: .granted)
