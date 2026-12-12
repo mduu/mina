@@ -90,7 +90,25 @@ extension RootView {
         }
     }
 
-    /// Today in columns: meetings, tasks, briefing (specs/ux_design.md §2.1).
+    static let sideColumnWidths: ClosedRange<Double> = 200...520
+
+    private var todayMinimumWidth: CGFloat {
+        todayWidth(side: Self.sideColumnWidths.lowerBound, meetings: 0, briefing: 0)
+    }
+
+    private var todayIdealWidth: CGFloat {
+        todayWidth(side: 0, meetings: meetingsWidth, briefing: briefingWidth) + 200
+    }
+
+    /// Tasks at their minimum plus each side column shown, at `side` or else its own width.
+    private func todayWidth(side: Double, meetings: Double, briefing: Double) -> CGFloat {
+        var width = 300.0
+        if model.calendarAccess == .granted { width += max(side, meetings) + 1 }
+        if model.briefingRun != nil { width += max(side, briefing) + 1 }
+        return width
+    }
+
+    /// Today in columns: meetings, tasks, briefing (specs/ux_design.md §2.1), in a split view the user can resize.
     @ViewBuilder var todayContent: some View {
         HStack(alignment: .top, spacing: 0) {
             if model.calendarAccess == .granted {
@@ -101,9 +119,10 @@ extension RootView {
                     )
                     .padding(16)
                 }
-                .frame(minWidth: 200, idealWidth: 260, maxWidth: 290)
-                .background(palette.elevated)
-                Divider()
+                .frame(minWidth: Self.sideColumnWidths.lowerBound, idealWidth: meetingsWidth, maxWidth: meetingsWidth)
+                .frame(maxHeight: .infinity)
+                .background(palette.elevated, ignoresSafeAreaEdges: [])
+                ColumnSplitter(width: $meetingsWidth, range: Self.sideColumnWidths, edge: .leading)
             }
             taskSections(
                 title: "Today", empty: "Tasks that start today, are due today or are overdue show up here.",
@@ -116,13 +135,13 @@ extension RootView {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 8)
-                        .background(palette.surface)
+                        .background(palette.surface, ignoresSafeAreaEdges: [])
                 }
             }
-            .frame(minWidth: 300)
+            .frame(minWidth: 300, maxWidth: .infinity)
             .layoutPriority(1)
             if let run = model.briefingRun {
-                Divider()
+                ColumnSplitter(width: $briefingWidth, range: Self.sideColumnWidths, edge: .trailing)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Briefing").font(.headline)
@@ -130,11 +149,13 @@ extension RootView {
                     }
                     .padding(16)
                 }
-                .frame(minWidth: 220, idealWidth: 280, maxWidth: 300)
-                .background(palette.elevated)
+                .frame(minWidth: Self.sideColumnWidths.lowerBound, idealWidth: briefingWidth, maxWidth: briefingWidth)
+                .frame(maxHeight: .infinity)
+                .background(palette.elevated, ignoresSafeAreaEdges: [])
             }
         }
-        .navigationSplitViewColumnWidth(min: 740, ideal: 900)
+        // Side columns give way down to their minimum when the window is narrow.
+        .navigationSplitViewColumnWidth(min: todayMinimumWidth, ideal: todayIdealWidth)
     }
 
     /// The task detail: its fields, its context and its Remote Control setting.

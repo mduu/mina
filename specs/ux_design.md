@@ -42,7 +42,7 @@ One `NavigationSplitView` with sidebar, list and detail, like Reminders or Mail.
 
 ### 2.1 Today and Scheduled
 
-- **Today** is a briefing in **columns** on the Mac (stacked on the iPhone and in narrow windows):
+- **Today** is a briefing in **columns** on the Mac, resizable with splitters (stacked on the iPhone and in narrow windows):
   1. *Meetings*: the day as a timeline; each meeting shows whether it has a note, and a click opens or creates it.
   2. *Tasks*: *Overdue*, *Due today*, *Started today*.
   3. *Briefing*: the AI briefing, with the AI accent (only if an automation writes one).
