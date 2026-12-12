@@ -4,9 +4,11 @@ import MinaCore
 
 /// The week calendar: which week it shows, that week's meetings and planning by dragging tasks onto days.
 extension AppModel {
-    var weekDays: [WeekDayPlan] {
-        WeekPlan().days(
+    /// The shown days: all seven, or Monday to Friday with `workWeek` (weekend days by the locale's calendar).
+    func weekDays(workWeek: Bool) -> [WeekDayPlan] {
+        let days = WeekPlan().days(
             from: weekStart, events: calendarAccess == .granted ? weekEvents : nil, tasks: snapshot.allTasks)
+        return workWeek ? days.filter { !Calendar.current.isDateInWeekend($0.date) } : days
     }
 
     /// Shows the week `offset` weeks from the one shown; 0 goes back to this week.

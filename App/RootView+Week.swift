@@ -6,16 +6,35 @@ import SwiftUI
 /// The week calendar in the content column, with the week navigation in the toolbar.
 extension RootView {
     var weekContent: some View {
-        WeekCalendarView(
-            days: model.weekDays, calendarColors: calendarColors, selection: model.selectedTaskID,
-            actions: WeekCalendarActions(
-                select: { model.selectedTaskID = $0 }, openMeeting: { model.openMeetingNote(for: $0) },
-                drop: { model.plan($0, on: $1, minute: $2) })
-        )
+        VStack(spacing: 0) {
+            weekControls
+            WeekCalendarView(
+                days: model.weekDays(workWeek: showsWorkWeek), calendarColors: calendarColors,
+                selection: model.selectedTaskID,
+                actions: WeekCalendarActions(
+                    select: { model.selectedTaskID = $0 }, openMeeting: { model.openMeetingNote(for: $0) },
+                    drop: { model.plan($0, on: $1, minute: $2) })
+            )
+        }
+        .background(palette.surface)
         .navigationTitle(weekTitle)
         .navigationSplitViewColumnWidth(min: 700, ideal: 1000)
-        .toolbar {
-            ControlGroup {
+        .task(id: model.calendarAccess) { await model.refreshWeek() }
+    }
+
+    /// The calendar's own header: which days it shows and which week.
+    private var weekControls: some View {
+        HStack {
+            Picker("Days", selection: $showsWorkWeek) {
+                Text("Work Week").tag(true)
+                Text("Full Week").tag(false)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+            .help("Show Monday to Friday, or the whole week")
+            Spacer()
+            HStack(spacing: 4) {
                 Button {
                     model.showWeek(-1)
                 } label: {
@@ -31,8 +50,12 @@ extension RootView {
                 }
                 .help("Next week")
             }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.bordered)
+            .fixedSize()
         }
-        .task(id: model.calendarAccess) { await model.refreshWeek() }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
     }
 
     /// "Week 51 · 14–20 Dec".

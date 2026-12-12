@@ -17,6 +17,8 @@ struct RootView: View {
     /// Widths of Today's side columns, dragged by the user (ColumnSplitter).
     @AppStorage("today.meetingsWidth") var meetingsWidth = 280.0
     @AppStorage("today.briefingWidth") var briefingWidth = 280.0
+    /// The week calendar shows Monday to Friday only.
+    @AppStorage("week.workWeek") var showsWorkWeek = false
     @State private var newListTitle = ""
     @State private var showsNewList = false
     @State private var newGroupTitle = ""
