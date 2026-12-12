@@ -64,6 +64,7 @@ struct RootView: View {
                     .tag(SidebarItem.needsYou)
                 SidebarLabel("Today", systemImage: "sun.max").badge(todayCount).tag(SidebarItem.today)
                 SidebarLabel("Scheduled", systemImage: "calendar").tag(SidebarItem.scheduled)
+                SidebarLabel("Week", systemImage: "calendar.day.timeline.left").tag(SidebarItem.week)
                 SidebarLabel("Inbox", systemImage: "tray").badge(openCount(.inbox)).tag(SidebarItem.inbox)
                     .dropDestination(for: String.self) { items, _ in moveTasks(TaskDrag.taskIDs(items), to: .inbox) }
             }
@@ -179,6 +180,8 @@ struct RootView: View {
             taskSections(
                 title: "Scheduled", empty: "Tasks with a start or due date, by week.", symbol: "calendar",
                 showsLists: true)
+        case .week:
+            weekContent
         case .knowledge:
             KnowledgeOutlineView(
                 topics: model.snapshot.topics, selection: $model.knowledgeSelection, onAddTopic: { model.addTopic($0) },

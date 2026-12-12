@@ -15,7 +15,7 @@ extension AppModel {
         case .needsYou:
             let ids = Set(sessions.needingYou.map(\.taskID))
             return [TaskSection(id: "needs", tasks: snapshot.allTasks.filter { ids.contains($0.id) })]
-        case .knowledge, .contexts, .hosts, .automations, nil:
+        case .week, .knowledge, .contexts, .hosts, .automations, nil:
             return []
         }
     }

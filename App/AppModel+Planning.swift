@@ -36,6 +36,7 @@ extension AppModel {
         let end = Calendar.current.date(byAdding: .day, value: 21, to: start) ?? start
         events = await calendarSource.events(from: start, to: end, calendarIDs: activeCalendarIDs)
             .sorted { $0.start < $1.start }
+        await refreshWeek()
         rescheduleNotifications()
     }
 

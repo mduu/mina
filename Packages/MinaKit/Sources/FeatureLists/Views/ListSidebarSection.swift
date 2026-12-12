@@ -182,6 +182,7 @@ public enum SidebarItem: Hashable, Sendable {
     case needsYou
     case today
     case scheduled
+    case week
     case inbox
     case list(ItemID)
     case knowledge

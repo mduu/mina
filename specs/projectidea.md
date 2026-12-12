@@ -162,7 +162,8 @@ Mina plans the day with me: what starts, what is due, which meetings take my tim
 - ***Today*** is the daily briefing. On the Mac it has **columns**: the day's meetings as a timeline with their notes; the tasks (overdue, due today, started today); the AI briefing. The header shows the sum of the estimates next to the free time between the meetings. On the iPhone the columns stack.
 - ***Scheduled*** groups by *This week*, *Next week* and *Later*, with the meetings of each day, and warns when a week holds more estimated work than free time.
 - **AI briefing** (optional): a built-in automation (§5.4) on a host writes a short briefing each morning (and on Monday for the week) — what matters today, what should start now to be ready in time, which meetings have no note yet. It shows in *Today* with the AI accent; it changes no task.
-- Not in V1 (§6): a calendar week view; writing to calendars.
+- **Week** calendar: meetings and tasks with a start time as blocks on an hour grid, other tasks as chips on their day, each day with planned against free time; dragging a task onto a day or a time moves it there.
+- Not in V1 (§6): writing to calendars.
 
 ## 6. Later (V2 and beyond)
 
@@ -173,7 +174,6 @@ Mina plans the day with me: what starts, what is due, which meetings take my tim
 - **More triggers** for automations: for example a task moved into a list, a new file in a folder (also a fallback for Teams: a Power Automate flow writes each new channel message as a file into a synced OneDrive folder, without polling), the Mac waking up, or a change on GitHub found by polling. Triggers stay local; Mina has no server to receive webhooks.
 - **Multi-step workflows** (wait for a deploy, ask a question, create child tasks) — only when single-task automations are no longer enough.
 - **Other agents** (for example Gemini CLI or Codex) behind the same agent provider protocol.
-- **Calendar week view**: meetings and tasks with a start time as blocks, other tasks as chips on their day; dragging a task onto a day sets its start.
 - **Focus blocks in the calendar** (parked until it is clearer what is needed): reserve time for tasks that must be done by a fixed time, as blockers in a calendar, so others see the time as busy. Open: the work calendar is a read-only subscription today, so blockers would need a writable work calendar (Exchange account or Graph). Not wanted: mirroring every task into Apple Calendar, and Apple Reminders as a carrier (it would notify a second time).
 - **Meeting notes created by automations**: a calendar trigger creates the note for matching meetings (for example every review), or an agent prepares it from the context.
 - **Microsoft Graph** for the work calendar, if the Exchange account in Apple Calendar does not sync (see §10).

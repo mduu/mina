@@ -13,7 +13,6 @@ Make tasks and waiting sessions reachable without opening Mina (taken over from 
 
 ## Planning
 
-- Calendar week view (tasks with a start time as blocks, dragging onto a day sets the start).
 - Focus blocks: reserve time in the calendar for tasks with a fixed due time (parked; needs a writable work calendar, which a read-only ICS subscription is not). No mirroring of all tasks, no Apple Reminders as a carrier.
 - Calendar trigger for automations: meeting notes created or prepared by an agent for matching meetings, once per occurrence.
 - Microsoft Graph as a calendar source, if Exchange in Apple Calendar is not enough.

@@ -5,6 +5,7 @@ import FeatureActivity
 import FeatureAutomations
 import FeatureKnowledge
 import FeatureLists
+import FeaturePlanning
 import FeatureSessions
 import FeatureTasks
 import Foundation
@@ -37,6 +38,9 @@ final class AppModel {
     var calendarAccess: CalendarAccess = .notDetermined
     var calendars: [CalendarInfo] = []
     var events: [CalendarEvent] = []
+    /// The week the week calendar shows (its first day) and that week's meetings, fetched when it changes.
+    var weekStart = WeekPlan().weekStart(of: Date())
+    var weekEvents: [CalendarEvent] = []
 
     @ObservationIgnored let calendarSource: any CalendarSource
     @ObservationIgnored let scheduler: any NotificationScheduling
@@ -146,7 +150,8 @@ final class AppModel {
             return
         }
         let named: [Substring: SidebarItem] = [
-            "inbox": .inbox, "today": .today, "scheduled": .scheduled, "needs-you": .needsYou, "knowledge": .knowledge,
+            "inbox": .inbox, "today": .today, "scheduled": .scheduled, "week": .week, "needs-you": .needsYou,
+            "knowledge": .knowledge,
             "contexts": .contexts, "hosts": .hosts, "automations": .automations,
         ]
         if value == "proposals" {
