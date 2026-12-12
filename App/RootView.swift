@@ -248,6 +248,8 @@ struct RootView: View {
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(palette.elevated)
+        } else if model.selection == .today || model.selection == .week, let meeting = model.selectedMeeting {
+            MeetingDetailPane(model: model, event: meeting)
         } else if let task = model.selectedTask {
             let effective = model.snapshot.effectiveContexts(of: task)
             let hostLine = model.hostLine(effective)

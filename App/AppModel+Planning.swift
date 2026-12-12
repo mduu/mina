@@ -100,17 +100,32 @@ extension AppModel {
     }
 
     /// Opens the note of a meeting in the floating window, creating it first if there is none.
+    /// Opens the floating note window of a meeting, writing the note first if it has none.
     func openMeetingNote(for event: CalendarEvent) {
+        createMeetingNote(for: event) { [weak self] note in
+            guard let self else { return }
+            self.meetingNoteWindow.show(noteID: note.id, model: self)
+        }
+    }
+
+    /// Writes a meeting's note if it has none yet, then hands it on.
+    func createMeetingNote(for event: CalendarEvent, then: @escaping @MainActor (TaskItem) -> Void = { _ in }) {
         if let note = meetingNote(for: event) {
-            meetingNoteWindow.show(noteID: note.id, model: self)
+            then(note)
             return
         }
         let target = meetingList(for: event)
         let recurring = events.filter { $0.externalID == event.externalID }.count > 1
         perform { store in
             let note = try await store.addMeetingNote(for: event, series: recurring, in: target)
-            await MainActor.run { self.meetingNoteWindow.show(noteID: note.id, model: self) }
+            await MainActor.run { then(note) }
         }
+    }
+
+    /// The selected meeting, from the loaded days and the shown week.
+    var selectedMeeting: CalendarEvent? {
+        guard let id = selectedMeetingID else { return nil }
+        return (events + weekEvents).first { $0.id == id }
     }
 
     /// A list called "Meetings" in the calendar's group, else the Inbox.

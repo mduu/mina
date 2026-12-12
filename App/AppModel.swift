@@ -26,7 +26,14 @@ final class AppModel {
     var selection: SidebarItem? = .inbox {
         didSet { if oldValue != selection { selectedTaskID = nil } }
     }
-    var selectedTaskID: ItemID?
+    /// The selected task; selecting one clears the selected meeting (both show in the detail column).
+    var selectedTaskID: ItemID? {
+        didSet { if selectedTaskID != nil { selectedMeetingID = nil } }
+    }
+    /// The selected meeting (`CalendarEvent.id`) in *Today* or *Week*.
+    var selectedMeetingID: String? {
+        didSet { if selectedMeetingID != nil { selectedTaskID = nil } }
+    }
     var selectedContextID: ItemID?
     var knowledgeSelection: KnowledgeSelection?
     private(set) var host: HostIdentity?
@@ -46,6 +53,8 @@ final class AppModel {
     @ObservationIgnored let scheduler: any NotificationScheduling
     @ObservationIgnored let meetingNoteWindow = MeetingNoteWindow()
     @ObservationIgnored var calendarTask: Task<Void, Never>?
+    /// `--select-meeting=<external id>` (screenshots): selected once the calendar is read.
+    @ObservationIgnored var pendingMeetingSelection: String?
     @ObservationIgnored var pendingUpdates: [ItemID: Task<Void, Never>] = [:]
     @ObservationIgnored var waitingUpdates: [ItemID: TaskItem] = [:]
     /// Stale automation runs already ended (or tried) in this launch.
@@ -177,6 +186,8 @@ final class AppModel {
         }) {
             selectedTaskID = task
         }
+        pendingMeetingSelection = arguments.first { $0.hasPrefix("--select-meeting=") }
+            .map { String($0.dropFirst("--select-meeting=".count)) }
     }
 
     /// Session registry and hook logs per data root, so sessions of one container never write into another.

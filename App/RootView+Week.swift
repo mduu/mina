@@ -10,9 +10,9 @@ extension RootView {
             weekControls
             WeekCalendarView(
                 days: model.weekDays(workWeek: showsWorkWeek), calendarColors: calendarColors,
-                selection: model.selectedTaskID,
+                selection: model.selectedTaskID, selectedMeeting: model.selectedMeetingID,
                 actions: WeekCalendarActions(
-                    select: { model.selectedTaskID = $0 }, openMeeting: { model.openMeetingNote(for: $0) },
+                    select: { model.selectedTaskID = $0 }, openMeeting: { model.selectedMeetingID = $0.id },
                     drop: { model.plan($0, on: $1, minute: $2) })
             )
         }

@@ -31,6 +31,10 @@ extension AppModel {
         let fetched = await calendarSource.events(from: start, to: end, calendarIDs: activeCalendarIDs)
         guard start == weekStart else { return }
         weekEvents = fetched.sorted { $0.start < $1.start }
+        if let pending = pendingMeetingSelection, let meeting = weekEvents.first(where: { $0.externalID == pending }) {
+            selectedMeetingID = meeting.id
+            pendingMeetingSelection = nil
+        }
     }
 
     /// Moves dropped tasks to a day (and a time when dropped on the grid); false when nothing was a task.

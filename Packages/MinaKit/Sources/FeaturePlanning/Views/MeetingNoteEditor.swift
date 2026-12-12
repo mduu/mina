@@ -8,6 +8,7 @@ import SwiftUI
 public struct MeetingNoteEditor: View {
     let note: TaskItem
     let event: CalendarEvent?
+    var detailsMaxHeight: CGFloat = 260
     let onChange: (String) -> Void
     let onFinish: () -> Void
 
@@ -17,11 +18,12 @@ public struct MeetingNoteEditor: View {
 
     /// - Parameter event: the meeting as the calendar has it (nil when it is not loaded, e.g. far in the past).
     public init(
-        note: TaskItem, event: CalendarEvent? = nil, onChange: @escaping (String) -> Void,
-        onFinish: @escaping () -> Void
+        note: TaskItem, event: CalendarEvent? = nil, detailsMaxHeight: CGFloat = 260,
+        onChange: @escaping (String) -> Void, onFinish: @escaping () -> Void
     ) {
         self.note = note
         self.event = event
+        self.detailsMaxHeight = detailsMaxHeight
         self.onChange = onChange
         self.onFinish = onFinish
     }
@@ -52,7 +54,7 @@ public struct MeetingNoteEditor: View {
                     ScrollView {
                         MeetingDetailsView(event: event).padding(.vertical, 4)
                     }
-                    .frame(maxHeight: 260)
+                    .frame(maxHeight: detailsMaxHeight)
                 }
                 .help("Location, link, attendees and the invitation, from your calendar")
             }

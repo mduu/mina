@@ -26,6 +26,8 @@ public struct WeekCalendarView: View {
     let days: [WeekDayPlan]
     let calendarColors: [String: Color]
     let selection: ItemID?
+    /// The selected meeting (`CalendarEvent.id`).
+    let selectedMeeting: String?
     let now: Date
     let actions: WeekCalendarActions
 
@@ -34,12 +36,13 @@ public struct WeekCalendarView: View {
     private let gutter: CGFloat = 46
 
     public init(
-        days: [WeekDayPlan], calendarColors: [String: Color], selection: ItemID?, now: Date = Date(),
-        actions: WeekCalendarActions
+        days: [WeekDayPlan], calendarColors: [String: Color], selection: ItemID?, selectedMeeting: String? = nil,
+        now: Date = Date(), actions: WeekCalendarActions
     ) {
         self.days = days
         self.calendarColors = calendarColors
         self.selection = selection
+        self.selectedMeeting = selectedMeeting
         self.now = now
         self.actions = actions
     }
@@ -278,6 +281,11 @@ extension WeekCalendarView {
                 .padding(4)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background(palette.elevated, in: .rect(cornerRadius: 4))
+                .overlay {
+                    if selectedMeeting == event.id {
+                        RoundedRectangle(cornerRadius: 4).stroke(palette.text2, lineWidth: 1.5)
+                    }
+                }
                 .clipped()
             }
             .buttonStyle(.plain)

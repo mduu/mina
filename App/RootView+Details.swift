@@ -115,7 +115,7 @@ extension RootView {
                 ScrollView {
                     MeetingTimelineView(
                         events: model.todayEvents, calendarColors: calendarColors, notes: model.notedEventIDs,
-                        onOpenNote: { model.openMeetingNote(for: $0) }
+                        onOpenNote: { model.selectedMeetingID = $0.id }
                     )
                     .padding(16)
                 }
