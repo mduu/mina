@@ -203,6 +203,21 @@ struct MeetingNoteTests {
         #expect(read.meeting?.matches(event) == true)
     }
 
+    /// Regression: an all-day meeting's note was due at midnight, so it showed as overdue all day.
+    @Test func allDayMeetingNoteIsDueThatDay() async throws {
+        let container = TemporaryContainer()
+        try await container.store.prepare()
+        try await container.store.load()
+        var allDay = event
+        allDay.isAllDay = true
+        let note = try await container.store.addMeetingNote(for: allDay, series: true, in: .inbox)
+        #expect(note.due == .day(of: allDay.start))
+        let next = allDay.start.addingTimeInterval(7 * 86_400)
+        try await container.store.completeMeetingNote(note.id, nextOccurrence: next)
+        let snapshot = try await container.store.load()
+        #expect(snapshot.task(note.id)?.due == .day(of: next))
+    }
+
     @Test func seriesNoteKeepsMinutesAndCarriesOpenPoints() async throws {
         let container = TemporaryContainer()
         try await container.store.prepare()

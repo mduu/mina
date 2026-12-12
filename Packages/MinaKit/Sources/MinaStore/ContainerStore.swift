@@ -206,7 +206,8 @@ public actor ContainerStore {
     @discardableResult
     public func addMeetingNote(for event: CalendarEvent, series: Bool, in list: ListRef) throws -> TaskItem {
         try addTask(title: event.title.isEmpty ? "Meeting" : event.title, to: list) { task in
-            task.due = .moment(event.start)
+            // An all-day meeting is due that day, not at midnight (which made it overdue all day).
+            task.due = event.isAllDay ? .day(of: event.start) : .moment(event.start)
             task.meeting = MeetingLink(event: event.externalID, at: event.start, title: event.title, series: series)
         }
     }
@@ -229,7 +230,7 @@ public actor ContainerStore {
             minutes.done = now
         }
         note.meeting?.at = next
-        note.due = .moment(next)
+        note.due = note.due?.hasTime == false ? .day(of: next) : .moment(next)
         note.body = Self.keepingOpenItems(note.body)
         try update(note)
     }

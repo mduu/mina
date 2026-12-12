@@ -24,7 +24,11 @@ public struct MeetingNoteEditor: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(note.meeting?.title ?? note.title).font(.headline).lineLimit(1)
                     if let at = note.meeting?.at {
-                        Text(at.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(
+                        Text(
+                            note.due?.hasTime == false
+                                ? at.formatted(date: .abbreviated, time: .omitted)
+                                : at.formatted(date: .abbreviated, time: .shortened)
+                        ).font(.caption).foregroundStyle(
                             palette.text2)
                     }
                 }
