@@ -128,7 +128,7 @@ meeting:
   series: true                                   # follow the recurring meeting
 ```
 
-- `due` is set to the meeting's start; `start` is open (notes are often begun days ahead).
+- `due` is set to the meeting's start (for an all-day meeting its day, without a time); `start` is open (notes are often begun days ahead).
 - The event is found by its external identifier (`calendarItemExternalIdentifier`), the one EventKit keeps across devices; occurrences of a series share it, so `at` tells them apart. If the identifier is not found (some accounts change it), Mina matches by `title` and `at` and asks when in doubt.
 - A meeting note is created in the list set for its calendar's group (a setting, for example *Meetings* in the group *Work*), or in the *Inbox*. A list in a local context keeps work notes off iCloud.
 - **One-off meeting**: after the meeting the note shows as *past meeting*, not as overdue, until it is ticked off. Ticked off, it is that meeting's **minutes**.

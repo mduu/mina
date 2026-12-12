@@ -46,9 +46,9 @@ struct QuickCaptureView: View {
 
     private var hint: String {
         guard !text.isEmpty else { return "Try: Call the bank tomorrow 9:00 #admin @home !" }
-        var parts = ["“\(entry.title)”", "in \(title(of: target))"]
-        if entry.list != nil, entry.list(in: model.listChoices) == nil {
-            parts.append("no list matches @\(entry.list ?? "")")
+        var parts = ["“\(entry.resolved(in: model.listChoices).title)”", "in \(title(of: target))"]
+        if let word = entry.list, entry.list(in: model.listChoices) == nil {
+            parts.append("no list matches @\(word), it stays in the title")
         }
         if let due = entry.due { parts.append("due " + DueFormat.text(due)) }
         if entry.flagged { parts.append("flagged") }

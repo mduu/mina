@@ -44,11 +44,14 @@ struct QuickEntryTests {
 
     @Test func atWordPicksTheList() {
         let entry = QuickEntry.parse("Buy paint @house #diy", now: now, calendar: calendar)
-        #expect(entry.title == "Buy paint")
         #expect(entry.list == "house")
         let household = ItemID.random()
         let choices: [(ref: ListRef, title: String)] = [(.inbox, "Inbox"), (.list(household), "Household Chores")]
         #expect(entry.list(in: choices) == .list(household))
+        #expect(entry.resolved(in: choices) == ("Buy paint", .list(household)))
+        // Regression: an @word that names no list (a mention) was dropped from the title.
+        let mention = QuickEntry.parse("Reply to @anna about it", now: now, calendar: calendar)
+        #expect(mention.resolved(in: choices) == ("Reply to @anna about it", nil))
         #expect(
             QuickEntry.parse("Read @householdc", now: now, calendar: calendar).list(in: choices) == .list(household))
         #expect(QuickEntry.parse("Read @garden", now: now, calendar: calendar).list(in: choices) == nil)

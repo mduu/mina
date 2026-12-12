@@ -207,9 +207,10 @@ final class AppModel {
     /// Adds a task typed in quick capture: plain-word dates, `!`, `#tags` and `@list` (wins over `list`) are understood.
     func quickAdd(_ text: String, to list: ListRef = .inbox) {
         let entry = QuickEntry.parse(text)
-        let list = entry.list(in: listChoices) ?? list
+        let resolved = entry.resolved(in: listChoices)
+        let list = resolved.list ?? list
         perform { store in
-            try await store.addTask(title: entry.title, to: list) { task in
+            try await store.addTask(title: resolved.title, to: list) { task in
                 task.due = entry.due
                 task.flagged = entry.flagged
                 task.tags = entry.tags

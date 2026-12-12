@@ -8,7 +8,7 @@ public struct QuickEntry: Equatable, Sendable {
     public var due: DateValue?
     public var flagged: Bool
     public var tags: [String]
-    /// The word after `@`: the start of a list's title (see `list(in:)`).
+    /// The word after `@`: the start of a list's title (see `resolved(in:)`); `title` still holds `@word`.
     public var list: String?
 
     public init(
@@ -19,6 +19,16 @@ public struct QuickEntry: Equatable, Sendable {
         self.flagged = flagged
         self.tags = tags
         self.list = list
+    }
+
+    /// The title and list once the lists are known: a matching `@word` leaves the title, one that matches no list stays
+    /// in it (a mention, a handle), so nothing typed is lost.
+    public func resolved(in choices: [(ref: ListRef, title: String)]) -> (title: String, list: ListRef?) {
+        guard let word = list else { return (title, nil) }
+        guard let ref = list(in: choices) else { return (title, nil) }
+        let words = title.split(separator: " ", omittingEmptySubsequences: true).filter { $0 != "@\(word)" }
+        let rest = words.joined(separator: " ")
+        return (rest.isEmpty ? title : rest, ref)
     }
 
     /// The list `@word` names: the first whose title, without spaces, starts with the word (case ignored).
@@ -37,7 +47,7 @@ public struct QuickEntry: Equatable, Sendable {
         words.removeAll { word in
             if word.hasPrefix("@"), word.count > 1 {
                 list = String(word.dropFirst())
-                return true
+                return false
             }
             if word == "!" {
                 flagged = true

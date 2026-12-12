@@ -93,9 +93,10 @@ final class MobileModel {
     func quickAdd(_ text: String, to list: ListRef = .inbox, startsToday: Bool = false) -> Bool {
         let entry = QuickEntry.parse(text)
         guard !entry.title.isEmpty else { return false }
-        let list = entry.list(in: listChoices) ?? list
+        let resolved = entry.resolved(in: listChoices)
+        let list = resolved.list ?? list
         perform { store in
-            try await store.addTask(title: entry.title, to: list) { task in
+            try await store.addTask(title: resolved.title, to: list) { task in
                 task.due = entry.due
                 task.flagged = entry.flagged
                 task.tags = entry.tags
