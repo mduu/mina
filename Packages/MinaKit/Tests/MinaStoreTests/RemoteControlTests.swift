@@ -22,6 +22,23 @@ struct RemoteControlTests {
     }
 }
 
+struct RemoteSessionTests {
+    @Test func statusCarriesTheRemoteSessionAndTheLinkIsChecked() async throws {
+        let container = TemporaryContainer()
+        try await container.store.prepare()
+        try await container.store.load()
+        let taskID = try #require(ItemID("a3v7t9pk"))
+        var record = SessionRecord(taskID: taskID, directory: URL(filePath: "/tmp"), state: .needsYou)
+        record.remoteSessionID = "session_01Abc"
+        try await container.store.writeStatus(hostID: "h7pc3m2a", record: record)
+        let snapshot = try await container.store.load()
+        #expect(snapshot.statuses[taskID]?.remoteSession == "session_01Abc")
+        #expect(RemoteSession.url("session_01Abc")?.absoluteString == "https://claude.ai/code/session_01Abc")
+        #expect(RemoteSession.url("../etc?x=1") == nil)
+        #expect(RemoteSession.url(nil) == nil)
+    }
+}
+
 struct MissingCreatedTests {
     /// Regression: a task file without `created` got `created: 0001-…` written on its next update.
     @Test func missingCreatedIsNotWritten() async throws {

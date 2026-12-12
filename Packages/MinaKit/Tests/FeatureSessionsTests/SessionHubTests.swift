@@ -48,6 +48,15 @@ struct SessionHubTests {
 struct StateMachineTests {
     let base = SessionRecord(taskID: ItemID("7k3m9pqa") ?? .random(), directory: URL(filePath: "/tmp"))
 
+    @Test func remoteSessionFromTheHookLogReachesTheRecord() throws {
+        let line = #"{"date": 1797000000, "remote": "session_01Abc", "event": {"hook_event_name": "SessionStart"}}"#
+        let event = try #require(HookEvent(logLine: line))
+        #expect(event.remoteSessionID == "session_01Abc")
+        let record = SessionStateMachine.apply(event, to: base)
+        #expect(record.remoteSessionID == "session_01Abc")
+        #expect(SessionStateMachine.apply(HookEvent(name: "Stop"), to: record).remoteSessionID == "session_01Abc")
+    }
+
     @Test func stopAfterQuestionKeepsNeedsYou() {
         var record = SessionStateMachine.apply(HookEvent(name: "Notification", message: "Approve?"), to: base)
         record = SessionStateMachine.apply(HookEvent(name: "Stop"), to: record)

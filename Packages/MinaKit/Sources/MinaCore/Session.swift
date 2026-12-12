@@ -36,6 +36,8 @@ public struct SessionRecord: Identifiable, Hashable, Sendable, Codable {
     public var taskID: ItemID
     /// Claude Code's session id, from the first hook event (for `--resume`).
     public var agentSessionID: String?
+    /// The Remote Control session id, while the session is connected (see `remoteURL`).
+    public var remoteSessionID: String?
     /// Where the session runs: a worktree, or the folder chosen when there is no repository.
     public var directory: URL
     /// The worktree Mina made for it, if any.
@@ -61,6 +63,16 @@ public struct SessionRecord: Identifiable, Hashable, Sendable, Codable {
     }
 }
 
+/// The link that opens a Remote Control session on claude.ai or in the Claude app (`claude.ai/code/<id>`).
+public enum RemoteSession {
+    public static func url(_ id: String?) -> URL? {
+        guard let id, !id.isEmpty, id.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" }) else {
+            return nil
+        }
+        return URL(string: "https://claude.ai/code/\(id)")
+    }
+}
+
 extension ItemID: Codable {
     public init(from decoder: Decoder) throws {
         let text = try decoder.singleValueContainer().decode(String.self)
@@ -81,6 +93,8 @@ extension ItemID: Codable {
 public struct HookEvent: Hashable, Sendable {
     public var name: String
     public var agentSessionID: String?
+    /// The Remote Control session id `mina hook` found in its environment.
+    public var remoteSessionID: String?
     public var message: String?
     public var date: Date
 
@@ -101,6 +115,7 @@ public struct HookEvent: Hashable, Sendable {
         guard let name = event["hook_event_name"] as? String else { return nil }
         self.name = name
         agentSessionID = event["session_id"] as? String
+        remoteSessionID = object["remote"] as? String
         message = event["message"] as? String
         date = (object["date"] as? Double).map(Date.init(timeIntervalSince1970:)) ?? fallbackDate
     }
@@ -109,9 +124,7 @@ public struct HookEvent: Hashable, Sendable {
 /// How hook events move a session's state; pure, so it is tested without Claude Code.
 public enum SessionStateMachine {
     public static func apply(_ event: HookEvent, to record: SessionRecord) -> SessionRecord {
-        var record = record
-        record.updated = event.date
-        if let id = event.agentSessionID { record.agentSessionID = id }
+        var record = carryingIDs(of: event, into: record)
         switch event.name {
         case "SessionStart":
             record.state = .idle
@@ -137,6 +150,15 @@ public enum SessionStateMachine {
         default:
             break
         }
+        return record
+    }
+
+    /// The ids an event reports (Claude Code's session, the Remote Control session) and its time.
+    private static func carryingIDs(of event: HookEvent, into record: SessionRecord) -> SessionRecord {
+        var record = record
+        record.updated = event.date
+        if let id = event.agentSessionID { record.agentSessionID = id }
+        if let remote = event.remoteSessionID { record.remoteSessionID = remote }
         return record
     }
 

@@ -9,7 +9,11 @@ enum HookCommand {
         let log = URL(filePath: (arguments[index + 1] as NSString).expandingTildeInPath)
         let data = input.readDataToEndOfFile()
         guard let event = try? JSONSerialization.jsonObject(with: data) else { return 0 }
-        let line: [String: Any] = ["date": Date().timeIntervalSince1970, "event": event]
+        var line: [String: Any] = ["date": Date().timeIntervalSince1970, "event": event]
+        // Set by Claude Code while the session has an active Remote Control connection (an id, not a URL).
+        if let remote = ProcessInfo.processInfo.environment["CLAUDE_CODE_BRIDGE_SESSION_ID"], !remote.isEmpty {
+            line["remote"] = remote
+        }
         guard var encoded = try? JSONSerialization.data(withJSONObject: line, options: [.sortedKeys]) else { return 0 }
         encoded.append(0x0A)
         try? FileManager.default.createDirectory(at: log.deletingLastPathComponent(), withIntermediateDirectories: true)

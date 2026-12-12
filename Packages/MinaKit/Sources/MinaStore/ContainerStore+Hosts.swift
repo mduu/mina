@@ -8,6 +8,8 @@ public struct HostStatus: Hashable, Sendable {
     public var state: SessionState
     public var updated: Date
     public var session: String?
+    /// The Remote Control session id, while the session is connected (`RemoteSession.url`).
+    public var remoteSession: String?
     public var question: String?
     /// What agents added (the body): proposed steps and notes, shown with the AI accent.
     public var body: String = ""
@@ -95,6 +97,7 @@ extension ContainerStore {
         document.set("state", record.state.rawValue)
         document.set("updated", plain: DateValue.moment(record.updated).text())
         document.set("session", record.agentSessionID)
+        document.set("remote-session", record.remoteSessionID)
         document.set("question", record.question)
         document.set("title", title)
         try write(document, to: file)
@@ -102,6 +105,7 @@ extension ContainerStore {
             taskID: record.taskID, hostID: hostID, state: record.state, updated: record.updated,
             session: record.agentSessionID,
             question: record.question)
+        snapshot.statuses[record.taskID]?.remoteSession = record.remoteSessionID
     }
 
     /// Reads the status files of every host: the newest state per task wins.
@@ -117,6 +121,7 @@ extension ContainerStore {
                     updated: document.string("updated").flatMap(DateValue.init)?.date() ?? .distantPast,
                     session: document.string("session"), question: document.string("question"))
                 status.body = document.body
+                status.remoteSession = document.string("remote-session")
                 status.pullRequest = document.string("pull-request")
                 status.proposedEstimate = document.string("proposed-estimate")
                 if let existing = next.statuses[taskID], existing.updated > status.updated { continue }

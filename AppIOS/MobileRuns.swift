@@ -127,7 +127,7 @@ struct MobileRunsList: View {
 }
 
 /// A session that waits for you: the task, the agent's question with the AI accent, where it runs. A tap opens the
-/// task; answering happens on the Mac or through Remote Control in the Claude app.
+/// task; *Open in Claude* jumps to the session in the Claude app when the Mac reported its Remote Control session.
 struct WaitingCard: View {
     let status: HostStatus
     let title: String
@@ -137,14 +137,30 @@ struct WaitingCard: View {
     @Environment(\.minaPalette) private var palette
 
     var body: some View {
-        if opens {
-            NavigationLink(value: MobileRoute.task(status.taskID)) { card }.buttonStyle(.plain)
-        } else {
-            card
+        VStack(alignment: .leading, spacing: 10) {
+            if opens {
+                NavigationLink(value: MobileRoute.task(status.taskID)) { summary }.buttonStyle(.plain)
+            } else {
+                summary
+            }
+            if let remote = RemoteSession.url(status.remoteSession) {
+                Link(destination: remote) {
+                    Label("Open in Claude", systemImage: "arrow.up.forward.app")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(palette.primary)
+                .accessibilityHint("Answers this session in the Claude app")
+            }
         }
+        .padding(14)
+        .background(palette.elevated, in: .rect(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(
+                palette.warning.opacity(0.5), lineWidth: 1))
     }
 
-    private var card: some View {
+    private var summary: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "exclamationmark.bubble.fill").foregroundStyle(palette.warning)
@@ -156,13 +172,13 @@ struct WaitingCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12).aiAccent()
             }
-            Text("On \(host) · \(status.updated.formatted(.relative(presentation: .named)))")
-                .font(.caption).foregroundStyle(palette.text2)
+            Text(
+                RemoteSession.url(status.remoteSession) == nil
+                    ? "On \(host) · \(status.updated.formatted(.relative(presentation: .named))) · answer on the Mac"
+                    : "On \(host) · \(status.updated.formatted(.relative(presentation: .named)))"
+            )
+            .font(.caption).foregroundStyle(palette.text2)
         }
-        .padding(14)
-        .background(palette.elevated, in: .rect(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(
-                palette.warning.opacity(0.5), lineWidth: 1))
+        .contentShape(.rect)
     }
 }

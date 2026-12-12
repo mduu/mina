@@ -296,6 +296,7 @@ task: 7k3m9pqa
 state: needs-you
 updated: 2026-12-11T10:40:12+01:00
 session: 3f1c9a2e-0d4b-4c55-9a51-1f0e7b2c8d10
+remote-session: session_01AbCdEf
 pull-request: https://github.com/example/feed-service/pull/412
 question: Remove the two events the checkout still reads?
 failures: 0
@@ -309,6 +310,8 @@ proposed-estimate: 3h
 
 The checkout still reads `feed_impression` and `feed_click`.
 ```
+
+`remote-session` is the Remote Control session id while the session is connected (Claude Code gives it to hooks as `CLAUDE_CODE_BRIDGE_SESSION_ID`); the iPhone opens `https://claude.ai/code/<id>` to answer in the Claude app.
 
 | `state` | Meaning |
 |---|---|

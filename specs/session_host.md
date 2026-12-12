@@ -37,7 +37,7 @@ How Mina runs interactive Claude Code sessions and automation runs, what the use
 - **Remote Control** (should): a session can be started with Claude Code's Remote Control (`--remote-control <name>`, named after the task). It is then visible in claude.ai/code and the Claude apps for as long as the session runs, which in V1 means as long as the app runs.
 - **External terminal** (should): *Continue in Ghostty* ends the session in Mina and opens the external terminal in the worktree with `claude --resume <id>` and the same hooks and MCP server. Mina keeps showing the status and takes the session back on request.
 - **Live view in Mina and an external terminal at once** (optional): needs a host that several clients can attach to (§6). Not in V1.
-- **Answers from the iPhone** (V2): through Remote Control in the Claude app; Mina's own iOS app only if it adds something (the link to the task).
+- **Answers from the iPhone**: through Remote Control in the Claude app. `mina hook` records the Remote Control session id Claude Code gives hooks (`CLAUDE_CODE_BRIDGE_SESSION_ID`), the Mac writes it into the task's status file (`remote-session`), and the iPhone's *Waiting for you* card offers *Open in Claude* (`https://claude.ai/code/<id>`). Whether that link opens the Claude app right in the session is not documented; to check on a device. Without the id the card says to answer on the Mac.
 
 ## 3. Automation runs
 
