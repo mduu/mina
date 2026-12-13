@@ -15,11 +15,16 @@ struct MobileSettingsView: View {
                         isOn: Binding(get: { model.notificationsOn }, set: { model.setNotifications(on: $0) }))
                 } footer: {
                     Text(
-                        "Reminders, start dates, the heads-up before a due date and meetings with a note. Turn it off "
-                            + "if your Mac reminds you already. Changes made on the Mac arrive when you open Mina.")
+                        """
+                        Reminders, start dates, the heads-up before a due date and meetings with a note. Turn it off \
+                        if your Mac reminds you already. Changes made on the Mac arrive when you open Mina.
+                        """)
                 }
                 Section("Data") {
-                    LabeledContent("Stored in", value: model.dataRoot?.kind == .iCloud ? "iCloud" : "This iPhone only")
+                    LabeledContent(
+                        "Stored in",
+                        value: model.dataRoot?.kind == .iCloud
+                            ? String(localized: "iCloud") : String(localized: "This iPhone only"))
                 }
             }
             .navigationTitle("Settings")

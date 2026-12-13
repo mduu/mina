@@ -23,7 +23,8 @@ extension AppModel {
     ) {
         guard !startingSessions.contains(task.id) else { return }
         guard let claude = ClaudeLocator.find() else {
-            errorMessage = "Claude Code was not found. Install it (claude.com/code) and try again."
+            errorMessage = String(
+                localized: "Claude Code was not found. Install it (claude.com/code) and try again.")
             finished(false)
             return
         }
@@ -64,7 +65,7 @@ extension AppModel {
                 launch(begun)
                 finished(true)
             } catch {
-                errorMessage = "The session could not start: \(error)"
+                errorMessage = String(localized: "The session could not start: \(String(describing: error))")
                 finished(false)
             }
         }
@@ -73,19 +74,19 @@ extension AppModel {
     /// Continues a session that ended (Mina quit, stopped): `claude --resume` in the same folder.
     func resumeSession(_ record: SessionRecord) {
         guard let agentID = record.agentSessionID else {
-            errorMessage = "This session cannot be resumed."
+            errorMessage = String(localized: "This session cannot be resumed.")
             return
         }
         resumeAgentSession(
             agentID, taskID: record.taskID, directory: record.directory, worktree: record.worktree,
-            failure: "The session could not resume")
+            failure: String(localized: "The session could not resume"))
     }
 
     /// `claude --resume <id>` in the folder the conversation lives in (Claude Code keeps sessions per folder), with
     /// a new token for Mina's MCP server (the old one belonged to a server that may have ended).
     func resumeAgentSession(_ agentID: String, taskID: ItemID, directory: URL, worktree: URL?, failure: String) {
         guard let claude = ClaudeLocator.find() else {
-            errorMessage = "Claude Code was not found."
+            errorMessage = String(localized: "Claude Code was not found.")
             return
         }
         Task {
@@ -179,7 +180,8 @@ extension AppModel {
     /// Hands the session to the external terminal (`claude --resume` there); it ends in Mina.
     func continueExternally(_ record: SessionRecord) {
         guard let claude = ClaudeLocator.find(), let agentID = record.agentSessionID else {
-            errorMessage = "This session cannot be continued yet: Claude Code has not reported its id."
+            errorMessage = String(
+                localized: "This session cannot be continued yet: Claude Code has not reported its id.")
             return
         }
         let terminal = TerminalPreferences.externalTerminal(in: .standard)
@@ -190,7 +192,8 @@ extension AppModel {
                     executable: claude, arguments: ["--resume", agentID], in: record.directory,
                     bundleIdentifier: terminal.bundleIdentifier)
             } catch {
-                errorMessage = "The external terminal could not open: \(error)"
+                errorMessage = String(
+                    localized: "The external terminal could not open: \(String(describing: error))")
             }
         }
     }
@@ -208,12 +211,17 @@ extension AppModel {
         switch record.state {
         case .needsYou:
             notify(
-                title: title ?? "Session", body: record.question ?? "Claude finished and waits for your reply",
+                title: title ?? String(localized: "Session"),
+                body: record.question ?? String(localized: "Claude finished and waits for your reply"),
                 taskID: record.taskID)
-        case .failed: notify(title: title ?? "Session", body: "The session failed", taskID: record.taskID)
+        case .failed:
+            notify(
+                title: title ?? String(localized: "Session"), body: String(localized: "The session failed"),
+                taskID: record.taskID)
         case .limited:
             notify(
-                title: "Claude limit reached", body: record.question ?? "Agent work pauses until the reset.",
+                title: String(localized: "Claude limit reached"),
+                body: record.question ?? String(localized: "Agent work pauses until the reset."),
                 taskID: nil)
         default: break
         }
@@ -263,7 +271,7 @@ extension AppModel {
             mcpURL = try await host.start()
             mcpHost = host
         } catch {
-            errorMessage = "Mina's MCP server did not start: \(error)"
+            errorMessage = String(localized: "Mina's MCP server did not start: \(String(describing: error))")
         }
     }
 
@@ -275,7 +283,7 @@ extension AppModel {
     }
 
     private func agentAsked(taskID: ItemID, question: String) {
-        notify(title: snapshot.task(taskID)?.title ?? "Question", body: question, taskID: taskID)
+        notify(title: snapshot.task(taskID)?.title ?? String(localized: "Question"), body: question, taskID: taskID)
         scheduleReload()  // the question was written by the MCP command, not through `perform`
     }
 
@@ -349,7 +357,8 @@ extension AppModel {
         guard override ?? snapshot.remoteControl(of: task).value else { return [] }
         if claudeCapabilities == nil { claudeCapabilities = await ClaudeCapabilities.detect(claude: claude) }
         guard claudeCapabilities?.remoteControl == true else {
-            errorMessage = "This Claude Code has no Remote Control; the session started without it."
+            errorMessage = String(
+                localized: "This Claude Code has no Remote Control; the session started without it.")
             return []
         }
         return ["--remote-control", String(task.title.prefix(60))]

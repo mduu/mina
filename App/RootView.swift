@@ -117,62 +117,17 @@ struct RootView: View {
         }
     }
 
-    /// One status line: add a list on the left, where the data lives and the Claude usage on the right; an update
-    /// or unreadable files add a line above it only while there is something to say.
-    private var sidebarFooter: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            UpdateSidebarFooterItem()
-            if !model.snapshot.problems.isEmpty {
-                Button {
-                    showsProblems = true
-                } label: {
-                    Label(
-                        model.snapshot.problems.count == 1
-                            ? "1 file can't be read" : "\(model.snapshot.problems.count) files can't be read",
-                        systemImage: "exclamationmark.triangle")
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(palette.warning)
-                .font(.caption)
-                .help("Show the files Mina could not read")
-                .popover(isPresented: $showsProblems) { problemList }
-            }
-            HStack(spacing: 10) {
-                Menu {
-                    Button("New List…") { showsNewList = true }
-                    Button("New Group…") { showsNewGroup = true }
-                } label: {
-                    Label("Add List", systemImage: "plus.circle")
-                }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
-                .help("Add a list or a group of lists")
-                Spacer(minLength: 4)
-                if let root = model.dataRoot {
-                    Image(systemName: root.kind == .iCloud ? "icloud" : "folder")
-                        .foregroundStyle(palette.sbText2)
-                        .help(
-                            root.kind == .iCloud ? "Data in iCloud: \(root.url.path)" : "Data folder: \(root.url.path)"
-                        )
-                        .accessibilityLabel(root.kind == .iCloud ? "Data in iCloud" : "Data folder \(root.url.path)")
-                }
-                ClaudeUsageButton(model: model.usage)
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    // MARK: Content
-
     @ViewBuilder private var content: some View {
         switch model.selection {
         case .inbox:
-            taskSections(title: "Inbox", empty: "Tasks you capture land here.", addTo: .inbox)
+            taskSections(
+                title: String(localized: "Inbox"), empty: String(localized: "Tasks you capture land here."),
+                addTo: .inbox)
         case .list(let id):
             if let list = model.snapshot.list(id) {
-                taskSections(title: list.title, empty: "Add the first task of \(list.title).", addTo: .list(id))
+                taskSections(
+                    title: list.title, empty: String(localized: "Add the first task of \(list.title)."),
+                    addTo: .list(id))
             } else {
                 ContentUnavailableView("List not found", systemImage: "questionmark.folder")
             }
@@ -180,7 +135,8 @@ struct RootView: View {
             todayContent
         case .scheduled:
             taskSections(
-                title: "Scheduled", empty: "Tasks with a start or due date, by week.", symbol: "calendar",
+                title: String(localized: "Scheduled"),
+                empty: String(localized: "Tasks with a start or due date, by week."), symbol: "calendar",
                 showsLists: true)
         case .week:
             weekContent
@@ -218,7 +174,8 @@ struct RootView: View {
                 .navigationSplitViewColumnWidth(min: 300, ideal: 400, max: 560)
         case .needsYou:
             taskSections(
-                title: "Needs you", empty: "Sessions that wait for your answer or approval show up here.",
+                title: String(localized: "Needs you"),
+                empty: String(localized: "Sessions that wait for your answer or approval show up here."),
                 symbol: "exclamationmark.bubble", showsLists: true)
         case nil:
             ContentUnavailableView(
@@ -242,8 +199,10 @@ struct RootView: View {
             ContentUnavailableView(
                 "How hosts pick up work", systemImage: "desktopcomputer",
                 description: Text(
-                    "A Mac starts a task by itself only when the task is marked “Run on its host” "
-                        + "and its context names that Mac and allows running. Everything else you start yourself."
+                    """
+                    A Mac starts a task by itself only when the task is marked “Run on its host” \
+                    and its context names that Mac and allows running. Everything else you start yourself.
+                    """
                 )
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -285,7 +244,7 @@ extension RootView {
         TaskSectionsView(
             sections: model.sections(), selection: $model.selectedTaskID, listNames: showsLists ? model.listNames : [:],
             statuses: sessionStatuses,
-            emptyTitle: "No tasks", emptyText: empty, emptySymbol: symbol,
+            emptyTitle: String(localized: "No tasks"), emptyText: empty, emptySymbol: symbol,
             onAdd: list.map { list in { model.quickAdd($0, to: list) } },
             onToggle: { model.toggle($0) }, onDelete: { model.delete($0) }
         )
@@ -345,4 +304,53 @@ extension RootView {
         Dictionary(
             model.snapshot.lists.map { ($0.id, openCount(.list($0.id))) }, uniquingKeysWith: { first, _ in first })
     }
+}
+
+extension RootView {
+    /// One status line: add a list on the left, where the data lives and the Claude usage on the right; an update
+    /// or unreadable files add a line above it only while there is something to say.
+    private var sidebarFooter: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            UpdateSidebarFooterItem()
+            if !model.snapshot.problems.isEmpty {
+                Button {
+                    showsProblems = true
+                } label: {
+                    Label(
+                        "\(model.snapshot.problems.count) files can't be read", systemImage: "exclamationmark.triangle")
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(palette.warning)
+                .font(.caption)
+                .help("Show the files Mina could not read")
+                .popover(isPresented: $showsProblems) { problemList }
+            }
+            HStack(spacing: 10) {
+                Menu {
+                    Button("New List…") { showsNewList = true }
+                    Button("New Group…") { showsNewGroup = true }
+                } label: {
+                    Label("Add List", systemImage: "plus.circle")
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .help("Add a list or a group of lists")
+                Spacer(minLength: 4)
+                if let root = model.dataRoot {
+                    Image(systemName: root.kind == .iCloud ? "icloud" : "folder")
+                        .foregroundStyle(palette.sbText2)
+                        .help(
+                            root.kind == .iCloud ? "Data in iCloud: \(root.url.path)" : "Data folder: \(root.url.path)"
+                        )
+                        .accessibilityLabel(root.kind == .iCloud ? "Data in iCloud" : "Data folder \(root.url.path)")
+                }
+                ClaudeUsageButton(model: model.usage)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: Content
 }

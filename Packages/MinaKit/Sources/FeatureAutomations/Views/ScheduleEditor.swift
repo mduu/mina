@@ -110,7 +110,7 @@ struct ScheduleEditor: View {
         }
     }
 
-    private func timePicker(_ label: String, minutes: Int, set: @escaping (Int) -> Void) -> some View {
+    private func timePicker(_ label: LocalizedStringKey, minutes: Int, set: @escaping (Int) -> Void) -> some View {
         DatePicker(
             label,
             selection: Binding(
@@ -131,12 +131,10 @@ struct ScheduleEditor: View {
             if runs.isEmpty {
                 Text("It never runs.").font(.caption).foregroundStyle(palette.warning)
             } else {
-                Text(
-                    "Next: "
-                        + runs.map { $0.formatted(.dateTime.weekday(.abbreviated).day().hour().minute()) }.joined(
-                            separator: " · ")
-                )
-                .font(.caption).foregroundStyle(palette.text2)
+                let times = runs.map { $0.formatted(.dateTime.weekday(.abbreviated).day().hour().minute()) }
+                    .joined(separator: " · ")
+                Text("Next: \(times)")
+                    .font(.caption).foregroundStyle(palette.text2)
             }
         }
     }

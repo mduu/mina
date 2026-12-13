@@ -67,10 +67,11 @@ extension AppModel {
     /// One line for Settings.
     var helperStatusText: String {
         switch helperStatus {
-        case .enabled: "Runs scheduled automations, also while Mina is closed."
-        case .requiresApproval: "Allow Mina under System Settings → General → Login Items."
-        case .notFound: "The helper is missing from this build; Mina runs automations while it is open."
-        default: "Off: automations run only while Mina is open."
+        case .enabled: String(localized: "Runs scheduled automations, also while Mina is closed.")
+        case .requiresApproval: String(localized: "Allow Mina under System Settings → General → Login Items.")
+        case .notFound:
+            String(localized: "The helper is missing from this build; Mina runs automations while it is open.")
+        default: String(localized: "Off: automations run only while Mina is open.")
         }
     }
 }

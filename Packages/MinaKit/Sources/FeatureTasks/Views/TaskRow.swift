@@ -59,7 +59,9 @@ public struct TaskRow: View {
     }
 
     @ViewBuilder private var details: some View {
-        let details = [listName, stepSummary, task.estimate?.text, task.repeatRule.map { _ in "repeats" }].compactMap {
+        let details = [
+            listName, stepSummary, task.estimate?.text, task.repeatRule.map { _ in String(localized: "repeats") },
+        ].compactMap {
             $0
         }
         if !details.isEmpty {
@@ -77,7 +79,7 @@ public struct TaskRow: View {
                 .accessibilityLabel("Flagged")
         }
         if let start = task.start, task.due == nil, !task.isDone {
-            Text("Starts " + DueFormat.text(start)).font(.caption).foregroundStyle(.secondary)
+            Text("Starts \(DueFormat.text(start))").font(.caption).foregroundStyle(.secondary)
         }
         if let due = task.due {
             Text(DueFormat.text(due))
@@ -89,7 +91,7 @@ public struct TaskRow: View {
     private var stepSummary: String? {
         let steps = task.steps
         guard !steps.isEmpty else { return nil }
-        return "\(steps.filter(\.isDone).count) of \(steps.count) steps"
+        return String(localized: "\(steps.filter(\.isDone).count) of \(steps.count) steps")
     }
 }
 
@@ -101,9 +103,9 @@ struct StatusChip: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            if status == "Running" || status == "Starting" {
+            if status == SessionState.running.label || status == SessionState.claimed.label {
                 ProgressView().controlSize(.mini)
-            } else if status == "Needs you" {
+            } else if status == SessionState.needsYou.label {
                 Image(systemName: "exclamationmark.bubble.fill").symbolEffect(.pulse, options: .repeating)
             }
             Text(status)
@@ -111,7 +113,10 @@ struct StatusChip: View {
         .font(.caption.weight(.semibold))
         .padding(.horizontal, 7)
         .padding(.vertical, 2)
-        .background(status == "Needs you" ? palette.warning.opacity(0.22) : palette.primary.opacity(0.16), in: .capsule)
+        .background(
+            status == SessionState.needsYou.label ? palette.warning.opacity(0.22) : palette.primary.opacity(0.16),
+            in: .capsule
+        )
         .help("State of the task's Claude Code session")
         .animation(.easeInOut(duration: 0.2), value: status)
     }
@@ -126,9 +131,9 @@ public enum DueFormat {
         let days = calendar.dateComponents([.day], from: today, to: day).day ?? 0
         let time = value.hasTime ? " " + date.formatted(date: .omitted, time: .shortened) : ""
         switch days {
-        case 0: return "Today" + time
-        case 1: return "Tomorrow" + time
-        case -1: return "Yesterday" + time
+        case 0: return String(localized: "Today") + time
+        case 1: return String(localized: "Tomorrow") + time
+        case -1: return String(localized: "Yesterday") + time
         default: return date.formatted(.dateTime.day().month(.abbreviated)) + time
         }
     }

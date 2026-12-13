@@ -122,9 +122,9 @@ struct ProposalCard: View {
 enum ProposalText {
     static func kind(_ kind: String) -> String {
         switch kind {
-        case "change": "Change to a page"
-        case "memory": "Memory entry"
-        default: "New page"
+        case "change": String(localized: "Change to a page")
+        case "memory": String(localized: "Memory entry")
+        default: String(localized: "New page")
         }
     }
 
@@ -138,9 +138,9 @@ enum ProposalText {
 
     static func acceptHelp(_ kind: String) -> String {
         switch kind {
-        case "change": "Replace the text of the page with this title (or add it as a new page)"
-        case "memory": "Add it to the topic's memory with today's date"
-        default: "Add it to the topic as a new page"
+        case "change": String(localized: "Replace the text of the page with this title (or add it as a new page)")
+        case "memory": String(localized: "Add it to the topic's memory with today's date")
+        default: String(localized: "Add it to the topic as a new page")
         }
     }
 }

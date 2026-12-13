@@ -77,7 +77,9 @@ struct CommandPalette: View {
         func matches(_ text: String) -> Bool { words.allSatisfy { text.lowercased().contains($0) } }
         let names = model.listNames
         let lists = model.snapshot.lists.filter { matches($0.title) }.map { list in
-            Hit(id: "l" + list.id.rawValue, title: list.title, detail: "List", symbol: "list.bullet") {
+            Hit(
+                id: "l" + list.id.rawValue, title: list.title, detail: String(localized: "List"), symbol: "list.bullet"
+            ) {
                 model.selection = .list(list.id)
             }
         }

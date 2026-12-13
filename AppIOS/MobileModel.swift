@@ -85,7 +85,7 @@ final class MobileModel {
     func quickAdd(_ text: String, to list: ListRef = .inbox, startsToday: Bool = false) -> Bool {
         let entry = QuickEntry.parse(text)
         guard !entry.title.isEmpty else { return false }
-        let resolved = entry.resolved(in: listChoices)
+        let resolved = entry.resolved(in: quickEntryChoices)
         let list = resolved.list ?? list
         perform { store in
             try await store.addTask(title: resolved.title, to: list) { task in
@@ -167,8 +167,8 @@ final class MobileModel {
 
     /// The name of a list, "Inbox" for the built-in one.
     func title(of ref: ListRef) -> String {
-        if case .list(let id) = ref { return snapshot.list(id)?.title ?? "List" }
-        return "Inbox"
+        if case .list(let id) = ref { return snapshot.list(id)?.title ?? String(localized: "List") }
+        return String(localized: "Inbox")
     }
 
     /// Whether the data stays on this iPhone: no iCloud container (not signed in, iCloud Drive off) and no folder
@@ -178,8 +178,11 @@ final class MobileModel {
     }
 
     var listChoices: [(ref: ListRef, title: String)] {
-        [(.inbox, "Inbox")] + snapshot.lists.map { (.list($0.id), $0.title) }
+        [(.inbox, String(localized: "Inbox"))] + snapshot.lists.map { (.list($0.id), $0.title) }
     }
+
+    /// The choices `@list` in the capture field matches: the shown names, and "Inbox" also in other languages.
+    var quickEntryChoices: [(ref: ListRef, title: String)] { listChoices + [(.inbox, "Inbox")] }
 
     /// The state of each task's latest run on any Mac, for the rows ("Running", "Needs you").
     var statuses: [ItemID: String] {

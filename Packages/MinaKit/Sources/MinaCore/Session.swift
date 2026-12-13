@@ -18,13 +18,13 @@ public enum SessionState: String, Sendable, Codable, CaseIterable {
 
     public var label: String {
         switch self {
-        case .claimed: "Starting"
-        case .running: "Running"
-        case .needsYou: "Needs you"
-        case .idle: "Waiting"
-        case .done: "Done"
-        case .failed: "Failed"
-        case .limited: "Limit reached"
+        case .claimed: String(localized: "Starting", comment: "Session state")
+        case .running: String(localized: "Running", comment: "Session state")
+        case .needsYou: String(localized: "Needs you", comment: "Session state")
+        case .idle: String(localized: "Waiting", comment: "Session state")
+        case .done: String(localized: "Done", comment: "Session state: finished")
+        case .failed: String(localized: "Failed", comment: "Session state")
+        case .limited: String(localized: "Limit reached", comment: "Session state: the Claude usage limit was reached")
         }
     }
 }

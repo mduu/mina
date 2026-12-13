@@ -46,8 +46,10 @@ struct SettingsView: View {
         Section("Personal context") {
             if model.snapshot.contexts.isEmpty {
                 Text(
-                    "Create a context (for example “Me”: your role, tools and tone) under Contexts; "
-                        + "it can then apply to everything."
+                    """
+                    Create a context (for example “Me”: your role, tools and tone) under Contexts; \
+                    it can then apply to everything.
+                    """
                 )
                 .font(.caption).foregroundStyle(.secondary)
             }
@@ -94,7 +96,9 @@ struct SettingsView: View {
             Text(
                 model.helperServesThisRoot
                     ? model.helperStatusText
-                    : "This window uses another data folder; Mina schedules its automations while it is open."
+                    : String(
+                        localized:
+                            "This window uses another data folder; Mina schedules its automations while it is open.")
             )
             .font(.caption).foregroundStyle(.secondary)
             if model.helperStatus == .requiresApproval {

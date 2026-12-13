@@ -48,7 +48,9 @@ public struct MeetingTimelineView: View {
         let isPast = event.end <= now
         return HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .trailing, spacing: 1) {
-                Text(event.isAllDay ? "All day" : event.start.formatted(date: .omitted, time: .shortened))
+                Text(
+                    event.isAllDay
+                        ? String(localized: "All day") : event.start.formatted(date: .omitted, time: .shortened))
                 if !event.isAllDay {
                     Text(event.end.formatted(date: .omitted, time: .shortened)).foregroundStyle(palette.text2)
                 }

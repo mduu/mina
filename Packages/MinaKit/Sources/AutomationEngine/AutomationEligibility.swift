@@ -18,10 +18,10 @@ public enum AutomationEligibility {
         public var reason: String? {
             switch self {
             case .allowed: nil
-            case .taskMissing: "The task of this automation was not found."
-            case .otherHost(nil): "The task's contexts name no host (or several), so no Mac runs it."
-            case .otherHost(_?): "The task's contexts name another Mac; only that Mac runs it."
-            case .runNotAllowed: "The task's context for this Mac does not allow running."
+            case .taskMissing: String(localized: "The task of this automation was not found.")
+            case .otherHost(nil): String(localized: "The task's contexts name no host (or several), so no Mac runs it.")
+            case .otherHost(_?): String(localized: "The task's contexts name another Mac; only that Mac runs it.")
+            case .runNotAllowed: String(localized: "The task's context for this Mac does not allow running.")
             }
         }
     }

@@ -50,7 +50,9 @@ public struct MeetingDetailsView: View {
     }
 
     private var timeText: String {
-        if event.isAllDay { return event.start.formatted(date: .complete, time: .omitted) + " · All day" }
+        if event.isAllDay {
+            return String(localized: "\(event.start.formatted(date: .complete, time: .omitted)) · All day")
+        }
         let day = event.start.formatted(date: .complete, time: .omitted)
         let range = (event.start..<event.end).formatted(.interval.hour().minute())
         return "\(day) · \(range)"
@@ -62,10 +64,10 @@ public struct MeetingDetailsView: View {
 
     private func joinTitle(_ url: URL) -> String {
         let host = url.host()?.lowercased() ?? ""
-        if host.contains("teams") { return "Join Teams meeting" }
-        if host.contains("zoom") { return "Join Zoom meeting" }
-        if host.contains("meet.google") { return "Join Google Meet" }
-        return "Open meeting link"
+        if host.contains("teams") { return String(localized: "Join Teams meeting") }
+        if host.contains("zoom") { return String(localized: "Join Zoom meeting") }
+        if host.contains("meet.google") { return String(localized: "Join Google Meet") }
+        return String(localized: "Open meeting link")
     }
 
     private var attendees: some View {
@@ -79,7 +81,7 @@ public struct MeetingDetailsView: View {
                         Image(systemName: symbol(attendee.response))
                             .foregroundStyle(color(attendee.response))
                             .help(label(attendee.response))
-                        Text(attendee.name + (attendee.isMe ? " (me)" : "")).lineLimit(1)
+                        Text(attendee.isMe ? String(localized: "\(attendee.name) (me)") : attendee.name).lineLimit(1)
                         if attendee.isOrganizer {
                             Text("Organizer").font(.caption).foregroundStyle(palette.text2)
                         }
@@ -116,10 +118,10 @@ public struct MeetingDetailsView: View {
 
     private func label(_ response: MeetingAttendee.Response) -> String {
         switch response {
-        case .accepted: "Accepted"
-        case .declined: "Declined"
-        case .tentative: "Maybe"
-        case .pending: "No answer yet"
+        case .accepted: String(localized: "Accepted")
+        case .declined: String(localized: "Declined")
+        case .tentative: String(localized: "Maybe", comment: "Meeting answer: tentative")
+        case .pending: String(localized: "No answer yet")
         }
     }
 }

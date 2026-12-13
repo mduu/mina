@@ -10,7 +10,7 @@ extension ContainerStore {
                 guard let document = read(file, into: &next) else { continue }
                 guard let topic = document.string("topic").flatMap(ItemID.init), let kind = document.string("kind")
                 else {
-                    next.problems[file] = "The proposal has no topic or kind."
+                    next.problems[file] = String(localized: "The proposal has no topic or kind.")
                     continue
                 }
                 var proposal = KnowledgeProposal(

@@ -55,7 +55,9 @@ struct ListSettingsSheet: View {
     }
 
     @ViewBuilder private var remoteControl: some View {
-        let help = "Start the sessions of its tasks with Claude Code's Remote Control, to follow them in the Claude app"
+        let help = String(
+            localized:
+                "Start the sessions of its tasks with Claude Code's Remote Control, to follow them in the Claude app")
         switch target {
         case .list(let id):
             if let list = model.snapshot.list(id) {

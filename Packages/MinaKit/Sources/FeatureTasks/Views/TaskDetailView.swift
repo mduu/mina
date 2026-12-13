@@ -24,7 +24,7 @@ public struct TaskDetailView<ContextSection: View>: View {
     @State private var estimateText = ""
     @State private var tagsText = ""
     @FocusState private var focusedField: DetailField?
-    @Environment(\.minaPalette) private var palette
+    @Environment(\.minaPalette) var palette
 
     private enum DetailField: Hashable {
         case estimate, tags
@@ -91,14 +91,21 @@ public struct TaskDetailView<ContextSection: View>: View {
                     .onChange(of: notes) { _, value in
                         if value != task.body { change { $0.body = value } }
                     }
-                Text(verbatim: "Markdown. Lines like “- [ ] step” are steps; click the box to tick one.").font(.caption)
-                    .foregroundStyle(
-                        .secondary)
+                Text(String(localized: "Markdown. Lines like “- [ ] step” are steps; click the box to tick one.")).font(
+                    .caption
+                )
+                .foregroundStyle(
+                    .secondary)
             }
 
             Section("When") {
-                dateRow("Start", value: task.start) { value in change { $0.start = value } }
-                dateRow("Due", value: task.due) { value in change { $0.due = value } }
+                dateRow(
+                    "Start", addHelp: "When you want to see the task", removeHelp: "Remove the start date",
+                    value: task.start
+                ) { value in change { $0.start = value } }
+                dateRow(
+                    "Due", addHelp: "When it must be done", removeHelp: "Remove the due date", value: task.due
+                ) { value in change { $0.due = value } }
                 remindersRow
                 repeatRow
             }
@@ -160,7 +167,10 @@ public struct TaskDetailView<ContextSection: View>: View {
 
     // MARK: Rows
 
-    private func dateRow(_ label: String, value: DateValue?, set: @escaping (DateValue?) -> Void) -> some View {
+    private func dateRow(
+        _ label: LocalizedStringKey, addHelp: LocalizedStringKey, removeHelp: LocalizedStringKey, value: DateValue?,
+        set: @escaping (DateValue?) -> Void
+    ) -> some View {
         LabeledContent(label) {
             if let value {
                 HStack {
@@ -186,7 +196,7 @@ public struct TaskDetailView<ContextSection: View>: View {
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                     }
-                    .buttonStyle(.plain).foregroundStyle(.secondary).help("Remove the \(label.lowercased()) date")
+                    .buttonStyle(.plain).foregroundStyle(.secondary).help(removeHelp)
                 }
             } else {
                 Menu("Add") {
@@ -195,7 +205,7 @@ public struct TaskDetailView<ContextSection: View>: View {
                     Button("Next Week") { set(.day(of: Date().addingTimeInterval(7 * 86_400))) }
                 }
                 .fixedSize()
-                .help(label == "Start" ? "When you want to see the task" : "When it must be done")
+                .help(addHelp)
             }
         }
     }
@@ -248,10 +258,10 @@ public struct TaskDetailView<ContextSection: View>: View {
     static func describe(_ reminder: Reminder) -> String {
         switch reminder {
         case .at(let date): return DueFormat.text(date)
-        case .fromDue(0): return "At the due date"
-        case .fromStart(0): return "At the start"
-        case .fromDue(let seconds): return Effort.textForOffset(seconds) + " before due"
-        case .fromStart(let seconds): return Effort.textForOffset(seconds) + " before the start"
+        case .fromDue(0): return String(localized: "At the due date")
+        case .fromStart(0): return String(localized: "At the start")
+        case .fromDue(let seconds): return String(localized: "\(Effort.textForOffset(seconds)) before due")
+        case .fromStart(let seconds): return String(localized: "\(Effort.textForOffset(seconds)) before the start")
         }
     }
 }
@@ -328,44 +338,6 @@ extension TaskDetailView {
     }
 }
 
-extension TaskDetailView {
-    /// Shows the Remote Control setting with what the task inherits.
-    public func remoteControl(inherited: InheritedValue<Bool>) -> Self {
-        var view = self
-        view.remoteControlInherited = inherited
-        return view
-    }
-
-    /// Shows which Mac starts the task when it is marked to run.
-    public func runTarget(_ target: RunTarget) -> Self {
-        var view = self
-        view.runTarget = target
-        return view
-    }
-
-    /// Shows a session section that starts the task on its Mac, in place of the "Run on its host" toggle.
-    public func runControl(_ control: RunControl) -> Self {
-        var view = self
-        view.runControl = control
-        return view
-    }
-
-    @ViewBuilder var runToggle: some View {
-        Toggle("Run on its host", isOn: Binding(get: { task.run }, set: { value in change { $0.run = value } }))
-            .help(
-                "The host named by the task's context starts a session for it by itself, if that context allows running"
-            )
-        if task.run, let runTarget {
-            Label(
-                runTarget.message,
-                systemImage: runTarget.isReady ? "desktopcomputer" : "exclamationmark.triangle"
-            )
-            .font(.caption)
-            .foregroundStyle(runTarget.isReady ? palette.text2 : palette.warning)
-        }
-    }
-}
-
 extension TaskDetailView where ContextSection == EmptyView {
     /// A detail without the context section (previews, tests).
     public init(
@@ -383,9 +355,9 @@ extension Effort {
     /// `1 day`, `2 hours`, `30 minutes` for reminder offsets (calendar days of 24 hours).
     static func textForOffset(_ seconds: Int) -> String {
         let value = abs(seconds)
-        if value % 86_400 == 0 { return value / 86_400 == 1 ? "1 day" : "\(value / 86_400) days" }
-        if value % 3600 == 0 { return value / 3600 == 1 ? "1 hour" : "\(value / 3600) hours" }
-        return "\(value / 60) minutes"
+        if value % 86_400 == 0 { return String(localized: "\(value / 86_400) days") }
+        if value % 3600 == 0 { return String(localized: "\(value / 3600) hours") }
+        return String(localized: "\(value / 60) minutes")
     }
 }
 

@@ -22,9 +22,9 @@ struct MobileHome: View {
                 header
                 if model.isLocalOnly { localNotice }
                 HStack(spacing: 12) {
-                    tile("Today", "sun.max.fill", count: todayCount, route: .today)
-                    tile("Scheduled", "calendar", count: scheduledCount, route: .scheduled)
-                    tile("Inbox", "tray.fill", count: openCount(.inbox), route: .list(.inbox))
+                    tile(String(localized: "Today"), "sun.max.fill", count: todayCount, route: .today)
+                    tile(String(localized: "Scheduled"), "calendar", count: scheduledCount, route: .scheduled)
+                    tile(String(localized: "Inbox"), "tray.fill", count: openCount(.inbox), route: .list(.inbox))
                 }
                 ForEach(model.snapshot.groups) { group in
                     section(
@@ -34,7 +34,8 @@ struct MobileHome: View {
                             ForEach(Array(lists.enumerated()), id: \.element.id) { listRow($1, $0) }
                             if addingListIn == group.id {
                                 InlineAddRow(
-                                    label: "New List", placeholder: "List name in \(group.title)", startsAdding: true,
+                                    label: String(localized: "New List"),
+                                    placeholder: String(localized: "List name in \(group.title)"), startsAdding: true,
                                     onEnd: { addingListIn = nil }, onAdd: { model.addList($0, group: group.id) })
                             }
                         })
@@ -42,18 +43,22 @@ struct MobileHome: View {
                 if ungrouped.isEmpty, !model.snapshot.groups.isEmpty {
                     VStack(alignment: .leading, spacing: 4) { addRows }.padding(.top, -14)
                 } else {
-                    section(model.snapshot.groups.isEmpty ? "Lists" : "Other lists") {
+                    section(
+                        model.snapshot.groups.isEmpty ? String(localized: "Lists") : String(localized: "Other lists")
+                    ) {
                         ForEach(Array(ungrouped.enumerated()), id: \.element.id) { listRow($1, $0) }
                         addRows
                     }
                 }
-                section("More") {
+                section(String(localized: "More", comment: "Home section with Knowledge and Runs")) {
                     navigationRow(.knowledge) {
-                        rowLabel("Knowledge", symbol: "books.vertical.fill", color: palette.sbDot2)
+                        rowLabel(String(localized: "Knowledge"), symbol: "books.vertical.fill", color: palette.sbDot2)
                     }
                     navigationRow(.runs) {
                         HStack {
-                            rowLabel("Runs on your Macs", symbol: "desktopcomputer", color: palette.sbDot1)
+                            rowLabel(
+                                String(localized: "Runs on your Macs"), symbol: "desktopcomputer",
+                                color: palette.sbDot1)
                             Spacer()
                             RunsIndicator(running: runningCount, needsYou: needsYouCount)
                         }
@@ -183,8 +188,12 @@ struct MobileHome: View {
     }
 
     @ViewBuilder private var addRows: some View {
-        InlineAddRow(label: "New List", placeholder: "List name") { model.addList($0) }
-        InlineAddRow(label: "New Group", placeholder: "Group name") { model.addGroup($0) }
+        InlineAddRow(label: String(localized: "New List"), placeholder: String(localized: "List name")) {
+            model.addList($0)
+        }
+        InlineAddRow(label: String(localized: "New Group"), placeholder: String(localized: "Group name")) {
+            model.addGroup($0)
+        }
     }
 
     /// Long press on a list: move it into a group or out of it, or rename it.
@@ -216,8 +225,10 @@ struct MobileHome: View {
     /// Without iCloud the data stays on this iPhone; say so instead of looking like it syncs.
     private var localNotice: some View {
         Label(
-            "Not syncing: sign in to iCloud and turn on iCloud Drive in Settings. "
-                + "What you add until then stays on this iPhone and is not moved to iCloud later.",
+            """
+            Not syncing: sign in to iCloud and turn on iCloud Drive in Settings. \
+            What you add until then stays on this iPhone and is not moved to iCloud later.
+            """,
             systemImage: "icloud.slash"
         )
         .font(.footnote)

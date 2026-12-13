@@ -16,9 +16,11 @@ public struct TerminalSettingsView: View {
             }
             Toggle("Use left Option key as Meta", isOn: $leftOptionIsMeta)
                 .help(
-                    "On: left ⌥B sends ESC b, as some shells and editors expect, and the right ⌥ types characters. "
-                        + "Off: both ⌥ keys type what the keyboard layout puts on them, such as ~ @ [ ] on Swiss "
-                        + "keyboards. With arrows, Backspace and Enter, ⌥ jumps words either way.")
+                    """
+                    On: left ⌥B sends ESC b, as some shells and editors expect, and the right ⌥ types characters. \
+                    Off: both ⌥ keys type what the keyboard layout puts on them, such as ~ @ [ ] on Swiss \
+                    keyboards. With arrows, Backspace and Enter, ⌥ jumps words either way.
+                    """)
             Picker("Continue sessions in", selection: appSelection) {
                 ForEach(ExternalTerminal.presets) { Text($0.name).tag($0.bundleIdentifier) }
                 Text("Other…").tag(Self.other)

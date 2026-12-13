@@ -9,9 +9,9 @@ public enum TriggerKind: String, CaseIterable, Hashable, Sendable {
 
     public var label: String {
         switch self {
-        case .times: "At set times"
-        case .repeating: "Repeating within hours"
-        case .custom: "Custom (cron)"
+        case .times: String(localized: "At set times")
+        case .repeating: String(localized: "Repeating within hours")
+        case .custom: String(localized: "Custom (cron)")
         }
     }
 }
@@ -19,19 +19,33 @@ public enum TriggerKind: String, CaseIterable, Hashable, Sendable {
 /// Pure text and edit helpers for the automation views.
 public enum AutomationFormat {
     /// Short weekday names, Monday first (weekday 1 … 7 in `Schedule.days`).
-    public static let weekdayShortNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    public static let weekdayShortNames = [
+        String(localized: "Mon", comment: "Short weekday name"),
+        String(localized: "Tue", comment: "Short weekday name"),
+        String(localized: "Wed", comment: "Short weekday name"),
+        String(localized: "Thu", comment: "Short weekday name"),
+        String(localized: "Fri", comment: "Short weekday name"),
+        String(localized: "Sat", comment: "Short weekday name"),
+        String(localized: "Sun", comment: "Short weekday name"),
+    ]
 
     /// Full weekday names, Monday first.
-    public static let weekdayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    public static let weekdayNames = [
+        String(localized: "Monday"), String(localized: "Tuesday"), String(localized: "Wednesday"),
+        String(localized: "Thursday"), String(localized: "Friday"), String(localized: "Saturday"),
+        String(localized: "Sunday"),
+    ]
 
     /// "45 s", "3 min", "1 h 5 min": the time from `start` to `end`.
     public static func duration(from start: Date, to end: Date) -> String {
         let seconds = max(0, Int(end.timeIntervalSince(start)))
-        if seconds < 60 { return "\(seconds) s" }
+        if seconds < 60 { return String(localized: "\(seconds) s", comment: "Duration in seconds") }
         let minutes = seconds / 60
-        if minutes < 60 { return "\(minutes) min" }
+        if minutes < 60 { return String(localized: "\(minutes) min", comment: "Duration in minutes") }
         let rest = minutes % 60
-        return rest == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(rest) min"
+        return rest == 0
+            ? String(localized: "\(minutes / 60) h", comment: "Duration in hours")
+            : String(localized: "\(minutes / 60) h \(rest) min", comment: "Duration in hours and minutes")
     }
 
     /// The duration of a run; a run that has not finished counts up to `now`.
@@ -41,12 +55,13 @@ public enum AutomationFormat {
 
     /// "Next run in 25 min", "Next run in 3 h 10 min", or a weekday and time a day or more ahead.
     public static func nextRun(_ next: Date?, now: Date = Date(), enabled: Bool = true) -> String {
-        guard enabled else { return "Off" }
-        guard let next else { return "No next run" }
+        guard enabled else { return String(localized: "Off", comment: "Automation is switched off") }
+        guard let next else { return String(localized: "No next run") }
         let seconds = next.timeIntervalSince(now)
-        if seconds < 60 { return "Next run in less than a minute" }
-        if seconds < 86_400 { return "Next run in " + duration(from: now, to: next) }
-        return "Next run " + next.formatted(.dateTime.weekday(.abbreviated).day().month().hour().minute())
+        if seconds < 60 { return String(localized: "Next run in less than a minute") }
+        if seconds < 86_400 { return String(localized: "Next run in \(duration(from: now, to: next))") }
+        let date = next.formatted(.dateTime.weekday(.abbreviated).day().month().hour().minute())
+        return String(localized: "Next run \(date)", comment: "Followed by a weekday, date and time")
     }
 
     /// Whether the schedule runs on `day` (1 = Monday); empty days mean every day.
@@ -109,8 +124,10 @@ public enum AutomationFormat {
 
     /// "15 min", "1 h", "1 h 30 min".
     public static func intervalText(_ minutes: Int) -> String {
-        if minutes % 60 == 0 { return "\(minutes / 60) h" }
-        return minutes > 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
+        if minutes % 60 == 0 { return String(localized: "\(minutes / 60) h", comment: "Duration in hours") }
+        return minutes > 60
+            ? String(localized: "\(minutes / 60) h \(minutes % 60) min", comment: "Duration in hours and minutes")
+            : String(localized: "\(minutes) min", comment: "Duration in minutes")
     }
 
     /// Runs newest first.

@@ -16,10 +16,10 @@ public struct PlanningRules: Sendable {
 
         public var title: String {
             switch self {
-            case .overdue: "Overdue"
-            case .thisWeek: "This week"
-            case .nextWeek: "Next week"
-            case .later: "Later"
+            case .overdue: String(localized: "Overdue")
+            case .thisWeek: String(localized: "This week")
+            case .nextWeek: String(localized: "Next week")
+            case .later: String(localized: "Later", comment: "Section of Scheduled: after next week")
             }
         }
 

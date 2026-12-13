@@ -48,8 +48,8 @@ public struct MemoryEntryView: View {
 
     private var sourceText: String {
         if let sourceTitle { return sourceTitle }
-        if let source = entry.source { return "Task \(source.rawValue)" }
-        return "Unknown"
+        if let source = entry.source { return String(localized: "Task \(source.rawValue)") }
+        return String(localized: "Unknown", comment: "The source of a memory entry is not known")
     }
 }
 

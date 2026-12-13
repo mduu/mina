@@ -72,7 +72,9 @@ public enum HelperMain {
             table: CommandTable(
                 store: store,
                 onAsk: { taskID, question in
-                    let title = await store.current.task(taskID)?.title ?? "Question"
+                    let fallback = String(
+                        localized: "Question", comment: "Notification title when an agent asks a question")
+                    let title = await store.current.task(taskID)?.title ?? fallback
                     await post(title: title, body: question, taskID: taskID)
                 },
                 meetings: { start, end in await meetings(from: start, to: end) }))
@@ -123,10 +125,15 @@ public enum HelperMain {
     private static func notify(automation: Automation, run: AutomationRun, store: ContainerStore) async {
         switch run.state {
         case .done:
-            await post(title: automation.title, body: "The result waits for your review.", taskID: automation.task)
+            await post(
+                title: automation.title, body: String(localized: "The result waits for your review."),
+                taskID: automation.task)
         case .limited:
-            await post(title: "Claude limit reached", body: "\(automation.title) did not run to the end.", taskID: nil)
-        default: await post(title: automation.title, body: "The run failed.", taskID: automation.task)
+            await post(
+                title: String(localized: "Claude limit reached"),
+                body: String(localized: "\(automation.title) did not run to the end."), taskID: nil)
+        default:
+            await post(title: automation.title, body: String(localized: "The run failed."), taskID: automation.task)
         }
     }
 

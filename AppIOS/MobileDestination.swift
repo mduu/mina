@@ -18,7 +18,8 @@ struct MobileDestination: View {
             MobileToday(model: model, openMeeting: { path.append(.meeting($0)) }, openTask: { path.append(.task($0)) })
         case .scheduled:
             MobileTaskList(
-                model: model, title: "Scheduled", sections: TaskSectionBuilder(snapshot: model.snapshot).scheduled(),
+                model: model, title: String(localized: "Scheduled"),
+                sections: TaskSectionBuilder(snapshot: model.snapshot).scheduled(),
                 addTo: nil)
         case .list(let ref):
             MobileTaskList(
@@ -92,7 +93,7 @@ struct MobileDestination: View {
     }
 
     /// A task or page that is not (or no longer) in the container, with the way back.
-    private func missing(_ title: String, detail: String) -> some View {
+    private func missing(_ title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
         ContentUnavailableView {
             Label(title, systemImage: "questionmark.folder")
         } description: {

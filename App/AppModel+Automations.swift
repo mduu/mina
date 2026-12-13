@@ -70,12 +70,14 @@ extension AppModel {
     func runAutomation(_ automation: Automation, byHand: Bool = true) {
         guard !isRunning(automation.id), let store, let host else { return }
         if let reason = AutomationEligibility.verdict(for: automation, snapshot: snapshot, hostID: host.id).reason {
-            if byHand { errorMessage = "“\(automation.title)” does not run on this Mac. \(reason)" }
+            if byHand {
+                errorMessage = String(localized: "“\(automation.title)” does not run on this Mac. \(reason)")
+            }
             return
         }
         guard let claude = ClaudeLocator.find() else {
             if byHand || !claudeMissingReported {
-                errorMessage = "Claude Code was not found, so automations cannot run."
+                errorMessage = String(localized: "Claude Code was not found, so automations cannot run.")
                 claudeMissingReported = true
             }
             return
@@ -113,14 +115,15 @@ extension AppModel {
     /// (Claude Code keeps sessions per folder) and with Mina's MCP server.
     func continueRun(_ run: AutomationRun) {
         guard let session = run.session else {
-            errorMessage = "This run has no Claude Code session to continue."
+            errorMessage = String(localized: "This run has no Claude Code session to continue.")
             return
         }
         let directory =
             run.directory.map { URL(filePath: $0, directoryHint: .isDirectory) }
             ?? FileManager.default.homeDirectoryForCurrentUser
         resumeAgentSession(
-            session, taskID: run.task, directory: directory, worktree: nil, failure: "The run could not be continued")
+            session, taskID: run.task, directory: directory, worktree: nil,
+            failure: String(localized: "The run could not be continued"))
         reveal(run.task)
     }
 
@@ -140,11 +143,15 @@ extension AppModel {
     private func automationFinished(_ automation: Automation, run: AutomationRun) {
         switch run.state {
         case .done:
-            notify(title: automation.title, body: "The result waits for your review.", taskID: automation.task)
+            notify(
+                title: automation.title, body: String(localized: "The result waits for your review."),
+                taskID: automation.task)
         case .limited:
-            notify(title: "Claude limit reached", body: "\(automation.title) did not run to the end.", taskID: nil)
+            notify(
+                title: String(localized: "Claude limit reached"),
+                body: String(localized: "\(automation.title) did not run to the end."), taskID: nil)
         default:
-            notify(title: automation.title, body: "The run failed.", taskID: automation.task)
+            notify(title: automation.title, body: String(localized: "The run failed."), taskID: automation.task)
             // Once per streak: on the second failure in a row, not again on the third. Added as typed, not through
             // quick capture (a title with "!" or a date word would change the task).
             let recent = runs(of: automation.id).prefix(3).map { $0.state == .failed }

@@ -29,7 +29,8 @@ extension RootView {
             }
         case .proposals:
             ProposalListView(
-                proposals: model.snapshot.proposals, topicTitle: { model.snapshot.topic($0)?.title ?? "Unknown topic" },
+                proposals: model.snapshot.proposals,
+                topicTitle: { model.snapshot.topic($0)?.title ?? String(localized: "Unknown topic") },
                 taskTitle: { model.snapshot.task($0)?.title }, onAccept: { model.accept($0, text: $1) },
                 onDismiss: { model.dismiss($0) }, onOpenTask: { model.reveal($0) })
         case nil:
@@ -75,7 +76,8 @@ extension RootView {
     @ViewBuilder var automationDetail: some View {
         if let automation = model.selectedAutomation {
             AutomationDetailView(
-                automation: automation, taskTitle: model.snapshot.task(automation.task)?.title ?? "Task not found",
+                automation: automation,
+                taskTitle: model.snapshot.task(automation.task)?.title ?? String(localized: "Task not found"),
                 taskChoices: model.snapshot.allTasks.filter { !$0.isDone }.map { ($0.id, $0.title) },
                 runs: model.runs(of: automation.id), isRunning: model.isRunning(automation.id),
                 onChange: { model.update($0) }, onRunNow: { model.runAutomation(automation) },
@@ -143,7 +145,8 @@ extension RootView {
                 ColumnSplitter(width: $meetingsWidth, range: Self.sideColumnWidths, edge: .leading)
             }
             taskSections(
-                title: "Today", empty: "Tasks that start today, are due today or are overdue show up here.",
+                title: String(localized: "Today"),
+                empty: String(localized: "Tasks that start today, are due today or are overdue show up here."),
                 symbol: "sun.max", showsLists: true
             )
             // Planned effort against free time, above the tasks it sums; nothing to say without estimates.

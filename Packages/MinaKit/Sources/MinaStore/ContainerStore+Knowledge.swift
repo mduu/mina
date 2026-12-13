@@ -11,13 +11,14 @@ extension ContainerStore {
                     // A file copied in the Finder repeats the id: the first one is used and written, the copy is
                     // reported (index and write path must point at the same file).
                     guard contextFiles[context.id] == nil else {
-                        next.problems[file] = "Another context file has the same id; this one is not used."
+                        next.problems[file] = String(
+                            localized: "Another context file has the same id; this one is not used.")
                         continue
                     }
                     next.contexts.append(context)
                     contextFiles[context.id] = file
                 } else {
-                    next.problems[file] = "The context has no valid id or name."
+                    next.problems[file] = String(localized: "The context has no valid id or name.")
                 }
             }
         }
@@ -33,7 +34,7 @@ extension ContainerStore {
         let settings = layout.topicSettings(name)
         guard fileSystem.exists(settings), let document = read(settings, into: &next) else { return nil }
         guard var topic = KnowledgeCodec.decodeTopic(document, folder: name) else {
-            next.problems[settings] = "The topic has no valid id."
+            next.problems[settings] = String(localized: "The topic has no valid id.")
             return nil
         }
         for file in (try? markdownFiles(in: folder)) ?? [] where file.lastPathComponent != "_topic.md" {
@@ -50,7 +51,7 @@ extension ContainerStore {
                 {
                     topic.memory.append(memory)
                 } else {
-                    next.problems[file] = "The memory entry has no date."
+                    next.problems[file] = String(localized: "The memory entry has no date.")
                 }
             }
         }

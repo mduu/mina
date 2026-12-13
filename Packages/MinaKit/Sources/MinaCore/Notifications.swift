@@ -75,7 +75,7 @@ public enum NotificationPlanner {
                         planned.append(
                             PlannedNotification(
                                 id: "reminder-\(id)-\(index)", kind: .reminder, fireDate: date, title: task.title,
-                                body: "Reminder", taskID: task.id))
+                                body: String(localized: "Reminder", comment: "Notification body"), taskID: task.id))
                     }
                 }
             }
@@ -83,11 +83,12 @@ public enum NotificationPlanner {
                 planned.append(
                     PlannedNotification(
                         id: "start-\(id)", kind: .start, fireDate: start.date(in: calendar), title: task.title,
-                        body: "Time to start", taskID: task.id))
+                        body: String(localized: "Time to start", comment: "Notification body"), taskID: task.id))
             }
             if settings.enabledKinds.contains(.dueAhead), settings.dueAhead > 0, let due = task.due {
                 let date = atDayTime(due).addingTimeInterval(-TimeInterval(settings.dueAhead))
-                let text = settings.dueAhead == 86_400 ? "Due tomorrow" : "Due soon"
+                let text =
+                    settings.dueAhead == 86_400 ? String(localized: "Due tomorrow") : String(localized: "Due soon")
                 planned.append(
                     PlannedNotification(
                         id: "due-\(id)", kind: .dueAhead, fireDate: date, title: task.title, body: text, taskID: task.id
@@ -99,7 +100,8 @@ public enum NotificationPlanner {
                 planned.append(
                     PlannedNotification(
                         id: "meeting-\(event.id)", kind: .meeting, fireDate: event.start.addingTimeInterval(-120),
-                        title: event.title, body: "Starts in 2 minutes – your note is ready", taskID: noteID))
+                        title: event.title, body: String(localized: "Starts in 2 minutes – your note is ready"),
+                        taskID: noteID))
             }
         }
         return Array(planned.filter { $0.fireDate > now }.sorted { $0.fireDate < $1.fireDate }.prefix(limit))

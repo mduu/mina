@@ -17,9 +17,13 @@ public struct TaskSectionBuilder {
         let overdue = today.filter(rules.isOverdue)
         let rest = today.filter { !rules.isOverdue($0) }
         return [
-            TaskSection(id: "overdue", title: "Overdue", tasks: sortedByDate(overdue)),
-            TaskSection(id: "due", title: "Due today", tasks: sortedByDate(rest.filter { $0.due != nil })),
-            TaskSection(id: "started", title: "Started", tasks: rest.filter { $0.due == nil }),
+            TaskSection(id: "overdue", title: String(localized: "Overdue"), tasks: sortedByDate(overdue)),
+            TaskSection(
+                id: "due", title: String(localized: "Due today"), tasks: sortedByDate(rest.filter { $0.due != nil })),
+            TaskSection(
+                id: "started",
+                title: String(localized: "Started", comment: "Section of tasks whose start date has passed"),
+                tasks: rest.filter { $0.due == nil }),
         ].filter { !$0.tasks.isEmpty }
     }
 
@@ -41,11 +45,13 @@ public struct TaskSectionBuilder {
         if !later.isEmpty {
             sections.append(
                 TaskSection(
-                    id: "later", title: "Starts later", tasks: sortedByDate(later), collapsible: collapsingLater))
+                    id: "later", title: String(localized: "Starts later"), tasks: sortedByDate(later),
+                    collapsible: collapsingLater))
         }
         let done = tasks.filter(\.isDone)
         if !done.isEmpty {
-            sections.append(TaskSection(id: "done", title: "Completed", tasks: done, collapsible: true))
+            sections.append(
+                TaskSection(id: "done", title: String(localized: "Completed"), tasks: done, collapsible: true))
         }
         return sections
     }

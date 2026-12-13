@@ -27,7 +27,8 @@ struct MeetingDetailPane: View {
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(event.title.isEmpty ? "Meeting" : event.title).font(.title2.weight(.semibold))
+                        Text(event.title.isEmpty ? String(localized: "Meeting") : event.title)
+                            .font(.title2.weight(.semibold))
                         MeetingDetailsView(event: event)
                         Button("Write a Note") { model.createMeetingNote(for: event) }
                             .help("Start this meeting's note, with points to tick during the meeting")

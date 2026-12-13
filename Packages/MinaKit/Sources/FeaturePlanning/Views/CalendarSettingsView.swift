@@ -50,7 +50,10 @@ public struct CalendarSettingsView: View {
                             HStack(spacing: 6) {
                                 Circle().fill(Color(hex: calendar.colorHex) ?? .gray).frame(width: 9, height: 9)
                                 Text(calendar.title)
-                                Text(calendar.source + (calendar.isSubscribed ? " · subscribed" : "")).foregroundStyle(
+                                Text(
+                                    calendar.isSubscribed
+                                        ? String(localized: "\(calendar.source) · subscribed") : calendar.source
+                                ).foregroundStyle(
                                     .secondary
                                 ).font(.caption)
                             }

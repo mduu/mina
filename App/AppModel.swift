@@ -207,7 +207,7 @@ final class AppModel {
     /// Adds a task typed in quick capture: plain-word dates, `!`, `#tags` and `@list` (wins over `list`) are understood.
     func quickAdd(_ text: String, to list: ListRef = .inbox) {
         let entry = QuickEntry.parse(text)
-        let resolved = entry.resolved(in: listChoices)
+        let resolved = entry.resolved(in: quickEntryChoices)
         let list = resolved.list ?? list
         perform { store in
             try await store.addTask(title: resolved.title, to: list) { task in
@@ -240,8 +240,11 @@ final class AppModel {
 
     /// Lists for pickers: the inbox first, then every list.
     var listChoices: [(ref: ListRef, title: String)] {
-        [(.inbox, "Inbox")] + snapshot.lists.map { (.list($0.id), $0.title) }
+        [(.inbox, String(localized: "Inbox"))] + snapshot.lists.map { (.list($0.id), $0.title) }
     }
+
+    /// The choices `@list` in quick capture matches: the shown names, and "Inbox" also in other languages.
+    var quickEntryChoices: [(ref: ListRef, title: String)] { listChoices + [(.inbox, "Inbox")] }
 
     /// The list name of every task (smart views show where a task lives).
     var listNames: [ItemID: String] {
@@ -249,7 +252,7 @@ final class AppModel {
         for (ref, tasks) in snapshot.tasks {
             let name: String
             switch ref {
-            case .inbox: name = "Inbox"
+            case .inbox: name = String(localized: "Inbox")
             case .list(let id): name = snapshot.list(id)?.title ?? ""
             }
             for task in tasks { names[task.id] = name }

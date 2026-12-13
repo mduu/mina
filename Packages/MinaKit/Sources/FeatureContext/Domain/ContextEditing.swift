@@ -1,3 +1,4 @@
+import Foundation
 import MinaCore
 
 /// Pure edits and texts behind the context views.
@@ -31,14 +32,16 @@ enum ContextEditing {
         if let working = context.workingRepository { parts.append(working.displayName) }
         switch context.knowledge.count {
         case 0: break
-        case 1: parts.append("1 topic")
-        case let count: parts.append("\(count) topics")
+        case 1: parts.append(String(localized: "1 topic"))
+        case let count: parts.append(String(localized: "\(count) topics"))
         }
         if let host = context.host { parts.append(hostNames[host] ?? host) }
         if parts.isEmpty, context.workingRepository == nil, let repository = context.repositories.first {
             parts.append(repository.displayName)
         }
-        if !context.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { parts.append("notes") }
-        return parts.isEmpty ? "Nothing set yet" : parts.joined(separator: " · ")
+        if !context.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            parts.append(String(localized: "notes", comment: "A context has notes"))
+        }
+        return parts.isEmpty ? String(localized: "Nothing set yet") : parts.joined(separator: " · ")
     }
 }

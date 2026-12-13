@@ -25,7 +25,7 @@ struct AddTaskIntent: AppIntent {
         let model = MobileModel.shared
         await model.start()
         let target = list?.ref ?? .inbox
-        let entry = QuickEntry.parse(text).resolved(in: model.listChoices)
+        let entry = QuickEntry.parse(text).resolved(in: model.quickEntryChoices)
         guard model.quickAdd(text, to: target) else {
             throw IntentError.nothingToAdd
         }

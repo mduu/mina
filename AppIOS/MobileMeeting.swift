@@ -32,7 +32,7 @@ struct MobileMeeting: View {
             .padding(16)
         }
         .minaPage()
-        .navigationTitle(event.title.isEmpty ? "Meeting" : event.title)
+        .navigationTitle(event.title.isEmpty ? String(localized: "Meeting") : event.title)
         .navigationBarTitleDisplayMode(.inline)
     }
 }

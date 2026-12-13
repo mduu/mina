@@ -38,20 +38,29 @@ struct QuickCaptureView: View {
     private var entry: QuickEntry { QuickEntry.parse(text) }
 
     /// `@list` in the text wins over the picker.
-    private var target: ListRef { entry.list(in: model.listChoices) ?? picked }
+    private var target: ListRef { entry.list(in: model.quickEntryChoices) ?? picked }
 
     private func title(of list: ListRef) -> String {
-        model.listChoices.first { $0.ref == list }?.title ?? "Inbox"
+        model.listChoices.first { $0.ref == list }?.title ?? String(localized: "Inbox")
     }
 
     private var hint: String {
-        guard !text.isEmpty else { return "Try: Call the bank tomorrow 9:00 #admin @home !" }
-        var parts = ["“\(entry.resolved(in: model.listChoices).title)”", "in \(title(of: target))"]
-        if let word = entry.list, entry.list(in: model.listChoices) == nil {
-            parts.append("no list matches @\(word), it stays in the title")
+        guard !text.isEmpty else {
+            return String(
+                localized: "Try: Call the bank tomorrow 9:00 #admin @home !",
+                comment: "Quick capture example; keep the date words the parser understands")
         }
-        if let due = entry.due { parts.append("due " + DueFormat.text(due)) }
-        if entry.flagged { parts.append("flagged") }
+        var parts = [
+            "“\(entry.resolved(in: model.quickEntryChoices).title)”",
+            String(localized: "in \(title(of: target))", comment: "Quick capture hint: the list the task goes to"),
+        ]
+        if let word = entry.list, entry.list(in: model.quickEntryChoices) == nil {
+            parts.append(String(localized: "no list matches @\(word), it stays in the title"))
+        }
+        if let due = entry.due { parts.append(String(localized: "due \(DueFormat.text(due))")) }
+        if entry.flagged {
+            parts.append(String(localized: "flagged", comment: "Quick capture hint: the task gets a flag"))
+        }
         if !entry.tags.isEmpty { parts.append(entry.tags.map { "#" + $0 }.joined(separator: " ")) }
         return parts.joined(separator: " · ")
     }

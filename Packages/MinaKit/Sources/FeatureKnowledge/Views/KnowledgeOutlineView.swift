@@ -123,7 +123,7 @@ public struct KnowledgeOutlineView: View {
     }
 
     private func addField(
-        _ prompt: String, text: Binding<String>, field: Field, submit: @escaping (String) -> Void
+        _ prompt: LocalizedStringKey, text: Binding<String>, field: Field, submit: @escaping (String) -> Void
     ) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "plus.circle").font(.title3).foregroundStyle(palette.text2)

@@ -15,7 +15,8 @@ struct MobileToday: View {
 
     var body: some View {
         MobileTaskList(
-            model: model, title: "Today", sections: TaskSectionBuilder(snapshot: model.snapshot).today(), addTo: nil
+            model: model, title: String(localized: "Today"),
+            sections: TaskSectionBuilder(snapshot: model.snapshot).today(), addTo: nil
         ) {
             VStack(alignment: .leading, spacing: 14) {
                 CapacityHeader(planned: model.plannedToday, freeMinutes: model.freeMinutesToday)

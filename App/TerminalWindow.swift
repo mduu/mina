@@ -16,7 +16,7 @@ struct TerminalWindow: View {
             HStack(spacing: 10) {
                 Image(systemName: "terminal")
                     .symbolEffect(.variableColor.iterative, options: .repeating, isActive: record?.state == .running)
-                Text(record?.state.label ?? "Ended").font(.callout.weight(.semibold))
+                Text(record?.state.label ?? String(localized: "Ended")).font(.callout.weight(.semibold))
                 Spacer()
                 if let record, record.state.isActive, model.terminals.isRunning(record.id) {
                     Button("Stop", role: .destructive) { model.stopSession(record) }
@@ -32,7 +32,7 @@ struct TerminalWindow: View {
                 .background(palette.deep)
         }
         .frame(minWidth: 480, minHeight: 300)
-        .navigationTitle(record.flatMap { model.snapshot.task($0.taskID)?.title } ?? "Session")
+        .navigationTitle(record.flatMap { model.snapshot.task($0.taskID)?.title } ?? String(localized: "Session"))
         .onAppear { model.detachedTerminals.insert(id) }
         .onDisappear { model.detachedTerminals.remove(id) }
     }

@@ -48,7 +48,7 @@ public struct ClaudeUsageButton: View {
     private var summary: String {
         guard let usage = model.usage else { return String(localized: "Claude usage: not known yet") }
         return ClaudeUsageDetailsView.rows(of: usage)
-            .map { "\($0.title): \(Int(($0.window.remaining() * 100).rounded())) % left" }
+            .map { String(localized: "\($0.title): \(Int(($0.window.remaining() * 100).rounded())) % left") }
             .joined(separator: " · ")
     }
 }

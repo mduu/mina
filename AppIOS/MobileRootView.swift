@@ -36,7 +36,7 @@ struct MobileRootView: View {
             if let target = captureTarget {
                 let today = path.last == .today
                 CaptureBar(
-                    targetName: today ? "Today" : model.title(of: target),
+                    targetName: today ? String(localized: "Today") : model.title(of: target),
                     confirmation: captureConfirmation(target)
                 ) { model.quickAdd($0, to: target, startsToday: today) }
             }
@@ -67,7 +67,7 @@ struct MobileRootView: View {
     private func captureConfirmation(_ target: ListRef) -> String? {
         switch path.last {
         case .list, .today: nil
-        default: "Added to \(model.title(of: target))"
+        default: String(localized: "Added to \(model.title(of: target))")
         }
     }
 

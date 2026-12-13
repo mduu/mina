@@ -107,8 +107,9 @@ struct AutomationRowView: View {
     }
 
     private func lastRunHelp(_ state: SessionState) -> String {
-        guard let lastRun = row.lastRun else { return "Last result: \(state.label)" }
-        return "Last run \(lastRun.formatted(date: .abbreviated, time: .shortened)): \(state.label)"
+        guard let lastRun = row.lastRun else { return String(localized: "Last result: \(state.label)") }
+        let date = lastRun.formatted(date: .abbreviated, time: .shortened)
+        return String(localized: "Last run \(date): \(state.label)")
     }
 }
 

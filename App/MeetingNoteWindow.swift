@@ -23,7 +23,7 @@ final class MeetingNoteWindow {
             contentRect: NSRect(x: 0, y: 0, width: 420, height: 560),
             styleMask: [.titled, .closable, .resizable, .utilityWindow, .nonactivatingPanel], backing: .buffered,
             defer: false)
-        panel.title = "Meeting Note"
+        panel.title = String(localized: "Meeting Note")
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]

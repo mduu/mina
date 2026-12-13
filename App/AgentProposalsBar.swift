@@ -19,7 +19,7 @@ struct AgentProposalsBar: View {
                 Image(systemName: "sparkles").foregroundStyle(palette.primary)
                 Text("From Claude").font(.caption.weight(.semibold))
                 if !steps.isEmpty {
-                    Button("Accept \(steps.split(separator: "\n").count) step(s)") { model.acceptProposedSteps(status) }
+                    Button("Accept \(steps.split(separator: "\n").count) steps") { model.acceptProposedSteps(status) }
                         .help(steps)
                 }
                 if let estimate = status.proposedEstimate {

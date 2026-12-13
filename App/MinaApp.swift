@@ -110,7 +110,7 @@ private struct MenuBarLabel: View {
                 .symbolEffect(.pulse, options: .repeating, isActive: active > 0)
             if needing > 0 { Text("\(needing)") }
         }
-        .help(active > 0 ? "\(active) session(s) or automation run(s) in progress" : "Mina")
+        .help(active > 0 ? "\(active) sessions or automation runs in progress" : "Mina")
     }
 }
 
@@ -131,7 +131,8 @@ private struct MenuBarContent: View {
                             Text(meeting.title).lineLimit(1)
                             Text(
                                 meeting.start <= Date()
-                                    ? "Now" : meeting.start.formatted(date: .omitted, time: .shortened)
+                                    ? String(localized: "Now", comment: "The meeting is happening now")
+                                    : meeting.start.formatted(date: .omitted, time: .shortened)
                             )
                             .font(.caption).foregroundStyle(.secondary)
                         }
@@ -161,7 +162,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MainActor.assumeIsolated {
             guard let model else { return .terminateNow }
             // A session whose task is gone still counts (by a placeholder title), so quitting never skips the question.
-            let sessions = model.sessions.active.map { model.snapshot.task($0.taskID)?.title ?? "A session" }
+            let sessions = model.sessions.active.map {
+                model.snapshot.task($0.taskID)?.title ?? String(localized: "A session")
+            }
             let runs = model.runningAppAutomations.map(\.title)
             let titles = sessions + runs
             guard !titles.isEmpty else {
@@ -174,12 +177,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             let alert = NSAlert()
             alert.messageText =
-                titles.count == 1 ? "Work is still running" : "\(titles.count) runs are still in progress"
+                titles.count == 1
+                ? String(localized: "Work is still running")
+                : String(localized: "\(titles.count) runs are still in progress")
             alert.informativeText =
                 titles.prefix(5).map { "• " + $0 }.joined(separator: "\n")
-                + "\n\nStopping ends them; you can resume sessions later from their task."
-            alert.addButton(withTitle: "Stop All and Quit")
-            alert.addButton(withTitle: "Cancel")
+                + "\n\n" + String(localized: "Stopping ends them; you can resume sessions later from their task.")
+            alert.addButton(withTitle: String(localized: "Stop All and Quit"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
             guard alert.runModal() == .alertFirstButtonReturn else { return .terminateCancel }
             Task {
                 await model.shutDown()

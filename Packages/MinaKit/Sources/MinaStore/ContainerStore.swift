@@ -60,7 +60,7 @@ public actor ContainerStore {
             if let document = read(file, into: &next), let group = GroupCodec.decode(document) {
                 // A copy in the Finder or an iCloud conflict copy repeats the id; the first file wins.
                 guard !next.groups.contains(where: { $0.id == group.id }) else {
-                    next.problems[file] = "Another group has the same id \(group.id)."
+                    next.problems[file] = String(localized: "Another group has the same id \(group.id.rawValue).")
                     continue
                 }
                 next.groups.append(group)
@@ -74,11 +74,11 @@ public actor ContainerStore {
             let settings = layout.listSettings(name)
             guard fileSystem.exists(settings), let document = read(settings, into: &next) else { continue }
             guard let list = ListCodec.decode(document, folder: name) else {
-                next.problems[settings] = "The list has no valid id."
+                next.problems[settings] = String(localized: "The list has no valid id.")
                 continue
             }
             guard !next.lists.contains(where: { $0.id == list.id }) else {
-                next.problems[settings] = "Another list has the same id \(list.id)."
+                next.problems[settings] = String(localized: "Another list has the same id \(list.id.rawValue).")
                 continue
             }
             next.lists.append(list)
@@ -96,13 +96,13 @@ public actor ContainerStore {
             guard let document = read(file, into: &next) else { continue }
             if let task = TaskCodec.decode(document) {
                 if next.taskFiles[task.id] != nil {
-                    next.problems[file] = "Another file has the same id \(task.id)."
+                    next.problems[file] = String(localized: "Another file has the same id \(task.id.rawValue).")
                     continue
                 }
                 tasks.append(task)
                 next.taskFiles[task.id] = file
             } else {
-                next.problems[file] = "The task has no valid id or title."
+                next.problems[file] = String(localized: "The task has no valid id or title.")
             }
         }
         return tasks.sortedForList()

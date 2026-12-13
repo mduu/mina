@@ -1,3 +1,4 @@
+import Foundation
 import MinaCore
 
 /// Starting a task's session from a device that runs no agents (the iPhone, product rule 3): the device only marks
@@ -26,9 +27,10 @@ public enum RunControl: Equatable, Sendable {
 
     public var message: String {
         switch self {
-        case .ready(let host): "\(host) starts a Claude Code session for this task"
-        case .waiting(let host): "Waiting for \(host) to start it. Mina has to be open there."
-        case .started(let host, let state): "\(state.label) on \(host)"
+        case .ready(let host): String(localized: "\(host) starts a Claude Code session for this task")
+        case .waiting(let host): String(localized: "Waiting for \(host) to start it. Mina has to be open there.")
+        case .started(let host, let state):
+            String(localized: "\(state.label) on \(host)", comment: "A session state on a Mac, e.g. Running on Studio")
         case .unavailable(let target): target.message
         }
     }

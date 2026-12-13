@@ -14,9 +14,9 @@ public enum MinaTheme: String, CaseIterable, Sendable, Identifiable {
     /// The name shown to the user.
     public var displayName: String {
         switch self {
-        case .terracotta: "Terracotta"
-        case .amber: "Amber"
-        case .gold: "Gold"
+        case .terracotta: String(localized: "Terracotta", comment: "Theme name")
+        case .amber: String(localized: "Amber", comment: "Theme name")
+        case .gold: String(localized: "Gold", comment: "Theme name")
         }
     }
 

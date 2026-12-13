@@ -64,8 +64,9 @@ public struct MeetingNoteEditor: View {
                 .onChange(of: text) { _, value in
                     if value != note.body { onChange(value) }
                 }
-            Text(verbatim: "Points as “- [ ] point”; tick them during the meeting.").font(.caption).foregroundStyle(
-                palette.text2)
+            Text(String(localized: "Points as “- [ ] point”; tick them during the meeting.")).font(.caption)
+                .foregroundStyle(
+                    palette.text2)
         }
         .padding(12)
         .onAppear { text = note.body }

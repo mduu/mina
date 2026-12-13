@@ -197,11 +197,11 @@ public struct ContextEditorView: View {
 
     // MARK: Pieces
 
-    private func caption(_ text: String) -> some View {
+    private func caption(_ text: LocalizedStringKey) -> some View {
         Text(text).font(.caption).foregroundStyle(palette.text2)
     }
 
-    private func removeButton(_ help: String, action: @escaping () -> Void) -> some View {
+    private func removeButton(_ help: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: "xmark.circle.fill")
         }

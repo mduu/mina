@@ -30,20 +30,20 @@ public struct CapacityHeader: View {
     }
 
     private var text: String {
-        let plannedText = Self.hours(planned.minutes) + " planned"
+        let plannedText = String(localized: "\(Self.hours(planned.minutes)) planned")
         guard let freeMinutes else { return plannedText }
-        return plannedText + " · " + Self.hours(freeMinutes) + " free"
+        return plannedText + " · " + String(localized: "\(Self.hours(freeMinutes)) free")
     }
 
     /// `5 h`, `3½ h`, `45 min`.
     nonisolated static func hours(_ minutes: Int) -> String {
-        if minutes < 60 { return "\(minutes) min" }
+        if minutes < 60 { return String(localized: "\(minutes) min") }
         let whole = minutes / 60
         let rest = minutes % 60
         switch rest {
-        case 0..<15: return "\(whole) h"
-        case 15..<45: return "\(whole)½ h"
-        default: return "\(whole + 1) h"
+        case 0..<15: return String(localized: "\(whole) h")
+        case 15..<45: return String(localized: "\(whole)½ h")
+        default: return String(localized: "\(whole + 1) h")
         }
     }
 }

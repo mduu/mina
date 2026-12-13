@@ -7,11 +7,11 @@ public enum SettingOrigin: String, Sendable, Equatable {
     /// "from the list", for the "Off — from the list" labels.
     public var label: String {
         switch self {
-        case .task: "set here"
-        case .list: "from the list"
-        case .group: "from the group"
-        case .settings: "from Settings"
-        case .standard: "default"
+        case .task: String(localized: "set here", comment: "Origin of an inherited setting")
+        case .list: String(localized: "from the list", comment: "Origin of an inherited setting")
+        case .group: String(localized: "from the group", comment: "Origin of an inherited setting")
+        case .settings: String(localized: "from Settings", comment: "Origin of an inherited setting")
+        case .standard: String(localized: "default", comment: "Origin of an inherited setting: the standard value")
         }
     }
 }

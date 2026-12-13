@@ -17,7 +17,7 @@ struct MobileRunsList: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 if !waiting.isEmpty {
-                    group("Waiting for you") {
+                    group("Waiting for you", highlighted: true) {
                         ForEach(waiting, id: \.taskID) {
                             WaitingCard(
                                 status: $0, title: title($0), host: host($0),
@@ -50,12 +50,12 @@ struct MobileRunsList: View {
         .refreshable { await model.reload() }
     }
 
-    private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    private func group<Content: View>(
+        _ title: LocalizedStringKey, highlighted: Bool = false, @ViewBuilder content: () -> Content
+    ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.footnote.weight(.bold)).foregroundStyle(
-                title == "Waiting for you" ? palette.warning : palette.text2
-            )
-            .padding(.leading, 4)
+            Text(title).font(.footnote.weight(.bold)).foregroundStyle(highlighted ? palette.warning : palette.text2)
+                .padding(.leading, 4)
             content()
         }
     }
@@ -100,8 +100,11 @@ struct MobileRunsList: View {
     private func runCard(_ run: AutomationRun) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(model.snapshot.automations.first { $0.id == run.automation }?.title ?? "Automation").font(
-                    .headline)
+                Text(
+                    model.snapshot.automations.first { $0.id == run.automation }?.title
+                        ?? String(localized: "Automation")
+                )
+                .font(.headline)
                 Spacer()
                 Text(run.started, format: .dateTime.day().month().hour().minute()).font(.caption).foregroundStyle(
                     palette.text2)
@@ -120,9 +123,12 @@ struct MobileRunsList: View {
         .background(palette.elevated, in: .rect(cornerRadius: 16, style: .continuous))
     }
 
-    private func title(_ status: HostStatus) -> String { model.snapshot.task(status.taskID)?.title ?? "Task" }
+    private func title(_ status: HostStatus) -> String {
+        model.snapshot.task(status.taskID)?.title ?? String(localized: "Task")
+    }
     private func host(_ status: HostStatus) -> String {
-        model.snapshot.hosts.first { $0.id == status.hostID }?.name ?? "a Mac"
+        model.snapshot.hosts.first { $0.id == status.hostID }?.name
+            ?? String(localized: "a Mac", comment: "Fallback for a host whose name is unknown")
     }
 }
 

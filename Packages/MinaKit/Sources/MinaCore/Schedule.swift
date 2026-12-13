@@ -59,7 +59,10 @@ public struct Schedule: Hashable, Sendable {
 
     /// A short description: "Weekdays at 08:00", "Tue, Thu, every 2 h, 08:00–14:00", or the crons.
     public var summary: String {
-        spec?.summary ?? "Custom: " + crons.map(\.description).joined(separator: " · ")
+        spec?.summary
+            ?? String(
+                localized: "Custom: \(crons.map(\.description).joined(separator: " · "))",
+                comment: "Schedule given as cron expressions")
     }
 
     public static func clock(_ time: (hour: Int, minute: Int)) -> String {
@@ -105,31 +108,49 @@ public struct ScheduleSpec: Hashable, Sendable {
     public var summary: String {
         let dayText = Self.dayText(days)
         if let repetition {
-            let step = repetition.step % 60 == 0 ? "\(repetition.step / 60) h" : "\(repetition.step) min"
-            return
-                "\(dayText), every \(step), \(Schedule.clock(minutes: repetition.start))–\(Schedule.clock(minutes: repetition.end))"
+            let step =
+                repetition.step % 60 == 0
+                ? String(localized: "\(repetition.step / 60) h", comment: "Hours of a repeating schedule")
+                : String(localized: "\(repetition.step) min", comment: "Minutes of a repeating schedule")
+            let start = Schedule.clock(minutes: repetition.start)
+            let end = Schedule.clock(minutes: repetition.end)
+            return String(
+                localized: "\(dayText), every \(step), \(start)–\(end)",
+                comment: "Schedule summary: days, interval, time range")
         }
         let clocks = times.map(Schedule.clock(minutes:))
         let shown =
             clocks.count > 4
-            ? clocks.prefix(4).joined(separator: ", ") + " and \(clocks.count - 4) more" : Self.joined(clocks)
-        return "\(dayText) at \(shown)"
+            ? String(
+                localized: "\(clocks.prefix(4).joined(separator: ", ")) and \(clocks.count - 4) more",
+                comment: "Schedule times: the first four, then how many more")
+            : Self.joined(clocks)
+        return String(localized: "\(dayText) at \(shown)", comment: "Schedule summary: days at times of day")
     }
 
     static func dayText(_ days: Set<Int>) -> String {
         switch days.sorted() {
-        case []: "Every day"
-        case [1, 2, 3, 4, 5]: "Weekdays"
-        case [6, 7]: "Weekends"
+        case []: String(localized: "Every day")
+        case [1, 2, 3, 4, 5]: String(localized: "Weekdays", comment: "Monday to Friday")
+        case [6, 7]: String(localized: "Weekends")
         case let list: list.map { Self.shortDays[max(0, min(6, $0 - 1))] }.joined(separator: ", ")
         }
     }
 
-    static let shortDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    static var shortDays: [String] {
+        [
+            String(localized: "Mon", comment: "Short weekday"), String(localized: "Tue", comment: "Short weekday"),
+            String(localized: "Wed", comment: "Short weekday"), String(localized: "Thu", comment: "Short weekday"),
+            String(localized: "Fri", comment: "Short weekday"), String(localized: "Sat", comment: "Short weekday"),
+            String(localized: "Sun", comment: "Short weekday"),
+        ]
+    }
 
     private static func joined(_ items: [String]) -> String {
         guard items.count > 1, let last = items.last else { return items.first ?? "" }
-        return items.dropLast().joined(separator: ", ") + " and " + last
+        return String(
+            localized: "\(items.dropLast().joined(separator: ", ")) and \(last)",
+            comment: "The last two items of a list")
     }
 
     // MARK: Cron

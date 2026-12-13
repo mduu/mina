@@ -80,10 +80,10 @@ public enum ContextOrigin: Int, Hashable, Sendable, Comparable {
 
     public var label: String {
         switch self {
-        case .personal: "from Settings"
-        case .group: "from group"
-        case .list: "from list"
-        case .task: "own"
+        case .personal: String(localized: "from Settings", comment: "Origin of an inherited setting")
+        case .group: String(localized: "from group", comment: "Origin of an inherited context")
+        case .list: String(localized: "from list", comment: "Origin of an inherited context")
+        case .task: String(localized: "own", comment: "Origin of a context: set on the task itself")
         }
     }
 

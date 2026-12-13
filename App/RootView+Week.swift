@@ -64,6 +64,6 @@ extension RootView {
         let end = calendar.date(byAdding: .day, value: 6, to: model.weekStart) ?? model.weekStart
         let week = calendar.component(.weekOfYear, from: model.weekStart)
         let range = (model.weekStart..<end).formatted(.interval.day().month(.abbreviated))
-        return "Week \(week) · \(range)"
+        return String(localized: "Week \(week) · \(range)")
     }
 }

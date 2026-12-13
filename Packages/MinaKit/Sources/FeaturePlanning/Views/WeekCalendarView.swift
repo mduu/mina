@@ -124,8 +124,8 @@ public struct WeekCalendarView: View {
 
     private func capacity(_ day: WeekDayPlan) -> String {
         let planned = CapacityHeader.hours(day.plannedMinutes)
-        guard let free = day.freeMinutes else { return "\(planned) planned" }
-        let freeText = "\(CapacityHeader.hours(free)) free"
+        guard let free = day.freeMinutes else { return String(localized: "\(planned) planned") }
+        let freeText = String(localized: "\(CapacityHeader.hours(free)) free")
         return day.plannedMinutes > 0 ? "\(planned) · \(freeText)" : freeText
     }
 

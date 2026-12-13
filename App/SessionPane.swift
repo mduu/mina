@@ -111,8 +111,17 @@ struct SessionPane: View {
             }
             .fixedSize()
             .help(
-                "Start Claude Code for this task, in a worktree of its working repository, with its context. "
-                    + "Remote Control \(remote.value ? "on" : "off") (\(remote.origin.label)); the arrow starts it the other way."
+                remote.value
+                    ? Text(
+                        """
+                        Start Claude Code for this task, in a worktree of its working repository, with its context. \
+                        Remote Control on (\(remote.origin.label)); the arrow starts it the other way.
+                        """)
+                    : Text(
+                        """
+                        Start Claude Code for this task, in a worktree of its working repository, with its context. \
+                        Remote Control off (\(remote.origin.label)); the arrow starts it the other way.
+                        """)
             )
         }
     }
@@ -136,7 +145,8 @@ struct RunningSessionsMenu: View {
                 }
                 ForEach(active) { record in
                     RunningRow(
-                        title: model.snapshot.task(record.taskID)?.title ?? "Session", started: record.started,
+                        title: model.snapshot.task(record.taskID)?.title ?? String(localized: "Session"),
+                        started: record.started,
                         color: record.state == .needsYou ? palette.warning : palette.primary, help: "Stop this session",
                         open: {
                             model.reveal(record.taskID)
@@ -165,7 +175,7 @@ private struct RunningRow: View {
     let title: String
     let started: Date
     let color: Color
-    let help: String
+    let help: LocalizedStringKey
     let open: () -> Void
     let stop: () -> Void
 

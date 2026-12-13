@@ -77,7 +77,7 @@ extension ContainerStore {
                 next.automations.append(automation)
                 automationFiles[automation.id] = file
             } else {
-                next.problems[file] = "The automation has no valid id, task or schedule."
+                next.problems[file] = String(localized: "The automation has no valid id, task or schedule.")
             }
         }
         next.automations.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }

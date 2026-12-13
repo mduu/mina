@@ -1,3 +1,4 @@
+import Foundation
 import MinaCore
 
 /// Where a task marked to run would start (product rule 4).
@@ -27,10 +28,10 @@ public enum RunTarget: Equatable, Sendable {
 
     public var message: String {
         switch self {
-        case .host(let name): "\(name) starts it by itself"
+        case .host(let name): String(localized: "\(name) starts it by itself")
         case .notAllowed(let name):
-            "\(name) doesn't run it: turn on “Allow tasks to run on this host” in its context"
-        case .noHost: "No Mac runs it: add a context that names a host"
+            String(localized: "\(name) doesn't run it: turn on “Allow tasks to run on this host” in its context")
+        case .noHost: String(localized: "No Mac runs it: add a context that names a host")
         }
     }
 }

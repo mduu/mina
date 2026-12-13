@@ -31,7 +31,7 @@
             textView.autoresizingMask = [.width]
             textView.textContainer?.widthTracksTextView = true
             textView.textContainer?.containerSize = NSSize(width: 0, height: CGFloat.greatestFiniteMagnitude)
-            textView.setAccessibilityLabel("Markdown")
+            textView.setAccessibilityLabel(String(localized: "Markdown"))
             let scrollView = NSScrollView()
             scrollView.drawsBackground = false
             scrollView.hasVerticalScroller = true
