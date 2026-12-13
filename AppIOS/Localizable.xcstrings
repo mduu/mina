@@ -2205,6 +2205,17 @@
         }
       }
     },
+    "Loading…": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird geladen …"
+          }
+        }
+      }
+    },
     "Local time, minute precision.": {
       "extractionState": "manual",
       "localizations": {
@@ -4858,6 +4869,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aktualisiert"
+          }
+        }
+      }
+    },
+    "Updating from iCloud…": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird aus iCloud aktualisiert …"
           }
         }
       }

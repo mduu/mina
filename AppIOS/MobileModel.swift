@@ -14,6 +14,8 @@ import UIKit
 final class MobileModel {
     private(set) var snapshot = Snapshot()
     private(set) var dataRoot: DataRoot?
+    /// Until the coordinated read at launch is done: the home says so, and empty lists say they are loading.
+    private(set) var isLoading = true
     var errorMessage: String?
     var calendarAccess: CalendarAccess = .notDetermined
     var calendars: [CalendarInfo] = []
@@ -332,6 +334,7 @@ extension MobileModel {
         } catch {
             report(error)
         }
+        isLoading = false
         logger.info("Container read in \(ContinuousClock.now - started, privacy: .public)")
         self.store = store
         let queued = beforeStart

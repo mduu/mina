@@ -99,8 +99,8 @@ extension AppModel {
         let siblings = snapshot.lists.filter { list in
             group == nil ? list.group.map { !groupIDs.contains($0) } ?? true : list.group == group
         }
-        let position = SidebarOrder.index(index, among: siblings.map(\.id), moving: ids)
-        let changes = SidebarOrder.reordered(siblings.map { ($0.id, $0.order) }, moving: ids, to: position)
+        let position = ManualOrder.index(index, among: siblings.map(\.id), moving: ids)
+        let changes = ManualOrder.reordered(siblings.map { ($0.id, $0.order) }, moving: ids, to: position)
         let updates: [TaskList] = snapshot.lists.compactMap { list in
             var updated = list
             if ids.contains(list.id) { updated.group = group }
@@ -120,8 +120,8 @@ extension AppModel {
         let shown = TaskSectionBuilder(snapshot: snapshot).list(list).first { $0.id == "open" }?.tasks ?? []
         let moving = ids.filter { id in shown.contains { $0.id == id } }
         guard !moving.isEmpty else { return }
-        let position = SidebarOrder.index(index, among: shown.map(\.id), moving: moving)
-        let changes = SidebarOrder.reordered(shown.map { ($0.id, $0.order) }, moving: moving, to: position)
+        let position = ManualOrder.index(index, among: shown.map(\.id), moving: moving)
+        let changes = ManualOrder.reordered(shown.map { ($0.id, $0.order) }, moving: moving, to: position)
         let updates: [TaskItem] = shown.compactMap { task in
             guard let order = changes[task.id] else { return nil }
             var updated = task
@@ -136,7 +136,7 @@ extension AppModel {
 
     /// Puts a group at `index` among the others, as dragged in the sidebar or moved up and down in its menu.
     func placeGroup(_ id: ItemID, at index: Int) {
-        let changes = SidebarOrder.reordered(snapshot.groups.map { ($0.id, $0.order) }, moving: [id], to: index)
+        let changes = ManualOrder.reordered(snapshot.groups.map { ($0.id, $0.order) }, moving: [id], to: index)
         let updates = snapshot.groups.compactMap { group -> ListGroup? in
             guard let order = changes[group.id] else { return nil }
             var updated = group

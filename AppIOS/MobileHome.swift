@@ -26,9 +26,10 @@ struct MobileHome: View {
                     tile(String(localized: "Scheduled"), "calendar", count: scheduledCount, route: .scheduled)
                     tile(String(localized: "Inbox"), "tray.fill", count: openCount(.inbox), route: .list(.inbox))
                 }
-                ForEach(model.snapshot.groups) { group in
+                ForEach(Array(model.snapshot.groups.enumerated()), id: \.element.id) { index, group in
                     section(
                         group.title, onAdd: { addingListIn = group.id }, onDelete: { deletingGroup = group },
+                        group: (group.id, index),
                         content: {
                             let lists = model.snapshot.lists.filter { $0.group == group.id }
                             ForEach(Array(lists.enumerated()), id: \.element.id) { listRow($1, $0) }
@@ -110,7 +111,17 @@ struct MobileHome: View {
                 Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide))
                     .font(.subheadline.weight(.medium)).foregroundStyle(palette.sbText2)
                 Text("Mina").font(.largeTitle.weight(.bold)).foregroundStyle(palette.sbText)
+                if model.isLoading {
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.small).tint(palette.sbText2)
+                        Text(model.snapshot.lists.isEmpty ? "Loading…" : "Updating from iCloud…")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(palette.sbText2)
+                    .transition(.opacity)
+                }
             }
+            .animation(.default, value: model.isLoading)
             Spacer()
             Button {
                 showsSettings = true
@@ -139,34 +150,6 @@ struct MobileHome: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(title), \(count)")
-    }
-
-    /// A titled block of the home; with `onAdd`, a "+" at the end of the title adds a list to it; with `onDelete`, a long
-    /// press on the title offers to delete the group.
-    private func section<Content: View>(
-        _ title: String, onAdd: (() -> Void)? = nil, onDelete: (() -> Void)? = nil, @ViewBuilder content: () -> Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(title.uppercased()).font(.caption.weight(.semibold)).tracking(0.6).foregroundStyle(palette.sbText2)
-                Spacer()
-                if let onAdd {
-                    Button(action: onAdd) {
-                        Image(systemName: "plus").font(.footnote.weight(.semibold)).foregroundStyle(palette.sbDot1)
-                            .frame(width: 44, height: 44).contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("New List in \(title)")
-                }
-            }
-            .padding(.leading, 4).padding(.bottom, 4)
-            .contentShape(.rect)
-            .contextMenu {
-                if let onAdd { Button("New List", systemImage: "plus", action: onAdd) }
-                if let onDelete { Button("Delete Group…", systemImage: "trash", role: .destructive, action: onDelete) }
-            }
-            content()
-        }
     }
 
     private func listRow(_ list: TaskList, _ index: Int) -> some View {
@@ -267,6 +250,45 @@ struct MobileHome: View {
     private var needsYouCount: Int { model.snapshot.statuses.values.filter { $0.state == .needsYou }.count }
 }
 
+/// The titled blocks of the home.
+extension MobileHome {
+    /// A titled block of the home; with `onAdd`, a "+" at the end of the title adds a list to it; with `onDelete`, a long
+    /// press on the title offers to delete the group.
+    fileprivate func section<Content: View>(
+        _ title: String, onAdd: (() -> Void)? = nil, onDelete: (() -> Void)? = nil,
+        group: (id: ItemID, index: Int)? = nil, @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(title.uppercased()).font(.caption.weight(.semibold)).tracking(0.6).foregroundStyle(palette.sbText2)
+                Spacer()
+                if let onAdd {
+                    Button(action: onAdd) {
+                        Image(systemName: "plus").font(.footnote.weight(.semibold)).foregroundStyle(palette.sbDot1)
+                            .frame(width: 44, height: 44).contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("New List in \(title)")
+                }
+            }
+            .padding(.leading, 4).padding(.bottom, 4)
+            .contentShape(.rect)
+            .contextMenu {
+                if let onAdd { Button("New List", systemImage: "plus", action: onAdd) }
+                if let group {
+                    Button("Move Up", systemImage: "arrow.up") { model.placeGroup(group.id, at: group.index - 1) }
+                        .disabled(group.index == 0)
+                    Button("Move Down", systemImage: "arrow.down") { model.placeGroup(group.id, at: group.index + 1) }
+                        .disabled(group.index == model.snapshot.groups.count - 1)
+                }
+                if let onDelete { Button("Delete Group…", systemImage: "trash", role: .destructive, action: onDelete) }
+            }
+            .modifier(GroupReorder(group: group) { model.placeGroup($0, at: $1) })
+            content()
+        }
+    }
+}
+
 /// What runs on the Macs, quietly: a pulsing dot while something runs, the number that needs you.
 struct RunsIndicator: View {
     let running: Int
@@ -286,6 +308,28 @@ struct RunsIndicator: View {
                     .background(palette.warning, in: .capsule).foregroundStyle(palette.onPrimary)
                     .accessibilityLabel("\(needsYou) need you")
             }
+        }
+    }
+}
+
+/// A group's title on the home: drag it onto another group's title to take its place. Nothing for other sections.
+private struct GroupReorder: ViewModifier {
+    let group: (id: ItemID, index: Int)?
+    let place: (ItemID, Int) -> Void
+
+    func body(content: Content) -> some View {
+        if let group {
+            content
+                .draggable("group:\(group.id.rawValue)")
+                .dropDestination(for: String.self) { items, _ in
+                    guard let payload = items.first, payload.hasPrefix("group:"),
+                        let moved = ItemID(String(payload.dropFirst("group:".count)))
+                    else { return false }
+                    place(moved, group.index)
+                    return true
+                }
+        } else {
+            content
         }
     }
 }

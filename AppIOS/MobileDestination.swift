@@ -137,6 +137,12 @@ struct MobileTaskList<Header: View>: View {
                             Button("Delete", role: .destructive) { pendingDelete = task }
                         }
                     }
+                    // In a list the open tasks keep the user's order: touch and hold a task, then drag it.
+                    .onMove(
+                        perform: addTo != nil && section.id == "open"
+                            ? { offsets, destination in
+                                model.placeTasks(section.tasks, from: offsets, to: destination)
+                            } : nil)
                 } header: {
                     if let title = section.title { SectionTitle(id: section.id, title: title) }
                 }
@@ -147,9 +153,14 @@ struct MobileTaskList<Header: View>: View {
         .contentMargins(.bottom, 80, for: .scrollContent)
         .overlay {
             if sections.allSatisfy(\.tasks.isEmpty), header is EmptyView {
-                ContentUnavailableView(
-                    "Nothing here", systemImage: "checklist",
-                    description: Text(addTo == nil ? "Tasks with dates show up here." : "Add the first task below."))
+                if model.isLoading {
+                    ProgressView("Loading…").tint(palette.primary)
+                } else {
+                    ContentUnavailableView(
+                        "Nothing here", systemImage: "checklist",
+                        description: Text(addTo == nil ? "Tasks with dates show up here." : "Add the first task below.")
+                    )
+                }
             }
         }
         .navigationTitle(title)
