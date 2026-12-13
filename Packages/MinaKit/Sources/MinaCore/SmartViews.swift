@@ -32,7 +32,7 @@ public struct PlanningRules: Sendable {
 
     /// Open tasks that started, are due today or are overdue.
     public func isInToday(_ task: TaskItem) -> Bool {
-        guard !task.isDone else { return false }
+        guard !task.isDone, !isPastMeetingNote(task) else { return false }
         if let start = task.start, start.date(in: calendar) < endOfToday { return true }
         if let due = task.due, due.date(in: calendar) < endOfToday { return true }
         return false
@@ -40,8 +40,16 @@ public struct PlanningRules: Sendable {
 
     /// Whether the due date has passed.
     public func isOverdue(_ task: TaskItem) -> Bool {
-        guard !task.isDone, let due = task.due else { return false }
+        guard !task.isDone, !isPastMeetingNote(task), let due = task.due else { return false }
         return due.hasTime ? due.date(in: calendar) < now : due.date(in: calendar) < calendar.startOfDay(for: now)
+    }
+
+    /// The note of a meeting that has begun (an all-day one: its day is over). It stays in its list, where ticking it
+    /// off keeps it as minutes, but it is nothing to do any more: never overdue, out of *Today* and *Scheduled*.
+    public func isPastMeetingNote(_ task: TaskItem) -> Bool {
+        guard let link = task.meeting else { return false }
+        if task.due?.hasTime == false { return link.at < calendar.startOfDay(for: now) }
+        return link.at <= now
     }
 
     /// A task whose start lies in the future: not in *Today*, hidden in its list's default view.
@@ -52,7 +60,7 @@ public struct PlanningRules: Sendable {
 
     /// The section of *Scheduled* for an open task with a start or due date; nil for tasks without dates.
     public func bucket(_ task: TaskItem) -> Bucket? {
-        guard !task.isDone, let date = planningDate(task) else { return nil }
+        guard !task.isDone, !isPastMeetingNote(task), let date = planningDate(task) else { return nil }
         if isOverdue(task) { return .overdue }
         guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now) else { return .later }
         if date < thisWeek.end { return .thisWeek }

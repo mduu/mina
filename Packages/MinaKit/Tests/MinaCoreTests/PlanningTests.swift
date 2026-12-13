@@ -99,6 +99,24 @@ struct PlanningRulesTests {
         #expect(!rules.isInToday(TaskItem(title: "no date")))
     }
 
+    /// Regression: notes of past meetings sat in Today as overdue tasks to tick off.
+    @Test func pastMeetingNotesAreNothingToDo() {
+        func note(_ day: Int, _ hour: Int?) -> TaskItem {
+            let at = date(2026, 12, day, hour ?? 0)
+            return TaskItem(
+                title: "Sync", due: hour == nil ? .day(of: at, in: calendar) : .moment(at),
+                meeting: MeetingLink(event: "e", at: at, title: "Sync"))
+        }
+        for past in [note(15, 9), note(16, 9), note(15, nil)] {
+            #expect(!rules.isInToday(past))
+            #expect(!rules.isOverdue(past))
+            #expect(rules.bucket(past) == nil)
+        }
+        #expect(rules.isInToday(note(16, 14)))
+        #expect(rules.isInToday(note(16, nil)))
+        #expect(rules.bucket(note(18, 9)) == .thisWeek)
+    }
+
     @Test func startsLaterHidesFutureStarts() {
         #expect(rules.startsLater(TaskItem(title: "x", start: .day(year: 2026, month: 12, day: 17))))
         #expect(!rules.startsLater(TaskItem(title: "x", start: .day(year: 2026, month: 12, day: 16))))

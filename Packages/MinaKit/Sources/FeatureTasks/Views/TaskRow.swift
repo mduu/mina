@@ -84,7 +84,9 @@ public struct TaskRow: View {
         if let due = task.due {
             Text(DueFormat.text(due))
                 .font(.caption)
-                .foregroundStyle(DueFormat.isOverdue(due) && !task.isDone ? palette.critical : Color.secondary)
+                .foregroundStyle(
+                    DueFormat.isOverdue(due) && !task.isDone && task.meeting == nil ? palette.critical : Color.secondary
+                )
         }
     }
 

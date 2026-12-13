@@ -33,6 +33,7 @@ Decisions made while building without the product owner present. Revisit when co
 - **Notes editor:** a plain `TextEditor` in M2, replaced in M9 by the Markdown editor that styles in place (see *Markdown editor* below).
 - **Quick capture shortcut:** ⌃⌥Space (not configurable yet), plus the menu bar item; dates in plain words via `NSDataDetector`, shifted to the given clock so tests are deterministic.
 - **Theme** is read from `mina.md` and set in Settings (radio group); the UI uses the palette for sidebar, list and detail backgrounds and the tint.
+- **A past meeting's note is nothing to do** (2026-12-13, at the user's request): from the meeting's start (an all-day one: the day after) its note is never overdue and leaves *Today* and *Scheduled*; it stays open in its list, where ticking it off still keeps it as minutes. Notes are no longer written by just opening a meeting (since 0.1.8), so a note exists only when something was written.
 - **Meeting notes go into a list whose name contains "Meeting"** in the calendar's group (else any such list, else the Inbox) until a setting per group exists; a note is a series note when the meeting occurs more than once in the next three weeks.
 - **First run of the calendar:** every calendar that is not a subscription counts as *mine* until the user picks in Settings.
 - **Note edits are written after 0.6 s of no typing**, not on every key (the watcher would reload on every keystroke otherwise).
