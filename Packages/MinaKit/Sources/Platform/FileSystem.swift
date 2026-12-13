@@ -10,7 +10,8 @@ public protocol FileSystem: Sendable {
     func remove(_ url: URL) throws
     func exists(_ url: URL) -> Bool
     func isDirectory(_ url: URL) -> Bool
-    /// The entries of a folder, without hidden files; empty if the folder does not exist.
+    /// The entries of a folder, without hidden files; empty if the folder does not exist. Files iCloud has not
+    /// downloaded yet are listed by their real name (see `ICloudPlaceholder`).
     func contents(of directory: URL) throws -> [URL]
     func createDirectory(_ url: URL) throws
 }
@@ -57,6 +58,7 @@ public struct CoordinatedFileSystem: FileSystem {
 
     public func exists(_ url: URL) -> Bool {
         FileManager.default.fileExists(atPath: url.path)
+            || FileManager.default.fileExists(atPath: ICloudPlaceholder.placeholder(for: url).path)
     }
 
     public func isDirectory(_ url: URL) -> Bool {
@@ -66,11 +68,34 @@ public struct CoordinatedFileSystem: FileSystem {
 
     public func contents(of directory: URL) throws -> [URL] {
         guard isDirectory(directory) else { return [] }
-        return try FileManager.default.contentsOfDirectory(
-            at: directory, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles])
+        let entries = try FileManager.default.contentsOfDirectory(
+            at: directory, includingPropertiesForKeys: [.isDirectoryKey])
+        let placeholders = entries.compactMap(ICloudPlaceholder.realURL)
+        // A coordinated read downloads the file too; starting now fetches them all at once, not one by one.
+        for url in placeholders { try? FileManager.default.startDownloadingUbiquitousItem(at: url) }
+        let visible = entries.filter { !$0.lastPathComponent.hasPrefix(".") }
+        let names = Set(visible.map(\.lastPathComponent))
+        return visible + placeholders.filter { !names.contains($0.lastPathComponent) }
     }
 
     public func createDirectory(_ url: URL) throws {
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+    }
+}
+
+/// A file iCloud knows but has not downloaded yet: on iOS (and on a Mac that optimizes storage) it shows as a hidden
+/// `.<name>.icloud` stub beside where the file will be. Skipping hidden files would hide it from Mina altogether.
+public enum ICloudPlaceholder {
+    /// The file a stub stands for, or nil if `url` is no stub.
+    public static func realURL(_ url: URL) -> URL? {
+        let name = url.lastPathComponent
+        guard name.hasPrefix("."), name.hasSuffix(".icloud"), name.count > ".icloud".count + 1 else { return nil }
+        let real = String(name.dropFirst().dropLast(".icloud".count))
+        return url.deletingLastPathComponent().appending(path: real)
+    }
+
+    /// The stub's place for a file.
+    public static func placeholder(for url: URL) -> URL {
+        url.deletingLastPathComponent().appending(path: ".\(url.lastPathComponent).icloud")
     }
 }
