@@ -80,7 +80,8 @@ def load(path):
 
 
 def unit(value):
-    return {"stringUnit": {"state": "translated", "value": value}}
+    # Swiss spelling: the users are Swiss (AGENTS.md).
+    return {"stringUnit": {"state": "translated", "value": value.replace("ß", "ss")}}
 
 
 def localization(value):

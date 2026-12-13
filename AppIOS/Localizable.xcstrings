@@ -3185,7 +3185,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Zeile. Sie fließt in den Index des Themas, den Sessions zuerst lesen."
+            "value": "Eine Zeile. Sie fliesst in den Index des Themas, den Sessions zuerst lesen."
           }
         }
       }
@@ -3736,7 +3736,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jetzt ausführen, außerhalb des Zeitplans"
+            "value": "Jetzt ausführen, ausserhalb des Zeitplans"
           }
         }
       }

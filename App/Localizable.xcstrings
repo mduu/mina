@@ -1522,7 +1522,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schließen"
+            "value": "Schliessen"
           }
         }
       }
@@ -1533,7 +1533,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenster schließen und das Terminal wieder hier anzeigen"
+            "value": "Fenster schliessen und das Terminal wieder hier anzeigen"
           }
         }
       }
@@ -2394,7 +2394,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schriftgröße: %lld pt"
+            "value": "Schriftgrösse: %lld pt"
           }
         }
       }
@@ -4165,7 +4165,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Zeile. Sie fließt in den Index des Themas, den Sessions zuerst lesen."
+            "value": "Eine Zeile. Sie fliesst in den Index des Themas, den Sessions zuerst lesen."
           }
         }
       }
@@ -4937,7 +4937,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jetzt ausführen, außerhalb des Zeitplans"
+            "value": "Jetzt ausführen, ausserhalb des Zeitplans"
           }
         }
       }

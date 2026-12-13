@@ -16,19 +16,6 @@
         }
       }
     },
-    "New task in ${applicationName}": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Neue Aufgabe in ${applicationName} erfassen"
-            ]
-          }
-        }
-      }
-    },
     "Add a task to ${list} in ${applicationName}": {
       "extractionState": "manual",
       "localizations": {
@@ -38,20 +25,6 @@
             "values": [
               "Aufgabe zu ${list} in ${applicationName} hinzufügen",
               "Neue Aufgabe in ${list} in ${applicationName}"
-            ]
-          }
-        }
-      }
-    },
-    "Open my meeting note in ${applicationName}": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Meeting-Notiz in ${applicationName} öffnen",
-              "Öffne meine Meeting-Notiz in ${applicationName}"
             ]
           }
         }
@@ -71,6 +44,33 @@
         }
       }
     },
+    "New task in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Neue Aufgabe in ${applicationName} erfassen"
+            ]
+          }
+        }
+      }
+    },
+    "Open my meeting note in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Meeting-Notiz in ${applicationName} öffnen",
+              "Öffne meine Meeting-Notiz in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
     "Show today in ${applicationName}": {
       "extractionState": "manual",
       "localizations": {
@@ -85,19 +85,6 @@
         }
       }
     },
-    "What's on today in ${applicationName}": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Was steht heute in ${applicationName} an"
-            ]
-          }
-        }
-      }
-    },
     "What needs me in ${applicationName}": {
       "extractionState": "manual",
       "localizations": {
@@ -107,6 +94,19 @@
             "values": [
               "Was braucht mich in ${applicationName}",
               "Was wartet auf mich in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "What's on today in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Was steht heute in ${applicationName} an"
             ]
           }
         }
