@@ -41,6 +41,8 @@ public struct MeetingTimelineView: View {
                 .help(notes.contains(event.id) ? "Open the note of this meeting" : "Write a note for this meeting")
             }
         }
+        // Leading, full width: in a scroll view a narrow stack would sit centred.
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func row(_ event: CalendarEvent) -> some View {
