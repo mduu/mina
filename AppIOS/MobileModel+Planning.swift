@@ -23,6 +23,13 @@ extension MobileModel {
         await refreshCalendar()
     }
 
+    /// The meeting on now (the latest that started), else the next one today; all-day and declined events don't count.
+    var currentOrNextMeeting: CalendarEvent? {
+        let now = Date()
+        let timed = todayEvents.filter { !$0.isAllDay && !$0.isDeclined && $0.end > now }
+        return timed.last { $0.start <= now } ?? timed.first
+    }
+
     var todayEvents: [CalendarEvent] { events.filter { Calendar.current.isDateInToday($0.start) } }
 
     /// Free minutes between today's meetings, nil without calendar access.
