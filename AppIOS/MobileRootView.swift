@@ -16,7 +16,7 @@ enum MobileRoute: Hashable {
 /// The iOS home: capture, the smart views, the lists by group, knowledge and runs.
 struct MobileRootView: View {
     @Bindable var model: MobileModel
-    @State private var path: [MobileRoute] = Self.launchRoute().map { [$0] } ?? []
+    @State private var path: [MobileRoute] = []
     @Environment(\.minaPalette) private var palette
 
     var body: some View {
@@ -31,6 +31,13 @@ struct MobileRootView: View {
             guard let route else { return }
             path = [route]
             model.routeRequest = nil
+        }
+        // Pushed once the home is on screen and the container is read: a page pushed earlier, or one whose title and
+        // content arrive after it, keeps its large title half collapsed over the content.
+        .task {
+            guard let route = Self.launchRoute() else { return }
+            await model.start()
+            if path.isEmpty { path = [route] }
         }
         .safeAreaInset(edge: .bottom) {
             if let target = captureTarget {

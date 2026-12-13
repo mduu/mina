@@ -249,6 +249,35 @@ extension FakeCalendarSource {
                 ]),
             CalendarEvent(externalID: "dentist", title: "Dentist", start: at(17, 30), end: at(18), calendarID: home.id),
         ]
-        return FakeCalendarSource(calendars: [work, home], events: events, access: .granted, accessOnRequest: .granted)
+        // The rest of the week, so the week calendar has something to show.
+        let monday = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+        let week = [
+            DemoSlot(day: 0, hour: 13, minutes: 30, title: "1:1 with Alex", calendar: work),
+            DemoSlot(day: 1, hour: 15, minutes: 60, title: "Refund incident review", calendar: work),
+            DemoSlot(day: 2, hour: 11, minutes: 90, title: "Sprint planning", calendar: work),
+            DemoSlot(day: 3, hour: 16, minutes: 60, title: "Demo day", calendar: work),
+            DemoSlot(day: 4, hour: 12, minutes: 60, title: "Team lunch", calendar: work),
+            DemoSlot(day: 5, hour: 10, minutes: 120, title: "Climbing", calendar: home),
+        ]
+        let others = week.compactMap { slot -> CalendarEvent? in
+            guard let date = calendar.date(byAdding: .day, value: slot.day, to: monday),
+                !calendar.isDate(date, inSameDayAs: now),
+                let start = calendar.date(bySettingHour: slot.hour, minute: 0, second: 0, of: date)
+            else { return nil }
+            return CalendarEvent(
+                externalID: "week-\(slot.day)", title: slot.title, start: start,
+                end: start.addingTimeInterval(Double(slot.minutes) * 60), calendarID: slot.calendar.id)
+        }
+        return FakeCalendarSource(
+            calendars: [work, home], events: events + others, access: .granted, accessOnRequest: .granted)
+    }
+
+    /// A meeting of the demo week: the day after Monday, the start hour, its length.
+    private struct DemoSlot {
+        let day: Int
+        let hour: Int
+        let minutes: Int
+        let title: String
+        let calendar: CalendarInfo
     }
 }

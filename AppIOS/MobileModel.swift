@@ -22,7 +22,10 @@ final class MobileModel {
     var notificationsOn = UserDefaults.standard.object(forKey: MobileModel.notificationsKey) as? Bool ?? true
     /// A screen to open, e.g. from a notification.
     var routeRequest: MobileRoute?
-    @ObservationIgnored let scheduler: any NotificationScheduling = UserNotificationScheduler()
+    /// With `--demo-calendar` (screenshots) a fake, as on the Mac: no permission prompt over the demo.
+    @ObservationIgnored let scheduler: any NotificationScheduling =
+        CommandLine.arguments.contains("--demo-calendar")
+        ? FakeNotificationScheduler(authorized: true) : UserNotificationScheduler()
     @ObservationIgnored var notificationPlanning: Task<Void, Never>?
     /// The device's calendars, or a demo day with `--demo-calendar` (screenshots).
     @ObservationIgnored let calendarSource: any CalendarSource =

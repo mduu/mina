@@ -158,6 +158,17 @@ private struct MenuBarContent: View {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var model: AppModel?
 
+    /// `--appearance=dark|light` overrides the system appearance (screenshots).
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        MainActor.assumeIsolated {
+            switch CommandLine.arguments.first(where: { $0.hasPrefix("--appearance=") }) {
+            case "--appearance=dark": NSApp.appearance = NSAppearance(named: .darkAqua)
+            case "--appearance=light": NSApp.appearance = NSAppearance(named: .aqua)
+            default: break
+            }
+        }
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         MainActor.assumeIsolated {
             guard let model else { return .terminateNow }
