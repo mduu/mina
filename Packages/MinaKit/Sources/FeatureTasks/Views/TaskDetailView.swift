@@ -16,6 +16,8 @@ public struct TaskDetailView<ContextSection: View>: View {
     var remoteControlInherited: InheritedValue<Bool>?
     /// Which Mac picks the task up when it is marked to run (nil hides the line).
     var runTarget: RunTarget?
+    /// Starting the task's session on its Mac, in place of the toggle (the iPhone; nil shows the toggle).
+    var runControl: RunControl?
 
     @State private var title = ""
     @State private var notes = ""
@@ -79,6 +81,10 @@ public struct TaskDetailView<ContextSection: View>: View {
                 }
             }
 
+            if let runControl {
+                RunControlSection(control: runControl, isMarked: task.run) { value in change { $0.run = value } }
+            }
+
             Section("Notes") {
                 MarkdownEditor(text: $notes)
                     .frame(minHeight: 120)
@@ -103,18 +109,7 @@ public struct TaskDetailView<ContextSection: View>: View {
 
             Section("Details") {
                 Toggle("Flagged", isOn: Binding(get: { task.flagged }, set: { value in change { $0.flagged = value } }))
-                Toggle("Run on its host", isOn: Binding(get: { task.run }, set: { value in change { $0.run = value } }))
-                    .help(
-                        "The host named by the task's context starts a session for it by itself, if that context allows running"
-                    )
-                if task.run, let runTarget {
-                    Label(
-                        runTarget.message,
-                        systemImage: runTarget.isReady ? "desktopcomputer" : "exclamationmark.triangle"
-                    )
-                    .font(.caption)
-                    .foregroundStyle(runTarget.isReady ? palette.text2 : palette.warning)
-                }
+                if runControl == nil { runToggle }
                 if let remoteControlInherited {
                     InheritedBoolPicker(
                         "Remote Control", value: task.remoteControl, inherited: remoteControlInherited,
@@ -346,6 +341,28 @@ extension TaskDetailView {
         var view = self
         view.runTarget = target
         return view
+    }
+
+    /// Shows a session section that starts the task on its Mac, in place of the "Run on its host" toggle.
+    public func runControl(_ control: RunControl) -> Self {
+        var view = self
+        view.runControl = control
+        return view
+    }
+
+    @ViewBuilder var runToggle: some View {
+        Toggle("Run on its host", isOn: Binding(get: { task.run }, set: { value in change { $0.run = value } }))
+            .help(
+                "The host named by the task's context starts a session for it by itself, if that context allows running"
+            )
+        if task.run, let runTarget {
+            Label(
+                runTarget.message,
+                systemImage: runTarget.isReady ? "desktopcomputer" : "exclamationmark.triangle"
+            )
+            .font(.caption)
+            .foregroundStyle(runTarget.isReady ? palette.text2 : palette.warning)
+        }
     }
 }
 

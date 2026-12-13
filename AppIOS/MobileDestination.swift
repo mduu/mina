@@ -42,7 +42,7 @@ struct MobileDestination: View {
                             onRemove: { model.setContexts(task.contexts.removing($0), of: task) })
                     }
                 )
-                .runTarget(model.runTarget(of: task))
+                .runControl(model.runControl(of: task))
                 .minaPage()
                 .navigationTitle(task.title)
                 .navigationBarTitleDisplayMode(.inline)

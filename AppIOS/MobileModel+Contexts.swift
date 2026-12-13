@@ -15,6 +15,11 @@ extension MobileModel {
             effective: snapshot.effectiveContexts(of: task), contexts: snapshot.contextsByID, hostNames: hostNames)
     }
 
+    func runControl(of task: TaskItem) -> RunControl {
+        let status = snapshot.statuses[task.id].map { (host: hostNames[$0.hostID] ?? $0.hostID, state: $0.state) }
+        return RunControl(task: task, target: runTarget(of: task), status: status)
+    }
+
     func setContexts(_ choice: ContextChoice, of task: TaskItem) {
         var updated = task
         updated.contexts = choice
