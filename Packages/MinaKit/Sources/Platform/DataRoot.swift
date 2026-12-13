@@ -45,6 +45,22 @@ public struct DataRoot: Sendable, Equatable {
         return DataRoot(url: developmentFolder, kind: .folder)
     }
 
+    /// The iCloud container found on the last launch, if it is still there: lets the iPhone show the last state at
+    /// once, while the iCloud lookup (it can take seconds) runs.
+    public static func lastICloud(defaults: UserDefaults = .standard) -> DataRoot? {
+        guard let path = defaults.string(forKey: lastICloudDefaultsKey),
+            FileManager.default.fileExists(atPath: path)
+        else { return nil }
+        return DataRoot(url: URL(filePath: path, directoryHint: .isDirectory), kind: .iCloud)
+    }
+
+    /// Remembers an iCloud root for `lastICloud`; any other root forgets it.
+    public func remember(defaults: UserDefaults = .standard) {
+        defaults.set(kind == .iCloud ? url.path : nil, forKey: Self.lastICloudDefaultsKey)
+    }
+
+    static let lastICloudDefaultsKey = "dataRootLastICloud"
+
     /// Settings key of a data folder chosen by the user.
     public static let folderDefaultsKey = "dataRootFolder"
     /// Settings key that ignores iCloud (development).

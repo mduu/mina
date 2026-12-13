@@ -48,27 +48,19 @@ final class MobileModel {
     @ObservationIgnored private var writeChain: Task<Void, Never>?
     /// Changes made before the store is ready, run once it is.
     @ObservationIgnored private var beforeStart: [@Sendable (ContainerStore) async throws -> Void] = []
+    @ObservationIgnored private var startup: Task<Void, Never>?
+    @ObservationIgnored private var reloadDebounce: Task<Void, Never>?
+    @ObservationIgnored private lazy var cloudWatcher = CloudChangeWatcher { [weak self] in self?.scheduleReload() }
+    /// The one model of the app, shared with its intents (Siri, Shortcuts), which may run without a scene.
+    static let shared = MobileModel()
     @ObservationIgnored private let logger = Logger(subsystem: "com.marcduerst.mina", category: "mobile")
 
     var theme: MinaTheme { snapshot.theme.flatMap(MinaTheme.init(rawValue:)) ?? .default }
 
+    /// Starts once (the app's first scene, or an intent run without the app on screen); later calls wait for it.
     func start() async {
-        let root = await Task.detached { DataRoot.resolve() }.value
-        dataRoot = root
-        let store = ContainerStore(layout: ContainerLayout(root: root.url))
-        do {
-            try await store.prepare()
-            show(try await store.load())
-        } catch {
-            report(error)
-        }
-        self.store = store
-        let queued = beforeStart
-        beforeStart = []
-        queued.forEach { perform($0) }
-        routeNotificationActions()
-        await refreshCalendar()
-        await startNotifications()
+        if startup == nil { startup = Task { await startOnce() } }
+        await startup?.value
     }
 
     /// Reads the container again: on launch, when the app comes to the front and on pull to refresh (iCloud cannot
@@ -316,5 +308,64 @@ final class MobileModel {
     private func report(_ error: Error) {
         logger.error("Store error: \(error, privacy: .private)")
         errorMessage = error.localizedDescription
+    }
+}
+
+/// Launch and following iCloud.
+extension MobileModel {
+    private func startOnce() async {
+        let started = ContinuousClock.now
+        await showLastState()
+        let root = await Task.detached { DataRoot.resolve() }.value
+        dataRoot = root
+        root.remember()
+        let store = ContainerStore(layout: ContainerLayout(root: root.url))
+        do {
+            try await store.prepare()
+            show(try await store.load())
+        } catch {
+            report(error)
+        }
+        logger.info("Container read in \(ContinuousClock.now - started, privacy: .public)")
+        self.store = store
+        let queued = beforeStart
+        beforeStart = []
+        queued.forEach { perform($0) }
+        if root.kind == .iCloud { cloudWatcher.start() }
+        routeNotificationActions()
+        await refreshCalendar()
+        await startNotifications()
+    }
+
+    /// Shows what is on this iPhone at once, without waiting for the iCloud lookup or downloads; the coordinated read
+    /// that follows brings it up to date.
+    private func showLastState() async {
+        guard !CommandLine.arguments.contains(where: { $0.hasPrefix("--data-root=") }), let root = DataRoot.lastICloud()
+        else { return }
+        let local = ContainerStore(layout: ContainerLayout(root: root.url), fileSystem: LocalSnapshotFileSystem())
+        if let last = try? await local.load(), snapshot.lists.isEmpty, snapshot.allTasks.isEmpty {
+            snapshot = last
+        }
+    }
+
+    /// The app came to the front or went away: iCloud changes are followed only while it is in front.
+    func setActive(_ active: Bool) {
+        guard store != nil, dataRoot?.kind == .iCloud else { return }
+        if active { cloudWatcher.start() } else { cloudWatcher.stop() }
+    }
+
+    /// Reloads once iCloud's changes settle (a download reports progress several times).
+    private func scheduleReload() {
+        reloadDebounce?.cancel()
+        reloadDebounce = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            await self?.reload()
+        }
+    }
+
+    /// Waits until every change made so far is written (an intent answers only once its task is in the file).
+    func waitForWrites() async {
+        await writeChain?.value
     }
 }

@@ -56,6 +56,10 @@ public struct CoordinatedFileSystem: FileSystem {
         try result.get()
     }
 
+}
+
+/// Listing and checks shared by both file systems; they read no file contents, so they need no coordination.
+extension FileSystem {
     public func exists(_ url: URL) -> Bool {
         FileManager.default.fileExists(atPath: url.path)
             || FileManager.default.fileExists(atPath: ICloudPlaceholder.placeholder(for: url).path)
@@ -81,6 +85,18 @@ public struct CoordinatedFileSystem: FileSystem {
     public func createDirectory(_ url: URL) throws {
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     }
+}
+
+/// Reads what is on this device right now, without waiting for iCloud: shows the last state at once on launch,
+/// before the coordinated read brings it up to date. Read only: writing goes through `CoordinatedFileSystem`.
+public struct LocalSnapshotFileSystem: FileSystem {
+    public init() {}
+
+    public func read(_ url: URL) throws -> Data { try Data(contentsOf: url) }
+
+    public func write(_ data: Data, to url: URL) throws { throw CocoaError(.featureUnsupported) }
+
+    public func remove(_ url: URL) throws { throw CocoaError(.featureUnsupported) }
 }
 
 /// A file iCloud knows but has not downloaded yet: on iOS (and on a Mac that optimizes storage) it shows as a hidden
