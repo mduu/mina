@@ -35,6 +35,25 @@ struct QuickEntryTests {
         #expect(entry.due?.hasTime == true)
     }
 
+    @Test func germanDates() {
+        let call = QuickEntry.parse("Bank anrufen morgen um 14 Uhr", now: now, calendar: calendar)
+        #expect(call.title == "Bank anrufen")
+        #expect(call.due?.hasTime == true)
+        let taxes = QuickEntry.parse("Steuern übermorgen", now: now, calendar: calendar)
+        #expect(taxes.title == "Steuern")
+        #expect(taxes.due == .day(year: 2026, month: 12, day: 18))
+        #expect(QuickEntry.parse("Zahnarzt am Montag", now: now, calendar: calendar).title == "Zahnarzt")
+    }
+
+    /// Regression: "by …" and "bis …" came as a span starting now, so the task was due today.
+    @Test func deadlineIsTheEndOfTheSpan() {
+        for text in ["Report due by tomorrow", "Bericht bis morgen"] {
+            let entry = QuickEntry.parse(text, now: now, calendar: calendar)
+            #expect(entry.due == .day(year: 2026, month: 12, day: 17), "\(text)")
+            #expect(!entry.title.hasSuffix(" by") && !entry.title.hasSuffix(" bis"), "\(text)")
+        }
+    }
+
     @Test func flagsAndTags() {
         let entry = QuickEntry.parse("Pay invoice #admin ! #home", now: now, calendar: calendar)
         #expect(entry.title == "Pay invoice")

@@ -63,8 +63,11 @@ public struct QuickEntry: Equatable, Sendable {
         var due: DateValue?
         if let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue),
             let match = detector.matches(in: title, range: NSRange(title.startIndex..., in: title)).last,
-            let detected = match.date, let range = Range(match.range, in: title)
+            let start = match.date, let range = Range(match.range, in: title)
         {
+            let phrase = String(title[range])
+            // "by Friday", "bis Freitag" come as a span from now; the deadline is its end.
+            let detected = Self.namesDeadline(phrase) ? start.addingTimeInterval(match.duration) : start
             // The detector counts relative dates from the real clock; move them to `now` by whole days, so the time
             // it picks (noon for "tomorrow", or the one typed) stays and late evenings don't slip to another day.
             let days =
@@ -72,16 +75,26 @@ public struct QuickEntry: Equatable, Sendable {
                     [.day], from: calendar.startOfDay(for: Date()), to: calendar.startOfDay(for: now)
                 ).day ?? 0
             let date = calendar.date(byAdding: .day, value: days, to: detected) ?? detected
-            let phrase = String(title[range])
             let hasTime = Self.mentionsTime(phrase)
             due = hasTime ? .moment(date) : .day(of: date, in: calendar)
             title.removeSubrange(range)
             title = title.replacingOccurrences(of: "  ", with: " ").trimmingCharacters(in: .whitespaces)
-            for dangling in [" on", " at", " by", " until", " due"] where title.lowercased().hasSuffix(dangling) {
+            for dangling in Self.danglingWords where title.lowercased().hasSuffix(dangling) {
                 title = String(title.dropLast(dangling.count))
+                break
             }
         }
         return QuickEntry(title: title.isEmpty ? text : title, due: due, flagged: flagged, tags: tags, list: list)
+    }
+
+    /// Words left before a removed date, in English and German (longest first: " bis zum" before " zum").
+    private static let danglingWords = [
+        " until", " due", " on", " at", " by", " bis zum", " bis am", " bis", " fällig", " am", " um", " ab", " zum",
+    ]
+
+    private static func namesDeadline(_ phrase: String) -> Bool {
+        let lower = phrase.lowercased()
+        return ["by ", "due by ", "until ", "till ", "bis ", "spätestens "].contains { lower.hasPrefix($0) }
     }
 
     private static func mentionsTime(_ phrase: String) -> Bool {
