@@ -6,6 +6,9 @@ public struct SidebarLabel: View {
     let title: Text
     let systemImage: String
     @Environment(\.minaPalette) private var palette
+    /// Increased on the selected row of the focused sidebar, which is filled with the accent colour: the symbol in
+    /// the sidebar colour would vanish on it.
+    @Environment(\.backgroundProminence) private var prominence
 
     /// A label with a localized title (a literal is looked up in the app's String Catalog).
     public init(_ title: LocalizedStringResource, systemImage: String) {
@@ -24,7 +27,7 @@ public struct SidebarLabel: View {
         Label {
             title.foregroundStyle(palette.sbText)
         } icon: {
-            Image(systemName: systemImage).foregroundStyle(palette.sbDot1)
+            Image(systemName: systemImage).foregroundStyle(prominence == .increased ? palette.sbText : palette.sbDot1)
         }
     }
 }
