@@ -18,7 +18,7 @@ The project is being built, milestone by milestone (`specs/roadmap.md`). If a ch
 
 ## Language
 
-- Everything in the repository is **English**: code, comments, commit messages, docs, UI strings (localizable via String Catalogs).
+- Everything in the repository is **English**: code, comments, commit messages, docs, UI strings (localizable via String Catalogs; the German translations live in the catalogs).
 
 ## Tech stack
 
@@ -139,7 +139,7 @@ The product owner wants agents to build Mina on their own, as far along the road
 - **iOS app:** build and test it in the simulator; TestFlight and App Store Connect are set up together with the user.
 - **Dependencies:** packages by Apple (swift-markdown, swift-collections, swift-algorithms …) and very widely used ones may be added without asking; list each with its reason under *Tech stack*. Anything else: ask first.
 - **Sylvra:** copy and adapt what fits (self-update, terminal setup, usage rings, design system structure, scripts); no shared package.
-- **UI language:** English only in V1, prepared for localization (String Catalogs).
+- **UI languages:** English and German, on the Mac and on iOS (String Catalogs in `App/` and `AppIOS/`, kept in step with `scripts/strings.py`). Every new UI string gets its German translation in the same change. Quick capture understands English and German dates on both; Siri phrases exist in both languages.
 
 ## Git workflow
 

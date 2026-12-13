@@ -1,0 +1,117 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Add a task in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Aufgabe in ${applicationName} hinzufügen",
+              "Neue Aufgabe in ${applicationName}",
+              "In ${applicationName} eine Aufgabe erfassen"
+            ]
+          }
+        }
+      }
+    },
+    "New task in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Neue Aufgabe in ${applicationName} erfassen"
+            ]
+          }
+        }
+      }
+    },
+    "Add a task to ${list} in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Aufgabe zu ${list} in ${applicationName} hinzufügen",
+              "Neue Aufgabe in ${list} in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Open my meeting note in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Meeting-Notiz in ${applicationName} öffnen",
+              "Öffne meine Meeting-Notiz in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Meeting note in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Meetingnotiz in ${applicationName}",
+              "Besprechungsnotiz in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Show today in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Zeige heute in ${applicationName}",
+              "Heute in ${applicationName} anzeigen"
+            ]
+          }
+        }
+      }
+    },
+    "What's on today in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Was steht heute in ${applicationName} an"
+            ]
+          }
+        }
+      }
+    },
+    "What needs me in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Was braucht mich in ${applicationName}",
+              "Was wartet auf mich in ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

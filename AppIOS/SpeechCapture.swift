@@ -22,7 +22,8 @@ final class SpeechCapture {
 
     func toggle() async {
         if state == .listening { return stop() }
-        guard await authorize(), let recognizer = SFSpeechRecognizer(), recognizer.isAvailable else {
+        guard await authorize(), let recognizer = SFSpeechRecognizer(locale: Self.spokenLocale), recognizer.isAvailable
+        else {
             state = .denied
             return
         }
@@ -31,6 +32,12 @@ final class SpeechCapture {
         } catch {
             stop()
         }
+    }
+
+    /// The language the user speaks: the device's first language, not the app's (which falls back to English for a
+    /// language the app is not translated into).
+    private static var spokenLocale: Locale {
+        Locale(identifier: Locale.preferredLanguages.first ?? Locale.current.identifier)
     }
 
     func reset() {
