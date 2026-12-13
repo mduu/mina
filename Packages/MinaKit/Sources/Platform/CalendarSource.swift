@@ -252,8 +252,8 @@ extension FakeCalendarSource {
         // The rest of the week, so the week calendar has something to show.
         let monday = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         let week = [
-            DemoSlot(day: 0, hour: 13, minutes: 30, title: "1:1 with Alex", calendar: work),
-            DemoSlot(day: 1, hour: 15, minutes: 60, title: "Refund incident review", calendar: work),
+            DemoSlot(day: 0, hour: 13, minutes: 30, title: "1:1 with Alex", calendar: work, online: true),
+            DemoSlot(day: 1, hour: 15, minutes: 60, title: "Refund incident review", calendar: work, online: true),
             DemoSlot(day: 2, hour: 11, minutes: 90, title: "Sprint planning", calendar: work),
             DemoSlot(day: 3, hour: 16, minutes: 60, title: "Demo day", calendar: work),
             DemoSlot(day: 4, hour: 12, minutes: 60, title: "Team lunch", calendar: work),
@@ -266,7 +266,8 @@ extension FakeCalendarSource {
             else { return nil }
             return CalendarEvent(
                 externalID: "week-\(slot.day)", title: slot.title, start: start,
-                end: start.addingTimeInterval(Double(slot.minutes) * 60), calendarID: slot.calendar.id)
+                end: start.addingTimeInterval(Double(slot.minutes) * 60), calendarID: slot.calendar.id,
+                url: slot.online ? URL(string: "https://teams.microsoft.com/l/meetup-join/demo") : nil)
         }
         return FakeCalendarSource(
             calendars: [work, home], events: events + others, access: .granted, accessOnRequest: .granted)
@@ -279,5 +280,6 @@ extension FakeCalendarSource {
         let minutes: Int
         let title: String
         let calendar: CalendarInfo
+        var online = false
     }
 }

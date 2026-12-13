@@ -214,13 +214,13 @@
         }
       }
     },
-    "%@ · open the note of this meeting": {
+    "%@ · open this meeting": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · Notiz zu diesem Meeting öffnen"
+            "value": "%@ · Meeting öffnen"
           }
         }
       }
@@ -1042,13 +1042,13 @@
         }
       }
     },
-    "All day · open the note of this meeting": {
+    "All day · open this meeting": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ganztägig · Notiz zu diesem Meeting öffnen"
+            "value": "Ganztägig · Meeting öffnen"
           }
         }
       }
@@ -4199,6 +4199,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Online"
+          }
+        }
+      }
+    },
+    "Online meeting": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online-Meeting"
           }
         }
       }

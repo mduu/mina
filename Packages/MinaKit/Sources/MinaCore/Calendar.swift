@@ -94,12 +94,17 @@ extension CalendarEvent {
     /// The link to join the meeting online: the first link to a meeting service in the URL, the location or the
     /// invitation (Teams puts it there), else the event's URL.
     public var joinURL: URL? {
+        onlineMeetingURL ?? url
+    }
+
+    /// The link to a meeting service (Teams, Zoom, Meet …) in the URL, the location or the invitation, if any: the
+    /// meeting takes place online.
+    public var onlineMeetingURL: URL? {
         let texts = [url?.absoluteString, location, notes].compactMap { $0 }
-        let links = texts.flatMap(Self.links)
-        return links.first { link in
+        return texts.flatMap(Self.links).first { link in
             guard let host = link.host()?.lowercased() else { return false }
             return Self.meetingHosts.contains { host == $0 || host.hasSuffix("." + $0) }
-        } ?? url
+        }
     }
 
     /// The invitation without the join block that Teams and others append after a line of underscores, trimmed;
@@ -115,10 +120,12 @@ extension CalendarEvent {
         return text.isEmpty ? nil : text
     }
 
+    /// Made once: a calendar view asks for every meeting it shows. Matching is thread-safe.
+    private nonisolated(unsafe) static let linkDetector = try? NSDataDetector(
+        types: NSTextCheckingResult.CheckingType.link.rawValue)
+
     private static func links(in text: String) -> [URL] {
-        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else {
-            return []
-        }
+        guard let detector = linkDetector else { return [] }
         return detector.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap(\.url)
             .filter { $0.scheme == "https" || $0.scheme == "http" }
     }

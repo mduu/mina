@@ -69,6 +69,13 @@ public struct MeetingTimelineView: View {
                     .lineLimit(2)
                 HStack(spacing: 6) {
                     if isNow { Text("Now").font(.caption.weight(.semibold)).foregroundStyle(palette.primary) }
+                    if event.onlineMeetingURL != nil {
+                        Image(systemName: "video.fill")
+                            .font(.caption2)
+                            .foregroundStyle(calendarColors[event.calendarID] ?? palette.secondary)
+                            .help("Online meeting")
+                            .accessibilityLabel("Online meeting")
+                    }
                     Label(
                         notes.contains(event.id) ? "Note" : "Add note",
                         systemImage: notes.contains(event.id) ? "note.text" : "square.and.pencil"

@@ -135,14 +135,12 @@ public struct WeekCalendarView: View {
                 Button {
                     actions.openMeeting(event)
                 } label: {
-                    meetingLabel(event.title, color: calendarColors[event.calendarID])
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(palette.elevated, in: .rect(cornerRadius: 4))
+                    MeetingBlock(
+                        event: event, color: color(of: event), isSelected: selectedMeeting == event.id, now: now,
+                        compact: true)
                 }
                 .buttonStyle(.plain)
-                .help("All day · open the note of this meeting")
+                .help("All day · open this meeting")
             }
             ForEach(day.chips) { task in
                 chip(task, overdue: day.overdue.contains(task.id))
@@ -269,23 +267,10 @@ extension WeekCalendarView {
             Button {
                 actions.openMeeting(event)
             } label: {
-                VStack(alignment: .leading, spacing: 1) {
-                    meetingLabel(event.title, color: calendarColors[event.calendarID])
-                    Text(event.start.formatted(date: .omitted, time: .shortened))
-                        .font(.caption2).foregroundStyle(palette.text2)
-                }
-                .padding(4)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background(palette.elevated, in: .rect(cornerRadius: 4))
-                .overlay {
-                    if selectedMeeting == event.id {
-                        RoundedRectangle(cornerRadius: 4).stroke(palette.text2, lineWidth: 1.5)
-                    }
-                }
-                .clipped()
+                MeetingBlock(event: event, color: color(of: event), isSelected: selectedMeeting == event.id, now: now)
             }
             .buttonStyle(.plain)
-            .help("\(event.title) · open the note of this meeting")
+            .help("\(event.title) · open this meeting")
         case .task(let timed):
             Button {
                 actions.select(timed.id)
@@ -310,13 +295,8 @@ extension WeekCalendarView {
         }
     }
 
-    private func meetingLabel(_ title: String, color: Color?) -> some View {
-        HStack(spacing: 4) {
-            Circle().fill(color ?? palette.secondary).frame(width: 6, height: 6)
-            Text(title).lineLimit(1)
-        }
-        .font(.caption)
-        .foregroundStyle(palette.text2)
+    private func color(of event: CalendarEvent) -> Color {
+        calendarColors[event.calendarID] ?? palette.secondary
     }
 }
 
