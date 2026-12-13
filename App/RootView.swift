@@ -244,7 +244,10 @@ extension RootView {
         TaskSectionsView(
             sections: model.sections(), selection: $model.selectedTaskID, listNames: showsLists ? model.listNames : [:],
             statuses: sessionStatuses,
-            emptyTitle: String(localized: "No tasks"), emptyText: empty, emptySymbol: symbol,
+            // Before anything is read, an empty list would claim there are no tasks.
+            emptyTitle: model.loading == .starting ? String(localized: "Loading…") : String(localized: "No tasks"),
+            emptyText: model.loading == .starting ? String(localized: "Mina is reading its files.") : empty,
+            emptySymbol: model.loading == .starting ? "hourglass" : symbol,
             onAdd: list.map { list in { model.quickAdd($0, to: list) } },
             onToggle: { model.toggle($0) }, onDelete: { model.delete($0) }
         )
@@ -312,6 +315,19 @@ extension RootView {
     private var sidebarFooter: some View {
         VStack(alignment: .leading, spacing: 6) {
             UpdateSidebarFooterItem()
+            if model.loading != .ready {
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.small)
+                    Text(model.loading == .starting ? "Loading…" : "Updating from iCloud…")
+                }
+                .font(.caption)
+                .foregroundStyle(palette.sbText2)
+                .help(
+                    model.loading == .starting
+                        ? "Mina is reading its files" : "Showing this Mac's last copy while iCloud brings it up to date"
+                )
+                .transition(.opacity)
+            }
             if !model.snapshot.problems.isEmpty {
                 Button {
                     showsProblems = true

@@ -45,8 +45,8 @@ public struct DataRoot: Sendable, Equatable {
         return DataRoot(url: developmentFolder, kind: .folder)
     }
 
-    /// The iCloud container found on the last launch, if it is still there: lets the iPhone show the last state at
-    /// once, while the iCloud lookup (it can take seconds) runs.
+    /// The iCloud container found on the last launch, if it is still there: lets the app show the last state at once,
+    /// while the iCloud lookup (it can take seconds) runs.
     public static func lastICloud(defaults: UserDefaults = .standard) -> DataRoot? {
         guard let path = defaults.string(forKey: lastICloudDefaultsKey),
             FileManager.default.fileExists(atPath: path)

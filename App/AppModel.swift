@@ -21,6 +21,8 @@ import ServiceManagement
 @MainActor @Observable
 final class AppModel {
     var snapshot = Snapshot()
+    /// How far the launch got: the sidebar shows progress until the container is read.
+    var loading: LoadingState = .starting
     private(set) var dataRoot: DataRoot?
     var errorMessage: String?
     var selection: SidebarItem? = .inbox {
@@ -123,17 +125,24 @@ final class AppModel {
         // The window's `.task` runs again for a new or reopened window; the app starts once.
         guard !started else { return }
         started = true
+        let launched = ContinuousClock.now
+        await showLastState()
         let root = await Task.detached { DataRoot.resolve() }.value
+        logger.info("Data root found after \(ContinuousClock.now - launched, privacy: .public)")
         dataRoot = root
+        root.remember()
         let store = ContainerStore(layout: ContainerLayout(root: root.url))
         self.store = store
         do {
             try await store.prepare()
             snapshot = try await store.load()
+            loading = .ready
+            logger.info("Container read after \(ContinuousClock.now - launched, privacy: .public)")
             let host = HostIdentity.current { ItemID.random().rawValue }
             self.host = host
             try await store.writeHost(id: host.id, name: host.name)
         } catch {
+            loading = .ready
             report(error)
         }
         sessions = SessionHub(storage: Self.sessionStorage(for: root.url))
@@ -151,6 +160,17 @@ final class AppModel {
         watcher = DirectoryWatcher(url: root.url) { [weak self] _ in
             Task { @MainActor in self?.scheduleReload() }
         }
+    }
+
+    /// Shows the container as it is on this Mac at once, without waiting for the iCloud lookup or for downloads (a
+    /// coordinated read waits while iCloud syncs); the coordinated read that follows brings it up to date.
+    private func showLastState() async {
+        guard !CommandLine.arguments.contains(where: { $0.hasPrefix("--data-root=") }), let root = DataRoot.lastICloud()
+        else { return }
+        let local = ContainerStore(layout: ContainerLayout(root: root.url), fileSystem: LocalSnapshotFileSystem())
+        guard let last = try? await local.load(), loading == .starting else { return }
+        snapshot = last
+        loading = .updating
     }
 
     /// `--select=inbox|today|scheduled|needs-you|<list id>` picks the sidebar entry at launch (screenshots).

@@ -2921,6 +2921,17 @@
         }
       }
     },
+    "Loading…": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird geladen …"
+          }
+        }
+      }
+    },
     "Local time, minute precision.": {
       "extractionState": "manual",
       "localizations": {
@@ -3281,6 +3292,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mina baut auf dieser Open-Source-Software auf:"
+          }
+        }
+      }
+    },
+    "Mina is reading its files": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mina liest seine Dateien"
+          }
+        }
+      }
+    },
+    "Mina is reading its files.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mina liest seine Dateien."
           }
         }
       }
@@ -5274,6 +5307,17 @@
         }
       }
     },
+    "Showing this Mac's last copy while iCloud brings it up to date": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt den letzten Stand dieses Macs, während iCloud ihn aktualisiert"
+          }
+        }
+      }
+    },
     "Shows on Today as the briefing": {
       "extractionState": "manual",
       "localizations": {
@@ -6643,6 +6687,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Updates"
+          }
+        }
+      }
+    },
+    "Updating from iCloud…": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird aus iCloud aktualisiert …"
           }
         }
       }
