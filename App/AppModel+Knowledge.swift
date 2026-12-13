@@ -2,6 +2,7 @@ import AppKit
 import FeatureContext
 import FeatureKnowledge
 import FeatureLists
+import FeatureTasks
 import Foundation
 import MinaCore
 import MinaStore
@@ -109,6 +110,27 @@ extension AppModel {
         guard !updates.isEmpty else { return }
         perform { store in
             for list in updates { try await store.update(list) }
+        }
+    }
+
+    /// Puts tasks dragged within a list at `index` among its open tasks that do not start later (`index` as SwiftUI
+    /// reports it, counting the dragged tasks where they still are). Tasks of other lists are left alone: dropping
+    /// them on a list in the sidebar moves them.
+    func placeTasks(_ ids: [ItemID], in list: ListRef, at index: Int) {
+        let shown = TaskSectionBuilder(snapshot: snapshot).list(list).first { $0.id == "open" }?.tasks ?? []
+        let moving = ids.filter { id in shown.contains { $0.id == id } }
+        guard !moving.isEmpty else { return }
+        let position = SidebarOrder.index(index, among: shown.map(\.id), moving: moving)
+        let changes = SidebarOrder.reordered(shown.map { ($0.id, $0.order) }, moving: moving, to: position)
+        let updates: [TaskItem] = shown.compactMap { task in
+            guard let order = changes[task.id] else { return nil }
+            var updated = task
+            updated.order = order
+            return updated
+        }
+        guard !updates.isEmpty else { return }
+        perform { store in
+            for task in updates { try await store.update(task) }
         }
     }
 

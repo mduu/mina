@@ -249,7 +249,8 @@ extension RootView {
             emptyText: model.loading == .starting ? String(localized: "Mina is reading its files.") : empty,
             emptySymbol: model.loading == .starting ? "hourglass" : symbol,
             onAdd: list.map { list in { model.quickAdd($0, to: list) } },
-            onToggle: { model.toggle($0) }, onDelete: { model.delete($0) }
+            onToggle: { model.toggle($0) }, onDelete: { model.delete($0) },
+            onPlace: list.map { list in { model.placeTasks($0, in: list, at: $1) } }
         )
         .scrollContentBackground(.hidden)
         .background(palette.surface)

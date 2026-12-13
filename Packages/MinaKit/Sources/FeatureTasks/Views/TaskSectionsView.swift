@@ -13,6 +13,9 @@ public struct TaskSectionsView: View {
     let onAdd: ((String) -> Void)?
     let onToggle: (TaskItem) -> Void
     let onDelete: (TaskItem) -> Void
+    /// Tasks dropped among the open ones at an index (as SwiftUI counts it): set in a list, whose open tasks keep
+    /// the order the user gives them; smart views sort by date and leave it out.
+    let onPlace: (([ItemID], Int) -> Void)?
 
     @State private var newTitle = ""
     @State private var expanded: Set<String> = []
@@ -23,7 +26,8 @@ public struct TaskSectionsView: View {
         sections: [TaskSection], selection: Binding<ItemID?>, listNames: [ItemID: String] = [:],
         statuses: [ItemID: String] = [:], emptyTitle: String,
         emptyText: String, emptySymbol: String = "checklist", onAdd: ((String) -> Void)? = nil,
-        onToggle: @escaping (TaskItem) -> Void, onDelete: @escaping (TaskItem) -> Void
+        onToggle: @escaping (TaskItem) -> Void, onDelete: @escaping (TaskItem) -> Void,
+        onPlace: (([ItemID], Int) -> Void)? = nil
     ) {
         self.sections = sections
         _selection = selection
@@ -35,6 +39,7 @@ public struct TaskSectionsView: View {
         self.onAdd = onAdd
         self.onToggle = onToggle
         self.onDelete = onDelete
+        self.onPlace = onPlace
     }
 
     public var body: some View {
@@ -61,6 +66,13 @@ public struct TaskSectionsView: View {
                     }
                 } else if let title = section.title {
                     Section(title) { rows(section.tasks) }
+                } else if section.id == "open", let onPlace {
+                    Section {
+                        taskRows(section.tasks)
+                            .dropDestination(for: String.self) { items, index in
+                                onPlace(TaskDrag.taskIDs(items), index)
+                            }
+                    }
                 } else {
                     Section { rows(section.tasks) }
                 }
@@ -92,6 +104,11 @@ public struct TaskSectionsView: View {
     }
 
     private func rows(_ tasks: [TaskItem]) -> some View {
+        taskRows(tasks)
+    }
+
+    /// The rows as dynamic content, so a drop between them reports its index.
+    private func taskRows(_ tasks: [TaskItem]) -> some DynamicViewContent {
         ForEach(tasks) { task in
             TaskRow(task: task, listName: listNames[task.id], status: statuses[task.id]) { onToggle(task) }
                 .tag(task.id)

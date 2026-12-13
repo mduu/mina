@@ -1,7 +1,7 @@
 import Foundation
 import MinaCore
 
-/// New `order` values when items are dragged to a place in the sidebar (lists within a group, or groups).
+/// New `order` values when items are dragged to a new place: lists within a group, groups, tasks within a list.
 public enum SidebarOrder {
     /// A drop position as SwiftUI reports it (counting the dragged items where they still are) turned into the index
     /// `reordered` expects (without them).

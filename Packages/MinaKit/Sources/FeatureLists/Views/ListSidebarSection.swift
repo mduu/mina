@@ -47,7 +47,8 @@ public struct ListSidebarSection: View {
                         .dropDestination(for: String.self) { items, _ in placeLists(items, in: group.id, at: 0) }
                 }
                 ForEach(members) { row($0) }
-                    .dropDestination(for: String.self) { items, index in _ = placeLists(items, in: group.id, at: index)
+                    .dropDestination(for: String.self) { items, position in
+                        if !placeGroup(items, at: index) { _ = placeLists(items, in: group.id, at: position) }
                     }
             } header: {
                 groupHeader(group, index: index, memberCount: members(of: group).count)
@@ -58,15 +59,15 @@ public struct ListSidebarSection: View {
     /// A group's title: drag it onto another group's title to reorder groups; drop a list on it to add the list at the
     /// end of the group.
     private func groupHeader(_ group: ListGroup, index: Int, memberCount: Int) -> some View {
+        // The whole row is the handle, not only the letters of the title.
         Text(group.title)
-            .draggable(SidebarDrag.group(group.id).payload)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+            .draggable(SidebarDrag.group(group.id).payload) {
+                Label(group.title, systemImage: "folder").padding(6).background(.regularMaterial, in: .capsule)
+            }
             .dropDestination(for: String.self) { items, _ in
-                if let moved = items.compactMap(SidebarDrag.init).compactMap(\.groupID).first {
-                    // Takes the place of the group it is dropped on, from above as from below.
-                    actions.placeGroup(moved, index)
-                    return true
-                }
-                return placeLists(items, in: group.id, at: memberCount)
+                placeGroup(items, at: index) || placeLists(items, in: group.id, at: memberCount)
             }
             .contextMenu {
                 Button("Group Settings…") { actions.groupSettings(group) }
@@ -108,6 +109,14 @@ public struct ListSidebarSection: View {
     private func members(of group: ListGroup) -> [TaskList] { lists.filter { $0.group == group.id } }
 
     /// Puts the dragged lists at `index` of `group` (nil: the lists without group); true when something was dropped.
+    /// A dragged group takes the place of the group it is dropped on (its title or one of its lists), from above as
+    /// from below.
+    private func placeGroup(_ items: [String], at index: Int) -> Bool {
+        guard let moved = items.compactMap(SidebarDrag.init).compactMap(\.groupID).first else { return false }
+        actions.placeGroup(moved, index)
+        return true
+    }
+
     private func placeLists(_ items: [String], in group: ItemID?, at index: Int) -> Bool {
         let ids = items.compactMap(SidebarDrag.init).compactMap(\.listID).filter { id in lists.contains { $0.id == id }
         }
