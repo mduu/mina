@@ -2476,6 +2476,17 @@
         }
       }
     },
+    "For automation runs, on top of your Claude Code settings on that Mac. One per line, e.g. Bash(git *).": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für Automation-Läufe, zusätzlich zu deinen Claude-Code-Einstellungen auf diesem Mac. Eines pro Zeile, z. B. Bash(git *)."
+          }
+        }
+      }
+    },
     "Fri": {
       "comment": "Short weekday",
       "extractionState": "manual",
@@ -3093,17 +3104,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "MCP-Server für Agenten und den Befehl mina"
-          }
-        }
-      }
-    },
-    "MCP servers": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MCP-Server"
           }
         }
       }
@@ -4342,28 +4342,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eine Zeile. Sie fliesst in den Index des Themas, den Sessions zuerst lesen."
-          }
-        }
-      }
-    },
-    "One per line, by the names the host lists. Mina's own server is always included.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einer pro Zeile, mit den Namen, die der Host auflistet. Der eigene Server von Mina ist immer dabei."
-          }
-        }
-      }
-    },
-    "One per line, in Claude Code's permission syntax, e.g. Bash(git *).": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine pro Zeile, in der Berechtigungssyntax von Claude Code, z. B. Bash(git *)."
           }
         }
       }

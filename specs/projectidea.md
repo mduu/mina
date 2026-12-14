@@ -134,7 +134,7 @@ Agents reach back into Mina through an **MCP server**, planned from the start. I
 - **One server for all sessions**, inside the process that started them: the app for interactive sessions, the background helper for automation runs. Sessions connect over HTTP on the loopback interface. No MCP process per session.
 - **Scoped per session**: each session gets its own token, passed in its MCP configuration. The token decides which task and context the session can read and write; without a token, nothing.
 - **CLI**: the same commands as a small `mina` executable, sharing one command table with the MCP server. It also offers `mina mcp` over stdio for sessions started outside Mina (for example in an external terminal while the app is closed).
-- **Only the MCP servers a session needs**: Mina starts its sessions with the MCP servers their context names, not every server of the user's global configuration. MCP servers are the largest share of memory per session.
+- **MCP servers**: sessions and runs get the MCP servers configured in Claude Code on their Mac, plus Mina's own. A per-context list of servers was dropped: it added a setting without a clear need.
 - Agents do not control Mina's user interface.
 
 ### 5.9 Dates, reminders and planning

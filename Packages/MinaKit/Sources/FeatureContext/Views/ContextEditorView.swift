@@ -28,7 +28,6 @@ public struct ContextEditorView: View {
     @Environment(\.minaPalette) private var palette
     @State private var name = ""
     @State private var toolsText = ""
-    @State private var mcpText = ""
     @State private var limitText = ""
     @State private var notes = ""
     @State private var newRepository = ""
@@ -82,7 +81,6 @@ public struct ContextEditorView: View {
             if name == old.name { name = new.name }
             if notes == old.body { notes = new.body }
             if ContextEditing.lines(toolsText) == old.run.tools { toolsText = new.run.tools.joined(separator: "\n") }
-            if ContextEditing.lines(mcpText) == old.run.mcp { mcpText = new.run.mcp.joined(separator: "\n") }
             if Int(limitText) == old.run.limitMinutes { limitText = new.run.limitMinutes.map(String.init) ?? "" }
         }
         .onDisappear(perform: commitName)
@@ -106,13 +104,9 @@ public struct ContextEditorView: View {
                 LabeledContent("Tools") {
                     VStack(alignment: .trailing, spacing: 4) {
                         lineEditor($toolsText) { tools in change { $0.run.tools = tools } }
-                        caption("One per line, in Claude Code's permission syntax, e.g. Bash(git *).")
-                    }
-                }
-                LabeledContent("MCP servers") {
-                    VStack(alignment: .trailing, spacing: 4) {
-                        lineEditor($mcpText) { servers in change { $0.run.mcp = servers } }
-                        caption("One per line, by the names the host lists. Mina's own server is always included.")
+                        caption(
+                            "For automation runs, on top of your Claude Code settings on that Mac. One per line, e.g. Bash(git *)."
+                        )
                     }
                 }
                 LabeledContent("Time limit") {
@@ -253,7 +247,6 @@ public struct ContextEditorView: View {
         name = context.name
         notes = context.body
         toolsText = context.run.tools.joined(separator: "\n")
-        mcpText = context.run.mcp.joined(separator: "\n")
         limitText = context.run.limitMinutes.map(String.init) ?? ""
         newRepository = ""
     }

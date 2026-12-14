@@ -181,7 +181,6 @@ local: false
 run:
   allowed: true
   tools: [Read, Grep, Glob, Edit, "Bash(git *)", "Bash(gh pr *)"]
-  mcp: [monitoring, chat]
   limit-minutes: 30
 repositories:
   - github: example/feed-service
@@ -201,7 +200,7 @@ We own the feed and its ranking. Pull requests need one review from the team.
 | `local` | `true`: the context and every list that uses it stay on that host (§2). |
 | `run.allowed` | Tasks of this context may run on its host at all. |
 | `run.tools` | Tools an automation run may use without asking, in Claude Code's permission rule syntax, on top of what the user's Claude Code settings on that Mac allow. Mina's own MCP tools are always allowed. Interactive sessions ask in their terminal instead. |
-| `run.mcp` | MCP servers the session gets, by the names the host lists (§9). The Mina MCP server is always included. |
+| `run.mcp` | Not used: sessions and runs get every MCP server configured in Claude Code on the host, and Mina's own. Mina keeps the key when it is there. |
 | `run.limit-minutes` | Time limit for automation runs. |
 | `repositories` | `github: owner/repo` (each host maps it to its own clone) or `path:` (only on this context's host). `working: true` marks the repository the session's worktree is made from; at most one. |
 | `knowledge` | Topic IDs. |

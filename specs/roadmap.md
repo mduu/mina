@@ -24,6 +24,7 @@ Status: ✅ done · 🚧 in progress · ⏳ open
 Decisions made while building without the product owner present. Revisit when convenient.
 
 - **Automations without a task** (asked for by the product owner): an automation holds its prompt (the body) and contexts. Older automations that ran a task are moved over by the Mac app, and their task is ticked off rather than deleted, so nothing is lost. *Continue as Session* on such a run adds a follow-up task to the Inbox, since a session belongs to a task. A run without a task cannot use `ask_user`; it is told to put questions into its result.
+- **No MCP server list in contexts** (product owner's choice): the field had no effect; Claude Code loads every server configured on the Mac.
 - **Headless runs allow Mina's tools** (`mcp__mina`): without a terminal nobody can grant them, so `plan_read`, `task_add` and the automation state did not work in runs.
 - **M1 scope:** the iOS app's reading and writing moves to M8 (it shares `MinaStore`), and picking up tasks marked to run moves to M6 (it needs contexts and hosts). M1 delivers the Mac side: data root, store, index, file watching, host file, lists and tasks in the UI.
 - **`MarkdownDocument` is not `Sendable`:** Yams' `Node` is not; documents stay inside the `ContainerStore` actor, the `Snapshot` it hands out is `Sendable`.
