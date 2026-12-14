@@ -196,6 +196,25 @@ public enum SessionPrompt {
         make(heading: "# Task: \(task.title)", text: task.body, contexts: contexts, topics: topics)
     }
 
+    /// The meeting a session is started from: title, time, place, who takes part (names only) and the invitation,
+    /// so the agent can help prepare it or follow up on it.
+    public static func meeting(_ event: CalendarEvent, calendar: Calendar = .current) -> String {
+        var lines = ["## Meeting: \(event.title.isEmpty ? "Meeting" : event.title)"]
+        let when =
+            event.isAllDay
+            ? event.start.formatted(.dateTime.weekday(.wide).day().month(.wide).year())
+            : event.start.formatted(.dateTime.weekday(.wide).day().month(.wide).year().hour().minute()) + "–"
+                + event.end.formatted(.dateTime.hour().minute())
+        lines.append("When: \(when)")
+        if let location = event.location, !location.isEmpty { lines.append("Where: \(location)") }
+        let people = event.attendees.map { $0.name + ($0.isOrganizer ? " (organizer)" : "") + ($0.isMe ? " (me)" : "") }
+        if !people.isEmpty { lines.append("Attendees: " + people.joined(separator: ", ")) }
+        if let notes = event.notes?.trimmingCharacters(in: .whitespacesAndNewlines), !notes.isEmpty {
+            lines.append("Invitation:\n" + notes)
+        }
+        return lines.joined(separator: "\n")
+    }
+
     /// An automation's prompt with its contexts.
     public static func make(automation: Automation, contexts: [ContextItem], topics: [KnowledgeTopic]) -> String {
         make(heading: "# Automation: \(automation.title)", text: automation.prompt, contexts: contexts, topics: topics)

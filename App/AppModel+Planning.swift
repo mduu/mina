@@ -121,6 +121,21 @@ extension AppModel {
         }
     }
 
+    /// Starts a session for a meeting: on its note (written first if there is none), with the meeting's details in
+    /// the prompt and, if chosen, one more context added to the note.
+    func startMeetingSession(for event: CalendarEvent, context: ItemID?, external: Bool) {
+        let details = SessionPrompt.meeting(event)
+        createMeetingNote(for: event) { [weak self] note in
+            guard let self else { return }
+            var task = note
+            if let context, !snapshot.effectiveContexts(of: note).contains(where: { $0.id == context }) {
+                task.contexts = task.contexts.adding(context)
+                update(task)
+            }
+            startSession(for: task, extraPrompt: details, external: external, reveal: false)
+        }
+    }
+
     /// The selected meeting, from the loaded days and the shown week.
     var selectedMeeting: CalendarEvent? {
         guard let id = selectedMeetingID else { return nil }

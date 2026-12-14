@@ -18,8 +18,12 @@ extension AppModel {
     /// `finished` reports whether the session started (pickup uses it to try a failed task again only after it changed).
     /// While the worktree is prepared the task is in `startingSessions`: the pane shows it, and a second click does
     /// not start a second session.
+    /// `extraPrompt` follows the task's prompt (a meeting's details); `external` opens the session in the external
+    /// terminal of Settings › Sessions instead of Mina's; `reveal` selects the task (a meeting's session stays with
+    /// the meeting).
     func startSession(
-        for task: TaskItem, remoteControl override: Bool? = nil, finished: @escaping (Bool) -> Void = { _ in }
+        for task: TaskItem, remoteControl override: Bool? = nil, extraPrompt: String? = nil, external: Bool = false,
+        reveal: Bool = true, finished: @escaping (Bool) -> Void = { _ in }
     ) {
         guard !startingSessions.contains(task.id) else { return }
         guard let claude = ClaudeLocator.find() else {
@@ -37,7 +41,9 @@ extension AppModel {
         let contexts = effective.compactMap { snapshot.context($0.id) }
         let repository =
             contexts.lazy.compactMap(\.workingRepository).first ?? contexts.lazy.flatMap(\.repositories).first
-        let prompt = SessionPrompt.make(task: task, contexts: contexts, topics: snapshot.topics)
+        let prompt =
+            SessionPrompt.make(task: task, contexts: contexts, topics: snapshot.topics)
+            + (extraPrompt.map { "\n\n" + $0 } ?? "")
         Task {
             do {
                 var directory = FileManager.default.homeDirectoryForCurrentUser
@@ -62,7 +68,7 @@ extension AppModel {
                 }
                 mcpAccesses[begun.0.id] = access
                 if !remote.isEmpty { remoteSessions.insert(begun.0.id) }
-                launch(begun)
+                if external { try await launchExternally(begun, reveal: reveal) } else { launch(begun, reveal: reveal) }
                 finished(true)
             } catch {
                 errorMessage = String(localized: "The session could not start: \(String(describing: error))")
@@ -121,7 +127,7 @@ extension AppModel {
         startSession(for: task)
     }
 
-    func launch(_ started: (SessionRecord, SessionLaunch)) {
+    func launch(_ started: (SessionRecord, SessionLaunch), reveal: Bool = true) {
         let (record, spec) = started
         terminals.start(
             id: record.id, executable: spec.executable, arguments: spec.arguments, environment: spec.environment,
@@ -131,19 +137,8 @@ extension AppModel {
                 // The session's MCP token and its config file end with it.
                 self?.mcpAccesses.removeValue(forKey: record.id)?.end()
             })
-        selectedTaskID = record.taskID
+        if reveal { selectedTaskID = record.taskID }
         if CommandLine.arguments.contains("--detach-terminal") { terminalWindowRequest = record.id }
-    }
-
-    /// Ends a session and starts its task again: with the same conversation (`claude --resume`) or a fresh one from
-    /// the task and its contexts.
-    func restartSession(_ record: SessionRecord, keepConversation: Bool) {
-        if record.state.isActive { stopSession(record) }
-        if keepConversation {
-            resumeSession(record)
-        } else if let task = snapshot.task(record.taskID) {
-            startSession(for: task)
-        }
     }
 
     func stopSession(_ record: SessionRecord) {
@@ -186,27 +181,6 @@ extension AppModel {
         // Until none is left: stopping a session queues its last status write only after this point.
         while let write = pendingStatusWrites.values.first, Date() < deadline { await write.value }
         await flushPendingUpdates()
-    }
-
-    /// Hands the session to the external terminal (`claude --resume` there); it ends in Mina.
-    func continueExternally(_ record: SessionRecord) {
-        guard let claude = ClaudeLocator.find(), let agentID = record.agentSessionID else {
-            errorMessage = String(
-                localized: "This session cannot be continued yet: Claude Code has not reported its id.")
-            return
-        }
-        let terminal = TerminalPreferences.externalTerminal(in: .standard)
-        stopSession(record)
-        Task {
-            do {
-                try await ExternalTerminalLauncher().run(
-                    executable: claude, arguments: ["--resume", agentID], in: record.directory,
-                    bundleIdentifier: terminal.bundleIdentifier)
-            } catch {
-                errorMessage = String(
-                    localized: "The external terminal could not open: \(String(describing: error))")
-            }
-        }
     }
 
     /// Reacts to a session's new state: the host's status file and, when it needs the user or ends, a notification.

@@ -726,6 +726,17 @@
         }
       }
     },
+    "A context to add to this meeting's note for the session, beyond those it has": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Kontext, der für die Session zur Notiz dieses Meetings dazukommt, zusätzlich zu ihren eigenen"
+          }
+        }
+      }
+    },
     "A note by the user (%@).": {
       "extractionState": "manual",
       "localizations": {
@@ -4025,6 +4036,17 @@
         }
       }
     },
+    "No extra context": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein zusätzlicher Kontext"
+          }
+        }
+      }
+    },
     "No group": {
       "extractionState": "manual",
       "localizations": {
@@ -5725,6 +5747,17 @@
         }
       }
     },
+    "Start Claude Code with this meeting's note and details and the chosen context, in Mina; the arrow opens it in %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code mit Notiz und Details dieses Meetings und dem gewählten Kontext in Mina starten; der Pfeil öffnet es in %@"
+          }
+        }
+      }
+    },
     "Start Session": {
       "extractionState": "manual",
       "localizations": {
@@ -5743,6 +5776,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Session mit Remote Control starten"
+          }
+        }
+      }
+    },
+    "Start in %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %@ starten"
           }
         }
       }
