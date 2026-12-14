@@ -135,6 +135,17 @@ extension AppModel {
         if CommandLine.arguments.contains("--detach-terminal") { terminalWindowRequest = record.id }
     }
 
+    /// Ends a session and starts its task again: with the same conversation (`claude --resume`) or a fresh one from
+    /// the task and its contexts.
+    func restartSession(_ record: SessionRecord, keepConversation: Bool) {
+        if record.state.isActive { stopSession(record) }
+        if keepConversation {
+            resumeSession(record)
+        } else if let task = snapshot.task(record.taskID) {
+            startSession(for: task)
+        }
+    }
+
     func stopSession(_ record: SessionRecord) {
         terminals.terminate(record.id)
         sessions.stopped(record.id)

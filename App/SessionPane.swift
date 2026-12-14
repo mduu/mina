@@ -72,27 +72,40 @@ struct SessionPane: View {
         }
     }
 
+    @ViewBuilder private func runningActions(_ record: SessionRecord) -> some View {
+        if !model.detachedTerminals.contains(record.id) {
+            Button {
+                openWindow(id: "terminal", value: record.id)
+            } label: {
+                Image(systemName: "macwindow.on.rectangle")
+            }
+            .help("Open the terminal in its own window")
+            .accessibilityLabel("Open in Window")
+        }
+        Button("Continue in \(externalTerminal.name)…") { model.continueExternally(record) }
+            .help(
+                "Resume this session in \(externalTerminal.name); it ends here. Choose the app in Settings › Sessions"
+            )
+        Menu {
+            Button("Restart with This Conversation") { model.restartSession(record, keepConversation: true) }
+                .disabled(record.agentSessionID == nil)
+            Button("Restart Fresh") { model.restartSession(record, keepConversation: false) }
+        } label: {
+            Label("Restart", systemImage: "arrow.clockwise")
+        }
+        .fixedSize()
+        .help("End this session and start it again: with this conversation, or fresh from the task and its contexts")
+        Button("Stop", role: .destructive) { model.stopSession(record) }
+            .help("End the session's process")
+    }
+
     private var externalTerminal: ExternalTerminal {
         externalApp.isEmpty ? .terminal : .named(externalApp)
     }
 
     @ViewBuilder private func actions(_ record: SessionRecord?) -> some View {
         if let record, record.state.isActive, model.terminals.isRunning(record.id) {
-            if !model.detachedTerminals.contains(record.id) {
-                Button {
-                    openWindow(id: "terminal", value: record.id)
-                } label: {
-                    Image(systemName: "macwindow.on.rectangle")
-                }
-                .help("Open the terminal in its own window")
-                .accessibilityLabel("Open in Window")
-            }
-            Button("Continue in \(externalTerminal.name)…") { model.continueExternally(record) }
-                .help(
-                    "Resume this session in \(externalTerminal.name); it ends here. Choose the app in Settings › Sessions"
-                )
-            Button("Stop", role: .destructive) { model.stopSession(record) }
-                .help("End the session's process")
+            runningActions(record)
         } else if model.startingSessions.contains(task.id) {
             HStack(spacing: 6) {
                 ProgressView().controlSize(.small)
@@ -103,6 +116,10 @@ struct SessionPane: View {
             Menu {
                 Button(remote.value ? "Start without Remote Control" : "Start with Remote Control") {
                     model.startSession(for: task, remoteControl: !remote.value)
+                }
+                if let record, record.agentSessionID != nil {
+                    Button("Resume Last Conversation") { model.resumeSession(record) }
+                        .help("Continue the last session's conversation instead of starting a new one")
                 }
             } label: {
                 Label(remote.value ? "Start Session with Remote Control" : "Start Session", systemImage: "play.fill")
