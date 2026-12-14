@@ -4135,6 +4135,17 @@
         }
       }
     },
+    "No session waits for you.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Session wartet auf dich."
+          }
+        }
+      }
+    },
     "No session yet": {
       "extractionState": "manual",
       "localizations": {
