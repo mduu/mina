@@ -147,6 +147,8 @@ struct AutomationJobTests {
         #expect(request.limitMinutes == 10)
         let tools = request.arguments.drop { $0 != "--allowedTools" }.dropFirst().first
         #expect(tools == "Read")
+        // Regression: the prompt followed `--allowedTools` directly, which took it as a tool, so every run failed.
+        #expect(request.arguments.suffix(2).first == "--")
     }
 
     /// Regression: a run whose file could not be written started anyway, and the next pass started it again.

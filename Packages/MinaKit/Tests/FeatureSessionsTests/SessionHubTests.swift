@@ -17,7 +17,7 @@ struct SessionHubTests {
         let (record, launch) = try hub.begin(
             SessionHub.Request(taskID: task, directory: storage, prompt: "# Task: Thing", claude: "/usr/bin/claude"))
         #expect(launch.arguments.first == "--settings")
-        #expect(launch.arguments.last == "# Task: Thing")
+        #expect(launch.arguments.suffix(2) == ["--", "# Task: Thing"])
         #expect(launch.environment["MINA_TASK_ID"] == "7k3m9pqa")
         let settings = try String(contentsOfFile: launch.arguments[1], encoding: .utf8)
         #expect(settings.contains(hub.log(for: record.id).path))

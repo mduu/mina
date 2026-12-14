@@ -78,8 +78,10 @@ public actor AutomationRunner {
         process.environment = ExecutableLocator.environment
         let output = Pipe()
         process.standardOutput = output
-        // Not read: a full stderr pipe would block the agent until its time limit.
-        process.standardError = FileHandle.nullDevice
+        // Read all along (a full pipe would block the agent); its end says why a run failed without a result.
+        let errors = Pipe()
+        process.standardError = errors
+        let errorTail = Task.detached { Self.tail(of: errors.fileHandleForReading) }
         process.standardInput = FileHandle.nullDevice
         var progress = RunProgress()
         do {
@@ -96,30 +98,56 @@ public actor AutomationRunner {
             if process.isRunning { process.terminate() }
         }
         let handle = output.fileHandleForReading
-        progress = await Task.detached {
-            var progress = RunProgress()
-            var buffer = Data()
-            while true {
-                let chunk = handle.availableData
-                if chunk.isEmpty { break }
-                buffer.append(chunk)
-                while let newline = buffer.firstIndex(of: 0x0A) {
-                    progress.apply(String(decoding: buffer[..<newline], as: UTF8.self))
-                    buffer.removeSubrange(...newline)
-                }
-            }
-            if !buffer.isEmpty { progress.apply(String(decoding: buffer, as: UTF8.self)) }
-            return progress
-        }.value
+        progress = await Task.detached { Self.progress(of: handle) }.value
         process.waitUntilExit()
         limit.cancel()
         processes[request.automation] = nil
+        let tail = await errorTail.value
         if process.terminationReason == .uncaughtSignal, progress.result == nil {
             progress.result = "Stopped (time limit of \(request.limitMinutes) minutes, or stopped by hand)."
+            progress.isError = true
+        } else if progress.result == nil {
+            progress.result = Self.failure(status: process.terminationStatus, errors: tail)
             progress.isError = true
         }
         logger.info("Automation run ended with state \(progress.state.rawValue, privacy: .public)")
         return progress
+    }
+
+    /// The stream-json lines of a stream, read to its end.
+    private static func progress(of handle: FileHandle) -> RunProgress {
+        var progress = RunProgress()
+        var buffer = Data()
+        while true {
+            let chunk = handle.availableData
+            if chunk.isEmpty { break }
+            buffer.append(chunk)
+            while let newline = buffer.firstIndex(of: 0x0A) {
+                progress.apply(String(decoding: buffer[..<newline], as: UTF8.self))
+                buffer.removeSubrange(...newline)
+            }
+        }
+        if !buffer.isEmpty { progress.apply(String(decoding: buffer, as: UTF8.self)) }
+        return progress
+    }
+
+    /// Why a run ended without a result: Claude Code's exit status and the end of what it wrote to stderr.
+    static func failure(status: Int32, errors: String) -> String {
+        let text = errors.trimmingCharacters(in: .whitespacesAndNewlines)
+        let head = "Claude Code ended with exit status \(status) and no result."
+        return text.isEmpty ? head : head + "\n\n```\n" + text + "\n```"
+    }
+
+    /// The last 4 KB of a stream, read to its end.
+    private static func tail(of handle: FileHandle, limit: Int = 4096) -> String {
+        var buffer = Data()
+        while true {
+            let chunk = handle.availableData
+            if chunk.isEmpty { break }
+            buffer.append(chunk)
+            if buffer.count > limit * 2 { buffer = buffer.suffix(limit) }
+        }
+        return String(decoding: buffer.suffix(limit), as: UTF8.self)
     }
 
     public func stop(_ automation: ItemID) {

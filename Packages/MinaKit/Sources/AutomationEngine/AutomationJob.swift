@@ -113,7 +113,8 @@ public struct AutomationJob: Sendable {
         let tools = running.flatMap(\.run.tools)
         var arguments = access.map { ["--mcp-config", $0.file.path] } ?? []
         if !tools.isEmpty { arguments += ["--allowedTools", tools.joined(separator: ",")] }
-        return (arguments + extraArguments + [prompt], running.compactMap(\.run.limitMinutes).max() ?? 30)
+        // `--allowedTools` and `--mcp-config` take several values: without `--` they swallow the prompt.
+        return (arguments + extraArguments + ["--", prompt], running.compactMap(\.run.limitMinutes).max() ?? 30)
     }
 
     /// The task's worktree; the home folder only when its contexts name no repository at all. A worktree that cannot

@@ -99,7 +99,8 @@ public final class SessionHub {
         if let resume = request.resume {
             arguments += ["--resume", resume]
         } else if !request.prompt.isEmpty {
-            arguments.append(request.prompt)
+            // `--mcp-config` takes several values: without `--` it swallows the prompt.
+            arguments += ["--", request.prompt]
         }
         // Only the additions: the terminal starts from a cleaned environment (no inherited CLAUDECODE, TMUX, TERM).
         var environment: [String: String] = [:]
