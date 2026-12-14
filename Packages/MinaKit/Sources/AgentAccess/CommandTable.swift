@@ -7,11 +7,20 @@ public struct CommandScope: Sendable, Equatable {
     public var taskID: ItemID?
     public var hostID: String
     public var automationID: ItemID?
+    /// For a session started outside Mina (`mina mcp`): Claude Code's session id and the folder it runs in, so the
+    /// session can link itself to a task.
+    public var agentSessionID: String?
+    public var directory: String?
 
-    public init(taskID: ItemID?, hostID: String, automationID: ItemID? = nil) {
+    public init(
+        taskID: ItemID?, hostID: String, automationID: ItemID? = nil, agentSessionID: String? = nil,
+        directory: String? = nil
+    ) {
         self.taskID = taskID
         self.hostID = hostID
         self.automationID = automationID
+        self.agentSessionID = agentSessionID
+        self.directory = directory
     }
 }
 
@@ -78,12 +87,36 @@ public struct CommandTable: Sendable {
             description: "Search all knowledge pages and memory by words; returns topic, page and summary.",
             inputSchema: Schema.object(["query": ("string", "Words to search for")], required: ["query"])),
         CommandDescriptor(
-            name: "task_add",
+            name: "mina_overview",
+            description: "Mina's lists and contexts by name, to pick a list or context for task_start or task_add.",
+            inputSchema: Schema.object([:])),
+        CommandDescriptor(
+            name: "task_find",
+            description: "Find open tasks by words of their title; returns id, title and list.",
+            inputSchema: Schema.object(["query": ("string", "Words of the title")], required: ["query"])),
+        CommandDescriptor(
+            name: "session_link",
             description:
-                "Add a new task (to this task's list, else the Inbox). With source_key, adding the same outside item again returns the existing task.",
+                "Link this Claude Code session (started outside Mina) to an existing task, by its id or words of its title. Mina then shows the session with the task, and Mina's other tools work on it. Returns the task with its context.",
+            inputSchema: Schema.object(["task": ("string", "Task id or words of its title")], required: ["task"])),
+        CommandDescriptor(
+            name: "task_start",
+            description:
+                "Add a task for what this session (started outside Mina) works on, optionally with a context and list by name, and link the session to it. Returns the task with its context.",
             inputSchema: Schema.object(
                 [
                     "title": ("string", "Title"), "notes": ("string", "Markdown notes"),
+                    "context": ("string", "Context name (mina_overview)"),
+                    "list": ("string", "List name, else the Inbox"),
+                ], required: ["title"])),
+        CommandDescriptor(
+            name: "task_add",
+            description:
+                "Add a new task (to the given list, else this task's list, else the Inbox), optionally with a context by name and notes, e.g. a conclusion of this session. With source_key, adding the same outside item again returns the existing task.",
+            inputSchema: Schema.object(
+                [
+                    "title": ("string", "Title"), "notes": ("string", "Markdown notes"),
+                    "context": ("string", "Context name (mina_overview)"), "list": ("string", "List name"),
                     "source_key": ("string", "Unique key of the outside item, e.g. teams:<team>/<channel>/<message>"),
                     "source_url": ("string", "Link to the outside item"),
                 ], required: ["title"])),
@@ -132,6 +165,17 @@ public struct CommandTable: Sendable {
 
     // swiftlint:enable line_length
 
+    /// Commands after which the session works on another task: `session_link` and `task_start`.
+    public static let linkingCommands: Set<String> = ["session_link", "task_start"]
+
+    /// Runs a linking command and returns its text and the task the session now works on.
+    public func callLinking(_ name: String, arguments: [String: JSONValue], scope: CommandScope) async throws
+        -> (text: String, task: ItemID)
+    {
+        name == "task_start"
+            ? try await taskStart(arguments, scope: scope) : try await sessionLink(arguments, scope: scope)
+    }
+
     /// Runs a command and returns its text result.
     public func call(_ name: String, arguments: [String: JSONValue], scope: CommandScope) async throws -> String {
         guard let handler = Self.handlers[name] else { throw CommandError.unknownCommand(name) }
@@ -144,6 +188,10 @@ public struct CommandTable: Sendable {
         "context_index": { table, _, scope in try await table.contextIndex(scope) },
         "context_read": { table, arguments, scope in try await table.contextRead(arguments, scope: scope) },
         "knowledge_search": { table, arguments, _ in try await table.knowledgeSearch(arguments) },
+        "mina_overview": { table, _, _ in await table.overview() },
+        "task_find": { table, arguments, _ in try await table.taskFind(arguments) },
+        "session_link": { table, arguments, scope in try await table.sessionLink(arguments, scope: scope).0 },
+        "task_start": { table, arguments, scope in try await table.taskStart(arguments, scope: scope).0 },
         "task_add": { table, arguments, scope in try await table.taskAdd(arguments, scope: scope) },
         "task_note": { table, arguments, scope in try await table.taskNote(arguments, scope: scope) },
         "task_link": { table, arguments, scope in

@@ -32,10 +32,21 @@ struct SessionPane: View {
                     if let question = record.question, record.state == .needsYou {
                         Text(question).font(.callout).foregroundStyle(palette.text2).lineLimit(1)
                     }
+                } else if linkedSession != nil {
+                    Text("Session in a terminal").font(.callout.weight(.semibold)).lineLimit(1).fixedSize()
+                        .help(
+                            "A Claude Code session started outside Mina and linked to this task (/mina-link, /mina-start)"
+                        )
                 } else {
                     Text("No session yet").font(.callout).foregroundStyle(palette.text2)
                 }
                 Spacer()
+                if record?.state.isActive != true, let linked = linkedSession {
+                    Button("Resume in Mina") { model.resumeLinkedSession(linked, taskID: task.id) }
+                        .help("Continue the linked session in Mina's terminal (close it in the other terminal first)")
+                    Button("Open in \(externalTerminal.name)") { model.openLinkedSession(linked) }
+                        .help("Continue the linked session in \(externalTerminal.name)")
+                }
                 actions(record)
             }
             .padding(.horizontal, 12)
@@ -97,6 +108,14 @@ struct SessionPane: View {
         .help("End this session and start it again: with this conversation, or fresh from the task and its contexts")
         Button("Stop", role: .destructive) { model.stopSession(record) }
             .help("End the session's process")
+    }
+
+    /// A session started outside Mina on this Mac and linked to the task.
+    private var linkedSession: (session: String, directory: URL)? {
+        guard let status = model.snapshot.statuses[task.id], status.external, status.hostID == model.host?.id,
+            let session = status.session, let directory = status.directory
+        else { return nil }
+        return (session, URL(filePath: directory, directoryHint: .isDirectory))
     }
 
     private var externalTerminal: ExternalTerminal {

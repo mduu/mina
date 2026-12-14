@@ -172,7 +172,7 @@ SwiftTerm, as in Sylvra, made for Claude Code: kitty keyboard protocol (⇧⏎ i
 ## 6. Agent access: MCP server and CLI (`AgentAccess`)
 
 - **One command table** for the CLI and the MCP server; each command is implemented once, on top of `MinaStore`.
-- **One MCP server per process**, not per session: the app serves interactive sessions, the helper serves its runs. Transport: streamable HTTP on the loopback interface; `mina mcp` over stdio for sessions started outside Mina.
+- **One MCP server per process**, not per session: the app serves interactive sessions, the helper serves its runs. Transport: streamable HTTP on the loopback interface; `mina mcp` over stdio for sessions started outside Mina: it takes the session's id from `CLAUDE_CODE_SESSION_ID` and its folder from its working directory, and `session_link` / `task_start` move its scope to a task (the host's status file of that task records the session as `external`).
 - **Scoping**: a token per session, in its MCP configuration, decides which task and context it can read and write. Writes follow the store's rules: proposed steps, notes and links go into the host's status file of the session's task, knowledge only as proposals, new tasks as new files ([`file_formats.md`](file_formats.md) §1).
 - **Idempotent `task_add`**: with a `source` key (for example `teams:<team>/<channel>/<message>`), adding a task whose source already exists returns the existing one; checked by the store against its index, not by the model.
 - **Automation state**: `automation_state_get` / `automation_state_set` read and write a small key-value state of the running automation (for example a cursor), stored by its host ([`file_formats.md`](file_formats.md) §9); the state is also passed into the run's prompt.

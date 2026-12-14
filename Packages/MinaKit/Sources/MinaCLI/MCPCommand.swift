@@ -21,9 +21,12 @@ enum MCPCommand {
             FileHandle.standardError.write(Data("mina mcp: cannot open \(root.path): \(error)\n".utf8))
             return 1
         }
+        // Claude Code gives its stdio servers the session's id; the server runs in the session's folder.
         let scope = CommandScope(
             taskID: environment["MINA_TASK_ID"].flatMap(ItemID.init),
-            hostID: environment["MINA_HOST_ID"] ?? HostIdentity.current { ItemID.random().rawValue }.id)
+            hostID: environment["MINA_HOST_ID"] ?? HostIdentity.current { ItemID.random().rawValue }.id,
+            agentSessionID: environment["CLAUDE_CODE_SESSION_ID"],
+            directory: FileManager.default.currentDirectoryPath)
         let server = await MCPTools.makeServer(table: CommandTable(store: store), scope: scope)
         do {
             try await server.start(transport: StdioTransport())

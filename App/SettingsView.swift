@@ -8,6 +8,7 @@ import SwiftUI
 /// Mina's settings, one tab per topic, each a grouped form.
 struct SettingsView: View {
     let model: AppModel
+    @State private var claude = ClaudeConnectionModel()
 
     var body: some View {
         TabView {
@@ -79,6 +80,44 @@ struct SettingsView: View {
             Text("Follow and answer sessions in the Claude app. Groups, lists and tasks can say otherwise.")
                 .font(.caption).foregroundStyle(.secondary)
         }
+        claudeSection
+    }
+
+    /// Mina's tools and skills in sessions started outside Mina.
+    private var claudeSection: some View {
+        Section("Sessions outside Mina") {
+            LabeledContent("Mina's tools") {
+                Text(claude.isRegistered ? "Connected" : "Not connected")
+                    .foregroundStyle(claude.isRegistered ? .primary : .secondary)
+            }
+            LabeledContent("Skills") {
+                Text(claude.skillsInstalled ? "/mina-start, /mina-link, /mina-task" : "Not installed")
+                    .foregroundStyle(claude.skillsInstalled ? .primary : .secondary)
+            }
+            HStack {
+                Button(claude.isRegistered ? "Connect Again" : "Connect Claude Code") {
+                    if let root = model.dataRoot, let host = model.host {
+                        claude.connect(dataRoot: root.url, hostID: host.id)
+                    }
+                }
+                .disabled(claude.isWorking || claude.cli == nil || model.dataRoot == nil || model.host == nil)
+                .help("Adds Mina's tools to Claude Code for all your projects and the skills to ~/.claude/skills")
+                if claude.isWorking { ProgressView().controlSize(.small) }
+            }
+            Text(
+                claude.cli == nil
+                    ? "Only an installed Mina can connect Claude Code (a build from Xcode has no command line tool)."
+                    : """
+                    Then, in any Claude Code session: /mina-start links it to a new task with a context, /mina-link \
+                    to an existing task, /mina-task keeps a conclusion as a new task.
+                    """
+            )
+            .font(.caption).foregroundStyle(.secondary)
+            if let message = claude.message {
+                Text(message).font(.caption)
+            }
+        }
+        .onAppear { claude.refresh() }
     }
 
     @ViewBuilder private var automations: some View {

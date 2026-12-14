@@ -15,6 +15,10 @@ public struct HostStatus: Hashable, Sendable {
     public var body: String = ""
     public var pullRequest: String?
     public var proposedEstimate: String?
+    /// A Claude Code session started outside Mina and linked to the task (`/mina-link`, `/mina-start`): Mina does
+    /// not run it, but can resume it in this folder.
+    public var external = false
+    public var directory: String?
 
     public init(
         taskID: ItemID, hostID: String, state: SessionState, updated: Date, session: String? = nil,
@@ -100,12 +104,31 @@ extension ContainerStore {
         document.set("remote-session", record.remoteSessionID)
         document.set("question", record.question)
         document.set("title", title)
+        document.set("external", bool: nil)
+        document.set("directory", nil)
         try write(document, to: file)
         snapshot.statuses[record.taskID] = HostStatus(
             taskID: record.taskID, hostID: hostID, state: record.state, updated: record.updated,
             session: record.agentSessionID,
             question: record.question)
         snapshot.statuses[record.taskID]?.remoteSession = record.remoteSessionID
+    }
+
+    /// Links a Claude Code session started outside Mina to a task on this host: its status names the session and its
+    /// folder, so Mina shows it with the task and can resume it.
+    public func linkExternalSession(hostID: String, taskID: ItemID, session: String, directory: String, title: String?)
+        throws
+    {
+        var record = SessionRecord(taskID: taskID, agentSessionID: session, directory: URL(filePath: directory))
+        record.state = .running
+        try writeStatus(hostID: hostID, record: record, title: title)
+        let file = layout.statusFile(hostID, taskID)
+        var document = documents[file] ?? MarkdownDocument()
+        document.set("external", bool: true)
+        document.set("directory", directory)
+        try write(document, to: file)
+        snapshot.statuses[taskID]?.external = true
+        snapshot.statuses[taskID]?.directory = directory
     }
 
     /// Reads the status files of every host: the newest state per task wins.
@@ -124,6 +147,8 @@ extension ContainerStore {
                 status.remoteSession = document.string("remote-session")
                 status.pullRequest = document.string("pull-request")
                 status.proposedEstimate = document.string("proposed-estimate")
+                status.external = document.bool("external") ?? false
+                status.directory = document.string("directory")
                 if let existing = next.statuses[taskID], existing.updated > status.updated { continue }
                 next.statuses[taskID] = status
             }

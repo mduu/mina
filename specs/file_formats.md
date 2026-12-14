@@ -325,6 +325,8 @@ The checkout still reads `feed_impression` and `feed_click`.
 
 The body holds what agents added (AI content): proposed steps, notes. `proposed-estimate` is an agent's estimate, shown with the AI accent until the user accepts it into the task's `estimate`. For tasks of local contexts the file also carries `title`.
 
+A session started outside Mina and linked to the task (`/mina-start`, `/mina-link`) adds `external: true` and `directory` (the folder it runs in, to resume it there).
+
 `hosts/h7pc3m2a/runs/2026-12-11-0800-r5j8d2nw.md`: one file per automation run, frontmatter `automation`, `task` (only for automations that still run a task), `started`, `finished`, `state`, `session`, `directory` (the folder the agent worked in, so the run can be continued as a session there) and `pid` (only while it runs, so the app can stop a run the helper started); the body is the result for review.
 
 `hosts/h7pc3m2a/automations/r5j8d2nw.md`: the automation's state on this host — frontmatter with free keys the automation sets through the MCP server (for example `cursor: 2026-12-12T09:41:00Z`), and `updated`. Only the host that runs the automation writes it.

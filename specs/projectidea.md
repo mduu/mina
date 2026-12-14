@@ -83,6 +83,7 @@ Everything a session should know, work on and run on is the **context** of its l
 ### 5.3 Sessions
 - A Claude Code session is started from a task, with its context (§5.2), in a Mina-managed **git worktree** of the working repository.
 - **Every session has a task.** One concept, no exceptions: a quick session started without a task creates one in the *Inbox* (title from the first prompt, editable), which can be moved to a list later.
+- **Sessions started outside Mina** (an ad-hoc question in a new terminal tab) join through Mina's MCP server and three skills, which *Settings › Sessions* adds to Claude Code for all projects: `/mina-start` adds a task for what the session is about (with a context and list by name) and links the session to it, `/mina-link` links it to an existing task, `/mina-task` keeps a conclusion of the session as a new task with its notes and context. A linked session shows with its task and can be resumed in Mina's terminal or the external one. Mina does not collect every Claude Code session: only those linked to a task.
 - The task shows its sessions, worktree and pull request; a session shows its task.
 - **Session status** — running, needs you, idle, done — comes from Claude Code hooks that Mina passes to the session, observed by one component.
 - *Needs you* is the first sidebar entry, with a count.

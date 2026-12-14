@@ -44,6 +44,8 @@ public struct SessionRecord: Identifiable, Hashable, Sendable, Codable {
     public var worktree: URL?
     public var state: SessionState
     public var question: String?
+    /// The first prompt typed into the session (a quick session's task takes its title from it).
+    public var firstPrompt: String?
     public var started: Date
     public var updated: Date
 
@@ -60,6 +62,23 @@ public struct SessionRecord: Identifiable, Hashable, Sendable, Codable {
         self.question = question
         self.started = started
         self.updated = updated
+    }
+}
+
+/// The title of a quick session's task: the first line of its first prompt, at most 60 characters.
+public enum QuickSession {
+    public static let placeholderTitle = "Quick session"
+
+    public static func title(fromPrompt prompt: String) -> String? {
+        let line =
+            prompt.split(whereSeparator: \.isNewline).first.map {
+                $0.trimmingCharacters(in: .whitespaces)
+            } ?? ""
+        guard !line.isEmpty else { return nil }
+        guard line.count > 60 else { return line }
+        let cut = line.prefix(60)
+        let word = cut.lastIndex(of: " ").map { cut[..<$0] } ?? cut
+        return word.trimmingCharacters(in: .whitespaces) + "…"
     }
 }
 
@@ -96,12 +115,17 @@ public struct HookEvent: Hashable, Sendable {
     /// The Remote Control session id `mina hook` found in its environment.
     public var remoteSessionID: String?
     public var message: String?
+    /// What was typed (`UserPromptSubmit`).
+    public var prompt: String?
     public var date: Date
 
-    public init(name: String, agentSessionID: String? = nil, message: String? = nil, date: Date = Date()) {
+    public init(
+        name: String, agentSessionID: String? = nil, message: String? = nil, prompt: String? = nil, date: Date = Date()
+    ) {
         self.name = name
         self.agentSessionID = agentSessionID
         self.message = message
+        self.prompt = prompt
         self.date = date
     }
 
@@ -117,6 +141,7 @@ public struct HookEvent: Hashable, Sendable {
         agentSessionID = event["session_id"] as? String
         remoteSessionID = object["remote"] as? String
         message = event["message"] as? String
+        prompt = event["prompt"] as? String
         date = (object["date"] as? Double).map(Date.init(timeIntervalSince1970:)) ?? fallbackDate
     }
 }
@@ -131,6 +156,9 @@ public enum SessionStateMachine {
         case "UserPromptSubmit", "PreToolUse", "PostToolUse":
             record.state = .running
             record.question = nil
+            if record.firstPrompt == nil, event.name == "UserPromptSubmit", let prompt = event.prompt {
+                record.firstPrompt = prompt
+            }
         case "Notification":
             if let message = event.message, isLimit(message) {
                 record.state = .limited

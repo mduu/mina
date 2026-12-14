@@ -649,6 +649,17 @@
         }
       }
     },
+    "/mina-start, /mina-link, /mina-task": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/mina-start, /mina-link, /mina-task"
+          }
+        }
+      }
+    },
     "1 day before due": {
       "extractionState": "manual",
       "localizations": {
@@ -689,6 +700,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "5-Stunden-Limit"
+          }
+        }
+      }
+    },
+    "A Claude Code session started outside Mina and linked to this task (/mina-link, /mina-start)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine ausserhalb von Mina gestartete Claude-Code-Session, die mit diesem Task verknüpft ist (/mina-link, /mina-start)"
           }
         }
       }
@@ -1049,6 +1071,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Füge die erste Aufgabe zu %@ hinzu."
+          }
+        }
+      }
+    },
+    "Adds Mina's tools to Claude Code for all your projects and the skills to ~/.claude/skills": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fügt Minas Werkzeuge für alle deine Projekte zu Claude Code hinzu und die Skills nach ~/.claude/skills"
           }
         }
       }
@@ -1483,6 +1516,17 @@
         }
       }
     },
+    "Claude Code did not add Mina: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code hat Mina nicht hinzugefügt: %@"
+          }
+        }
+      }
+    },
     "Claude Code is not installed.": {
       "extractionState": "manual",
       "localizations": {
@@ -1490,6 +1534,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude Code ist nicht installiert."
+          }
+        }
+      }
+    },
+    "Claude Code or Mina's command line tool was not found.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code oder Minas Befehlszeilenwerkzeug wurde nicht gefunden."
           }
         }
       }
@@ -1637,6 +1692,50 @@
         }
       }
     },
+    "Connect Again": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut verbinden"
+          }
+        }
+      }
+    },
+    "Connect Claude Code": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code verbinden"
+          }
+        }
+      }
+    },
+    "Connected": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbunden"
+          }
+        }
+      }
+    },
+    "Connected. New Claude Code sessions have Mina's tools and skills.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbunden. Neue Claude-Code-Sessions haben Minas Werkzeuge und Skills."
+          }
+        }
+      }
+    },
     "Context": {
       "extractionState": "manual",
       "localizations": {
@@ -1710,6 +1809,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das Gespräch der letzten Session fortsetzen, statt eine neue zu starten"
+          }
+        }
+      }
+    },
+    "Continue the linked session in %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die verknüpfte Session in %@ fortsetzen"
+          }
+        }
+      }
+    },
+    "Continue the linked session in Mina's terminal (close it in the other terminal first)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die verknüpfte Session in Minas Terminal fortsetzen (vorher im anderen Terminal schliessen)"
           }
         }
       }
@@ -3571,6 +3692,17 @@
         }
       }
     },
+    "Mina's tools": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minas Werkzeuge"
+          }
+        }
+      }
+    },
     "Mon": {
       "comment": "Short weekday",
       "extractionState": "manual",
@@ -3789,6 +3921,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neue Seite"
+          }
+        }
+      }
+    },
+    "New Quick Session": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue schnelle Session"
+          }
+        }
+      }
+    },
+    "New Quick Session in External Terminal": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue schnelle Session im externen Terminal"
           }
         }
       }
@@ -4245,6 +4399,17 @@
         }
       }
     },
+    "Not connected": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht verbunden"
+          }
+        }
+      }
+    },
     "Not done": {
       "extractionState": "manual",
       "localizations": {
@@ -4252,6 +4417,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nicht erledigt"
+          }
+        }
+      }
+    },
+    "Not installed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht installiert"
           }
         }
       }
@@ -4500,6 +4676,17 @@
         }
       }
     },
+    "Only an installed Mina can connect Claude Code (a build from Xcode has no command line tool).": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur ein installiertes Mina kann Claude Code verbinden (ein Build aus Xcode hat kein Befehlszeilenwerkzeug)."
+          }
+        }
+      }
+    },
     "Open": {
       "extractionState": "manual",
       "localizations": {
@@ -4518,6 +4705,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anmeldeobjekte öffnen"
+          }
+        }
+      }
+    },
+    "Open in %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %@ öffnen"
           }
         }
       }
@@ -4860,6 +5058,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schnellerfassung"
+          }
+        }
+      }
+    },
+    "Quick Session": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnelle Session"
           }
         }
       }
@@ -5228,6 +5437,17 @@
         }
       }
     },
+    "Resume in Mina": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Mina fortsetzen"
+          }
+        }
+      }
+    },
     "Resume the run as an interactive session to answer or follow up": {
       "extractionState": "manual",
       "localizations": {
@@ -5494,6 +5714,17 @@
         }
       }
     },
+    "Session in a terminal": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session in einem Terminal"
+          }
+        }
+      }
+    },
     "Sessions": {
       "extractionState": "manual",
       "localizations": {
@@ -5512,6 +5743,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sessions dieses Kontexts lesen die Themen, die du hier hinzufügst."
+          }
+        }
+      }
+    },
+    "Sessions outside Mina": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions ausserhalb von Mina"
           }
         }
       }
@@ -5703,6 +5945,17 @@
         }
       }
     },
+    "Skills": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills"
+          }
+        }
+      }
+    },
     "Skip This Version": {
       "extractionState": "manual",
       "localizations": {
@@ -5754,6 +6007,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beginn"
+          }
+        }
+      }
+    },
+    "Start Claude Code for a quick question (⌥⌘N); its task lands in the Inbox, named after your first prompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code für eine schnelle Frage starten (⌥⌘N); der Task landet in der Inbox und heisst wie dein erster Prompt"
           }
         }
       }
@@ -5820,6 +6084,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "In %@ starten"
+          }
+        }
+      }
+    },
+    "Start in External Terminal": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im externen Terminal starten"
           }
         }
       }
@@ -6521,6 +6796,17 @@
         }
       }
     },
+    "The session could not be continued": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Session konnte nicht fortgesetzt werden"
+          }
+        }
+      }
+    },
     "The session could not resume": {
       "extractionState": "manual",
       "localizations": {
@@ -6627,6 +6913,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Design"
+          }
+        }
+      }
+    },
+    "Then, in any Claude Code session: /mina-start links it to a new task with a context, /mina-link to an existing task, /mina-task keeps a conclusion as a new task.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danach in jeder Claude-Code-Session: /mina-start verknüpft sie mit einem neuen Task samt Kontext, /mina-link mit einem bestehenden Task, /mina-task hält eine Erkenntnis als neuen Task fest."
           }
         }
       }

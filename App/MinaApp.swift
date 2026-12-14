@@ -31,6 +31,10 @@ struct MinaApp: App {
             CommandGroup(after: .newItem) {
                 Button("Find…") { model.showsCommandPalette = true }
                     .keyboardShortcut("k", modifiers: .command)
+                Button("New Quick Session") { model.startQuickSession() }
+                    .keyboardShortcut("n", modifiers: [.command, .option])
+                Button("New Quick Session in External Terminal") { model.startQuickSession(external: true) }
+                    .keyboardShortcut("n", modifiers: [.command, .option, .shift])
             }
             AboutCommands()
             UpdateCommands(model: updates)

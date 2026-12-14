@@ -41,9 +41,7 @@ extension AppModel {
         let contexts = effective.compactMap { snapshot.context($0.id) }
         let repository =
             contexts.lazy.compactMap(\.workingRepository).first ?? contexts.lazy.flatMap(\.repositories).first
-        let prompt =
-            SessionPrompt.make(task: task, contexts: contexts, topics: snapshot.topics)
-            + (extraPrompt.map { "\n\n" + $0 } ?? "")
+        let prompt = openingPrompt(for: task, contexts: contexts, extra: extraPrompt)
         Task {
             do {
                 var directory = FileManager.default.homeDirectoryForCurrentUser
@@ -75,6 +73,14 @@ extension AppModel {
                 finished(false)
             }
         }
+    }
+
+    /// The task and its contexts, then `extra`. A quick session starts empty: what it is about comes with its first
+    /// prompt.
+    private func openingPrompt(for task: TaskItem, contexts: [ContextItem], extra: String?) -> String {
+        if task.title == QuickSession.placeholderTitle && task.body.isEmpty { return "" }
+        return SessionPrompt.make(task: task, contexts: contexts, topics: snapshot.topics)
+            + (extra.map { "\n\n" + $0 } ?? "")
     }
 
     /// Continues a session that ended (Mina quit, stopped): `claude --resume` in the same folder.
@@ -186,6 +192,7 @@ extension AppModel {
     /// Reacts to a session's new state: the host's status file and, when it needs the user or ends, a notification.
     func sessionChanged(_ record: SessionRecord, previous: SessionState?) {
         guard let store, let host else { return }
+        nameQuickSession(record)
         let title = snapshot.task(record.taskID)?.title
         let id = UUID()
         pendingStatusWrites[id] = Task { [weak self] in

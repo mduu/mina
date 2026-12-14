@@ -100,17 +100,24 @@ extension CommandTable {
     func taskAdd(_ arguments: [String: JSONValue], scope: CommandScope) async throws -> String {
         guard let title = arguments.text("title") else { throw CommandError.missing("title") }
         let snapshot = await store.current
-        let list = scope.taskID.flatMap(snapshot.listRef(of:)) ?? .inbox
+        let list =
+            try arguments.text("list").map { try Self.list($0, in: snapshot) }
+            ?? scope.taskID.flatMap(snapshot.listRef(of:)) ?? .inbox
+        let context = try arguments.text("context").map { try Self.context($0, in: snapshot) }
         let notes = arguments.text("notes") ?? ""
+        let configure: (inout TaskItem) -> Void = { task in
+            task.body = notes
+            if let context { task.contexts = task.contexts.adding(context.id) }
+        }
         if let key = arguments.text("source_key") {
             let added = try await store.addTask(
-                title: title, to: list, source: TaskSource(key: key, url: arguments.text("source_url"))
-            ) { $0.body = notes }
+                title: title, to: list, source: TaskSource(key: key, url: arguments.text("source_url")),
+                configure: configure)
             return added.existed
                 ? "Exists already: \(added.task.title) (\(added.task.id))"
                 : "Added: \(added.task.title) (\(added.task.id))"
         }
-        let task = try await store.addTask(title: title, to: list) { $0.body = notes }
+        let task = try await store.addTask(title: title, to: list, configure: configure)
         return "Added: \(task.title) (\(task.id))"
     }
 

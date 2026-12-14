@@ -46,4 +46,51 @@ extension AppModel {
             }
         }
     }
+
+    /// Continues a session linked from outside Mina in Mina's terminal (`claude --resume` in its folder).
+    func resumeLinkedSession(_ linked: (session: String, directory: URL), taskID: ItemID) {
+        resumeAgentSession(
+            linked.session, taskID: taskID, directory: linked.directory, worktree: nil,
+            failure: String(localized: "The session could not be continued"))
+    }
+
+    /// Continues a linked session in the external terminal.
+    func openLinkedSession(_ linked: (session: String, directory: URL)) {
+        guard let claude = ClaudeLocator.find() else {
+            errorMessage = String(localized: "Claude Code was not found.")
+            return
+        }
+        let terminal = TerminalPreferences.externalTerminal(in: .standard)
+        Task {
+            do {
+                try await ExternalTerminalLauncher().run(
+                    executable: claude, arguments: ["--resume", linked.session], in: linked.directory,
+                    bundleIdentifier: terminal.bundleIdentifier)
+            } catch {
+                errorMessage = String(
+                    localized: "The external terminal could not open: \(String(describing: error))")
+            }
+        }
+    }
+
+    /// A quick session: a task in the Inbox and a session without an opening prompt. The task takes its title from
+    /// the first prompt (`nameQuickSession`); it can be moved to a list like any task.
+    func startQuickSession(external: Bool = false) {
+        perform { store in
+            let task = try await store.addTask(title: QuickSession.placeholderTitle, to: .inbox)
+            await MainActor.run {
+                self.selection = .inbox
+                self.startSession(for: task, external: external)
+            }
+        }
+    }
+
+    /// Names a quick session's task after its first prompt, once.
+    func nameQuickSession(_ record: SessionRecord) {
+        guard let prompt = record.firstPrompt, var task = snapshot.task(record.taskID),
+            task.title == QuickSession.placeholderTitle, let title = QuickSession.title(fromPrompt: prompt)
+        else { return }
+        task.title = title
+        update(task)
+    }
 }

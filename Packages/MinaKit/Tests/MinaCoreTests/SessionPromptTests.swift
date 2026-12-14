@@ -21,3 +21,20 @@ struct SessionPromptTests {
         #expect(!text.contains("alex@example.com"))
     }
 }
+
+struct QuickSessionTests {
+    @Test func theTitleIsTheFirstLineOfTheFirstPrompt() {
+        #expect(
+            QuickSession.title(fromPrompt: "Why is the build slow?\nIt used to be fast.") == "Why is the build slow?")
+        let long = QuickSession.title(fromPrompt: String(repeating: "word ", count: 30)) ?? ""
+        #expect(long.count <= 61 && long.hasSuffix("…"))
+        #expect(QuickSession.title(fromPrompt: "  \n") == nil)
+    }
+
+    @Test func theFirstPromptIsKept() {
+        var record = SessionRecord(taskID: .random(), directory: URL(filePath: "/tmp"))
+        record = SessionStateMachine.apply(HookEvent(name: "UserPromptSubmit", prompt: "First"), to: record)
+        record = SessionStateMachine.apply(HookEvent(name: "UserPromptSubmit", prompt: "Second"), to: record)
+        #expect(record.firstPrompt == "First")
+    }
+}
