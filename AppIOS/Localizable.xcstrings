@@ -1616,6 +1616,17 @@
         }
       }
     },
+    "Drag above or below another group to reorder; drop a list here to move it into %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über oder unter eine andere Gruppe ziehen, um die Reihenfolge zu ändern; eine Liste hierher ziehen, um sie nach %@ zu verschieben"
+          }
+        }
+      }
+    },
     "Drag to another day or onto a time": {
       "extractionState": "manual",
       "localizations": {
@@ -1623,17 +1634,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auf einen anderen Tag oder eine Uhrzeit ziehen"
-          }
-        }
-      }
-    },
-    "Drag to reorder groups; drop a list here to move it into %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ziehen, um Gruppen neu anzuordnen; Liste hier ablegen, um sie nach %@ zu verschieben"
           }
         }
       }
