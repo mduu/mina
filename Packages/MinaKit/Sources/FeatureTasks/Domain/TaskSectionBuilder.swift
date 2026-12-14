@@ -39,7 +39,7 @@ public struct TaskSectionBuilder {
     /// off, as on the iPhone, which shows later tasks open).
     public func list(_ list: ListRef, collapsingLater: Bool = true) -> [TaskSection] {
         let tasks = snapshot.tasks(in: list)
-        let open = tasks.filter { !$0.isDone }
+        let open = tasks.filter { !$0.isDone && Self.isShownOpen($0, in: list) }
         let later = open.filter(rules.startsLater)
         var sections = [TaskSection(id: "open", tasks: open.filter { !rules.startsLater($0) })]
         if !later.isEmpty {
@@ -54,6 +54,12 @@ public struct TaskSectionBuilder {
                 TaskSection(id: "done", title: String(localized: "Completed"), tasks: done, collapsible: true))
         }
         return sections
+    }
+
+    /// Whether an open task shows in its list: the Inbox holds what is not sorted yet, and a meeting note is sorted by
+    /// its meeting (it shows there, and in a list it was put in).
+    public static func isShownOpen(_ task: TaskItem, in list: ListRef) -> Bool {
+        list != .inbox || task.meeting == nil
     }
 
     func sortedByDate(_ tasks: [TaskItem]) -> [TaskItem] {

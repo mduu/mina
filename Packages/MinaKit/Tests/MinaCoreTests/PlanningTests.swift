@@ -112,9 +112,10 @@ struct PlanningRulesTests {
             #expect(!rules.isOverdue(past))
             #expect(rules.bucket(past) == nil)
         }
-        #expect(rules.isInToday(note(16, 14)))
-        #expect(rules.isInToday(note(16, nil)))
-        #expect(rules.bucket(note(18, 9)) == .thisWeek)
+        // Coming meeting notes are reached through their meeting, not done on their own.
+        #expect(!rules.isInToday(note(16, 14)))
+        #expect(!rules.isInToday(note(16, nil)))
+        #expect(rules.bucket(note(18, 9)) == nil)
     }
 
     @Test func startsLaterHidesFutureStarts() {

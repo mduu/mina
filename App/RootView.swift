@@ -309,7 +309,7 @@ extension RootView {
     }
 
     func openCount(_ list: ListRef) -> Int {
-        model.snapshot.tasks(in: list).filter { !$0.isDone }.count
+        model.snapshot.tasks(in: list).filter { !$0.isDone && TaskSectionBuilder.isShownOpen($0, in: list) }.count
     }
 
     var todayCount: Int {

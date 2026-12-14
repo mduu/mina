@@ -31,8 +31,9 @@ public struct PlanningRules: Sendable {
     }
 
     /// Open tasks that started, are due today or are overdue.
+    /// Meeting notes are not in it: they are reached through their meeting, not done on their own.
     public func isInToday(_ task: TaskItem) -> Bool {
-        guard !task.isDone, !isPastMeetingNote(task) else { return false }
+        guard !task.isDone, task.meeting == nil else { return false }
         if let start = task.start, start.date(in: calendar) < endOfToday { return true }
         if let due = task.due, due.date(in: calendar) < endOfToday { return true }
         return false
@@ -45,7 +46,8 @@ public struct PlanningRules: Sendable {
     }
 
     /// The note of a meeting that has begun (an all-day one: its day is over). It stays in its list, where ticking it
-    /// off keeps it as minutes, but it is nothing to do any more: never overdue, out of *Today* and *Scheduled*.
+    /// off keeps it as minutes, but it is nothing to do any more: never overdue. (No meeting note is in *Today* or
+    /// *Scheduled*: they are reached through their meeting.)
     public func isPastMeetingNote(_ task: TaskItem) -> Bool {
         guard let link = task.meeting else { return false }
         if task.due?.hasTime == false { return link.at < calendar.startOfDay(for: now) }
@@ -60,7 +62,7 @@ public struct PlanningRules: Sendable {
 
     /// The section of *Scheduled* for an open task with a start or due date; nil for tasks without dates.
     public func bucket(_ task: TaskItem) -> Bucket? {
-        guard !task.isDone, !isPastMeetingNote(task), let date = planningDate(task) else { return nil }
+        guard !task.isDone, task.meeting == nil, let date = planningDate(task) else { return nil }
         if isOverdue(task) { return .overdue }
         guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now) else { return .later }
         if date < thisWeek.end { return .thisWeek }

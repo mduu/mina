@@ -239,7 +239,9 @@ struct MobileHome: View {
         model.snapshot.lists.filter { list in !model.snapshot.groups.contains { $0.id == list.group } }
     }
 
-    private func openCount(_ list: ListRef) -> Int { model.snapshot.tasks(in: list).filter { !$0.isDone }.count }
+    private func openCount(_ list: ListRef) -> Int {
+        model.snapshot.tasks(in: list).filter { !$0.isDone && TaskSectionBuilder.isShownOpen($0, in: list) }.count
+    }
     private var todayCount: Int {
         TaskSectionBuilder(snapshot: model.snapshot).today().reduce(0) { $0 + $1.tasks.count }
     }
