@@ -135,6 +135,7 @@ public struct ListSidebarActions {
 /// What the sidebar can select.
 public enum SidebarItem: Hashable, Sendable {
     case needsYou
+    case sessions
     case today
     case scheduled
     case week

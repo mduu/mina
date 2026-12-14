@@ -182,6 +182,7 @@ final class AppModel {
         }
         let named: [Substring: SidebarItem] = [
             "inbox": .inbox, "today": .today, "scheduled": .scheduled, "week": .week, "needs-you": .needsYou,
+            "sessions": .sessions,
             "knowledge": .knowledge,
             "contexts": .contexts, "hosts": .hosts, "automations": .automations,
         ]

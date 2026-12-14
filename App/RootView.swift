@@ -6,6 +6,7 @@ import FeatureHosts
 import FeatureKnowledge
 import FeatureLists
 import FeaturePlanning
+import FeatureSessions
 import FeatureTasks
 import MinaCore
 import SwiftUI
@@ -67,6 +68,8 @@ struct RootView: View {
                 SidebarLabel("Needs you", systemImage: "exclamationmark.bubble")
                     .badge(model.sessions.needingYou.count + model.newResults.count)
                     .tag(SidebarItem.needsYou)
+                SidebarLabel("Sessions", systemImage: "terminal").badge(model.activeSessionRows.count)
+                    .tag(SidebarItem.sessions)
                 SidebarLabel("Today", systemImage: "sun.max").badge(todayCount).tag(SidebarItem.today)
                 SidebarLabel("Scheduled", systemImage: "calendar").tag(SidebarItem.scheduled)
                 SidebarLabel("Week", systemImage: "calendar.day.timeline.left").tag(SidebarItem.week)
@@ -176,6 +179,15 @@ struct RootView: View {
                 .background(palette.surface)
                 .navigationTitle("Hosts")
                 .navigationSplitViewColumnWidth(min: 300, ideal: 400, max: 560)
+        case .sessions:
+            SessionsOverviewView(
+                active: model.activeSessionRows, recent: model.recentSessionRows,
+                onOpen: { model.openOverviewRow($0) }, onStop: { model.stopOverviewRow($0) }
+            )
+            .scrollContentBackground(.hidden)
+            .background(palette.surface)
+            .navigationTitle("Sessions")
+            .navigationSplitViewColumnWidth(min: 340, ideal: 460, max: 640)
         case .needsYou:
             taskSections(
                 title: String(localized: "Needs you"),
