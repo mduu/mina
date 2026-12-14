@@ -777,6 +777,17 @@
         }
       }
     },
+    "Add a point": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punkt hinzufügen"
+          }
+        }
+      }
+    },
     "Add it to the topic as a new page": {
       "extractionState": "manual",
       "localizations": {
@@ -850,6 +861,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "„%@“ zu %@ hinzugefügt."
+          }
+        }
+      }
+    },
+    "Adds a point to tick off; it is written as “- [ ] point” into the notes": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fügt einen Punkt zum Abhaken hinzu; er steht als „- [ ] Punkt“ in den Notizen"
           }
         }
       }
@@ -2337,6 +2359,17 @@
         }
       }
     },
+    "Markdown. Lines like “- [ ] point” are points; tick them above.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markdown. Zeilen wie „- [ ] Punkt“ sind Punkte; oben abhaken."
+          }
+        }
+      }
+    },
     "Markdown. Lines like “- [ ] step” are steps; click the box to tick one.": {
       "extractionState": "manual",
       "localizations": {
@@ -3057,6 +3090,17 @@
         }
       }
     },
+    "Notes to prepare or keep during the meeting …": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notizen zur Vorbereitung oder während des Meetings …"
+          }
+        }
+      }
+    },
     "Nothing here": {
       "extractionState": "manual",
       "localizations": {
@@ -3428,17 +3472,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wähle die Kalender mit deinen Meetings und die Gruppe, zu der jeder gehört."
-          }
-        }
-      }
-    },
-    "Points as “- [ ] point”; tick them during the meeting.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Punkte als „- [ ] Punkt“; hake sie während des Meetings ab."
           }
         }
       }

@@ -13,6 +13,7 @@ public struct MeetingNoteEditor: View {
     let onFinish: () -> Void
 
     @State private var text = ""
+    @State private var newPoint = ""
     @AppStorage("meetingNote.showsDetails") private var showsDetails = true
     @Environment(\.minaPalette) private var palette
 
@@ -58,19 +59,83 @@ public struct MeetingNoteEditor: View {
                 }
                 .help("Location, link, attendees and the invitation, from your calendar")
             }
+            pointsList
             MarkdownEditor(text: $text)
                 .padding(6)
                 .background(palette.elevated, in: .rect(cornerRadius: 8))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8).strokeBorder(palette.text2.opacity(0.35))
+                }
+                .overlay(alignment: .topLeading) {
+                    if text.isEmpty {
+                        Text("Notes to prepare or keep during the meeting …")
+                            .foregroundStyle(palette.text2)
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 6)
+                            .allowsHitTesting(false)
+                    }
+                }
                 .onChange(of: text) { _, value in
                     if value != note.body { onChange(value) }
                 }
-            Text(String(localized: "Points as “- [ ] point”; tick them during the meeting.")).font(.caption)
-                .foregroundStyle(
-                    palette.text2)
+            Text(String(localized: "Markdown. Lines like “- [ ] point” are points; tick them above.")).font(.caption)
+                .foregroundStyle(palette.text2)
         }
         .padding(12)
         .onAppear { text = note.body }
         .onChange(of: note.id) { text = note.body }
+    }
+
+    /// The points of the note as checkboxes, open ones first and ticked ones below them, and a field for a new one.
+    private var pointsList: some View {
+        let steps = Step.parse(text)
+        return VStack(alignment: .leading, spacing: 4) {
+            ForEach(MeetingPoints.ordered(steps), id: \.line) { step in
+                Toggle(
+                    isOn: Binding(
+                        get: { step.isDone },
+                        set: { value in text = Step.setting(value, line: step.line, in: text) })
+                ) {
+                    Text(step.text).strikethrough(step.isDone)
+                        .foregroundStyle(step.isDone ? palette.text2 : palette.text)
+                }
+                .checkboxToggle()
+            }
+            HStack(spacing: 6) {
+                Image(systemName: "plus.circle").foregroundStyle(palette.text2)
+                TextField("Add a point", text: $newPoint)
+                    .textFieldStyle(.plain)
+                    .onSubmit(addPoint)
+            }
+            .help("Adds a point to tick off; it is written as “- [ ] point” into the notes")
+        }
+        .animation(.default, value: steps)
+    }
+
+    private func addPoint() {
+        let point = newPoint.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !point.isEmpty else { return }
+        text = MeetingPoints.adding(point, to: text)
+        newPoint = ""
+    }
+}
+
+/// Points of a meeting note: `- [ ]` lines of its Markdown.
+public enum MeetingPoints {
+    /// Open points first, ticked ones after them, each group in the order of the notes.
+    public static func ordered(_ steps: [Step]) -> [Step] {
+        steps.filter { !$0.isDone } + steps.filter(\.isDone)
+    }
+
+    /// The notes with a new open point after the last point, or at the end when there is none yet.
+    public static func adding(_ point: String, to body: String) -> String {
+        var lines = body.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        if let last = Step.parse(body).last {
+            lines.insert("- [ ] " + point, at: last.line + 1)
+            return lines.joined(separator: "\n")
+        }
+        let trimmed = body.trimmingCharacters(in: .newlines)
+        return trimmed.isEmpty ? "- [ ] \(point)\n" : trimmed + "\n\n- [ ] \(point)\n"
     }
 }
 
