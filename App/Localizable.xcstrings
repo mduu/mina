@@ -2123,13 +2123,13 @@
         }
       }
     },
-    "Drag above or below another group to reorder; drop a list here to move it into %@": {
+    "Drag a list here to take it out of its group": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Über oder unter eine andere Gruppe ziehen, um die Reihenfolge zu ändern; eine Liste hierher ziehen, um sie nach %@ zu verschieben"
+            "value": "Liste hierher ziehen, um sie aus ihrer Gruppe zu nehmen"
           }
         }
       }
@@ -2145,13 +2145,13 @@
         }
       }
     },
-    "Drop a list here to take it out of its group": {
+    "Drag to move the group with its lists before or after another group": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Liste hier ablegen, um sie aus ihrer Gruppe zu nehmen"
+            "value": "Ziehen, um die Gruppe samt ihren Listen vor oder nach eine andere Gruppe zu verschieben"
           }
         }
       }
