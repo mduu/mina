@@ -167,3 +167,16 @@ struct MeetingDetailsTests {
         #expect(event(location: "https://us02web.zoom.us/j/123").joinURL?.host() == "us02web.zoom.us")
     }
 }
+
+struct PullRequestLinkTests {
+    @Test func findsTheFirstPullRequestLink() throws {
+        let link = try #require(
+            PullRequestLink.first(in: [
+                nil, "See https://example.com first", "Fix: https://github.com/acme/billing/pull/333/files?x=1 please",
+            ]))
+        #expect(link.url.absoluteString == "https://github.com/acme/billing/pull/333")
+        #expect(link.repository == "acme/billing" && link.number == 333)
+        let issue = PullRequestLink.first(in: ["https://github.com/acme/billing/issues/3"])
+        #expect(issue == nil)
+    }
+}

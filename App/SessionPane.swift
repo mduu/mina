@@ -18,6 +18,12 @@ struct SessionPane: View {
             if let status = model.snapshot.statuses[task.id] {
                 AgentProposalsBar(model: model, status: status)
             }
+            if let link = PullRequestLink.first(
+                in: [task.source?.url, model.snapshot.statuses[task.id]?.pullRequest, task.title, task.body])
+            {
+                PullRequestBar(link: link)
+                Divider()
+            }
             HStack(spacing: 10) {
                 Image(systemName: "terminal")
                     .symbolEffect(.variableColor.iterative, options: .repeating, isActive: record?.state == .running)

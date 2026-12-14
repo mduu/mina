@@ -1,6 +1,17 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ #%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ #%lld"
+          }
+        }
+      }
+    },
     "%@ (%lld)": {
       "extractionState": "manual",
       "localizations": {
@@ -4918,6 +4929,17 @@
         }
       }
     },
+    "Open the pull request in the browser": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Pull Request im Browser öffnen"
+          }
+        }
+      }
+    },
     "Open the task whose session proposed this": {
       "extractionState": "manual",
       "localizations": {
@@ -4936,6 +4958,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Terminal in einem eigenen Fenster öffnen"
+          }
+        }
+      }
+    },
+    "Open this pull request in Sylvra to review it": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Pull Request zum Reviewen in Sylvra öffnen"
           }
         }
       }
@@ -5576,6 +5609,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diese Session in %@ fortsetzen; hier endet sie. Wähle die App unter Einstellungen › Sessions"
+          }
+        }
+      }
+    },
+    "Review in Sylvra": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Sylvra reviewen"
           }
         }
       }
