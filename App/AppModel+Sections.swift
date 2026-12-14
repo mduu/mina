@@ -20,3 +20,33 @@ extension AppModel {
         }
     }
 }
+
+extension AppModel {
+    /// Ticks a task off or opens it again. A task that leaves sight takes its detail with it: the detail column stays
+    /// empty until something else is selected.
+    func toggle(_ task: TaskItem) {
+        guard let store else { return }
+        Task {
+            do {
+                try await store.setDone(task.id, !task.isDone)
+                snapshot = await store.current
+                rescheduleNotifications()
+                if !task.isDone, selectedTaskID == task.id, showsTaskSections,
+                    !TaskSection.keepsInSight(task.id, in: sections())
+                {
+                    selectedTaskID = nil
+                }
+            } catch {
+                report(error)
+            }
+        }
+    }
+
+    /// The selection shows task sections (not the week, knowledge or settings-like views).
+    fileprivate var showsTaskSections: Bool {
+        switch selection {
+        case .inbox, .list, .today, .scheduled, .needsYou: true
+        default: false
+        }
+    }
+}

@@ -1648,6 +1648,17 @@
         }
       }
     },
+    "Continue the last session's conversation instead of starting a new one": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Gespräch der letzten Session fortsetzen, statt eine neue zu starten"
+          }
+        }
+      }
+    },
     "Couldn't check for updates": {
       "extractionState": "manual",
       "localizations": {
@@ -2185,6 +2196,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prozess der Session beenden"
+          }
+        }
+      }
+    },
+    "End this session and start it again: with this conversation, or fresh from the task and its contexts": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Session beenden und neu starten: mit diesem Gespräch oder frisch aus dem Task und seinen Kontexten"
           }
         }
       }
@@ -4964,6 +4986,39 @@
         }
       }
     },
+    "Restart": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu starten"
+          }
+        }
+      }
+    },
+    "Restart Fresh": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frisch neu starten"
+          }
+        }
+      }
+    },
+    "Restart with This Conversation": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit diesem Gespräch neu starten"
+          }
+        }
+      }
+    },
     "Restarting Mina…": {
       "extractionState": "manual",
       "localizations": {
@@ -4982,6 +5037,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fortsetzen"
+          }
+        }
+      }
+    },
+    "Resume Last Conversation": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letztes Gespräch fortsetzen"
           }
         }
       }

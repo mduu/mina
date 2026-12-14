@@ -15,3 +15,11 @@ public struct TaskSection: Identifiable, Sendable {
         self.collapsible = collapsible
     }
 }
+
+extension TaskSection {
+    /// Whether a task stays in sight among `sections`: in a section that is not collapsed by default. A task ticked
+    /// off moves into *Completed* (collapsed) or out of the view, and its detail should go with it.
+    public static func keepsInSight(_ id: ItemID, in sections: [TaskSection]) -> Bool {
+        sections.contains { !$0.collapsible && $0.tasks.contains { $0.id == id } }
+    }
+}

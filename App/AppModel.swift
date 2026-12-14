@@ -281,10 +281,6 @@ final class AppModel {
         return names
     }
 
-    func toggle(_ task: TaskItem) {
-        perform { try await $0.setDone(task.id, !task.isDone) }
-    }
-
     func delete(_ task: TaskItem) {
         perform { try await $0.delete(task.id) }
     }
