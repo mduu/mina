@@ -11,7 +11,7 @@ Mina is a native macOS app for **tasks with structure**, **knowledge that agents
 Mina is **not a project management tool** and needs no server: everything is plain Markdown in your iCloud Drive that you, your editor and your agents can read and write.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mina-today-dark.png"><img src="docs/readme/mina-today.png" alt="Mina's Today: the day's meetings, the tasks that are due, the AI briefing, and a task whose Claude Code session waits for an answer" width="100%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mina-today-dark.png"><img src="docs/readme/mina-today.png" alt="Mina's Today: the AI briefing on top, the day's meetings and the tasks that are due, and a task whose pull request can be reviewed in Sylvra" width="100%"></picture>
 </p>
 
 **Why "Mina"?** A short, warm name for a personal assistant: an old German short form of Wilhelmina (*the protector*), and in Japanese 皆 (*mina*) means *all, everyone*: everything in one place. Sylvra and Mina come from the same workshop.
@@ -19,7 +19,7 @@ Mina is **not a project management tool** and needs no server: everything is pla
 ## What it focuses on
 
 ### 1. Tasks with structure
-- **Lists in groups** (for example *Work* and *Private*), the **Inbox** for whatever comes in, and the smart views **Today**, **Scheduled** and **Week**.
+- **Lists in groups** (for example *Work* and *Private*), the **Inbox** for whatever comes in and isn't sorted yet, and the smart views **Today**, **Scheduled** and **Week**. Drag lists and groups in the sidebar to order them.
 - **A task is more than a title**: notes in Markdown, steps as checkboxes (`- [ ]`), start and due dates (with or without a time), reminders, an effort estimate, a flag, recurrence (*every 3 days*, *every second Monday*).
 - **Quick capture** from anywhere with a global shortcut or the menu bar: *"Answer Alex tomorrow 9:00 @checkout"* lands in the right list with its date, in English or German.
 - **Drag and drop**: tasks into another list or the Inbox, onto a day or a time in the week calendar.
@@ -31,17 +31,19 @@ Mina is **not a project management tool** and needs no server: everything is pla
 </p>
 
 ### 2. Planning the day and the week
-- **Today in columns**: your meetings from the calendar, the tasks that are due or overdue, and the AI briefing of the day, side by side; resize the columns as you like.
+- **Today in columns**: your meetings from the calendar beside the tasks that are due or overdue; resize the columns as you like. The **AI briefing** of the day sits on top: expand it to read it all, or hide it once read.
 - **Planned against free time**: the estimates of today's tasks against the time between your meetings, with a warning when the day is overbooked.
 - **Week calendar**: meetings and tasks of the work week or the full week; drag a task onto a day or a time to plan it.
 - **Meetings in detail**: time, place, video link, who is invited and who has accepted, the invitation's text.
-- **Meeting notes**: talking points you prepare days ahead, a floating note window during the call (also over a full-screen video call), and minutes once you tick the note off. A series note follows the recurring meeting and keeps its open points.
+- **Meeting notes**: talking points you prepare days ahead as checkboxes (ticked ones move down), a floating note window during the call (also over a full-screen video call), and minutes once you tick the note off. A series note follows the recurring meeting and keeps its open points. Notes belong to their meeting: they don't clutter the Inbox, Today or Scheduled.
+- **A session for a meeting**: start Claude Code from a meeting with its notes and a context of your choice, to prepare it or to follow it up, in Mina or in your own terminal.
 - **Notifications** for reminders, starts, due dates and meetings, with *Done* and *Snooze*.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/closeup-today-columns-dark.png"><img src="docs/readme/closeup-today-columns.png" alt="Today in columns: meetings, tasks with planned against free time, and the AI briefing" width="75%"></picture><br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/closeup-today-columns-dark.png"><img src="docs/readme/closeup-today-columns.png" alt="Today: the AI briefing on top, meetings beside the tasks with planned against free time" width="75%"></picture><br><br>
   <img src="docs/readme/mina-week.png" alt="The week calendar with meetings and tasks, and the details of a meeting" width="90%"><br><br>
   <img src="docs/readme/closeup-meeting.png" alt="A meeting's details: time, room, video link, attendees and their answers, the agenda" width="45%">
+  <img src="docs/readme/closeup-meeting-notes.png" alt="Preparing a meeting: talking points as checkboxes, and a session started with the meeting's notes" width="45%">
 </p>
 
 ### 3. Contexts: what a session needs to know
@@ -57,21 +59,26 @@ Mina is **not a project management tool** and needs no server: everything is pla
 - **Start a session from a task**: Mina makes a worktree of the context's repository (your working copy stays untouched), opens Claude Code in a built-in terminal and hands it the task, its steps and its context.
 - **Needs you** first: sessions that wait for an answer or an approval are listed on top, in the menu bar and as a notification, with Claude's question.
 - **From Claude**: what the agent proposes (steps, an estimate, notes, the pull request) shows in the task with the AI accent, until you accept it.
-- **Resume, continue in your own terminal** (Terminal, iTerm2, Ghostty, Warp …), **detach the terminal** into its own window, or answer from your phone with Claude Code's **Remote Control**.
+- **Resume, restart** (with the conversation or fresh), **continue in your own terminal** (Terminal, iTerm2, Ghostty, Warp …), **detach the terminal** into its own window, or answer from your phone with Claude Code's **Remote Control**.
+- **Quick sessions** (⌥⌘N) without a task, in Mina or in your terminal; Mina names them after your first prompt.
+- **Sessions started outside Mina** join in: connect Claude Code once in the settings, then `/mina-start` starts a session for a task, `/mina-link` links the running one to a task and `/mina-task` adds a task from within the session, with its context and list.
+- **Sessions** in the sidebar: what runs where, in Mina, in a terminal, on another Mac or as an automation, and what ended today.
+- **Review in Sylvra**: a task with a pull request opens it in [Sylvra](https://github.com/mduu/sylvra), selected and ready to review, or on GitHub.
 - **Your Claude limits at a glance** at the foot of the sidebar: what is left of your 5-hour window and your week.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/closeup-from-claude-dark.png"><img src="docs/readme/closeup-from-claude.png" alt="A task's contexts with their origin, and what Claude proposed: steps, an estimate, notes and the pull request" width="60%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/closeup-from-claude-dark.png"><img src="docs/readme/closeup-from-claude.png" alt="A task's contexts with their origin, and what Claude proposed: steps, an estimate, notes and the pull request" width="60%"></picture><br><br>
+  <img src="docs/readme/closeup-sessions.png" alt="The Sessions overview: running sessions with their state and Mac, and the automation runs that ended today" width="60%">
 </p>
 
 ### 5. Automations that run by themselves
-- **A task on a schedule**: weekdays at 7:30, every 30 minutes during working hours, or any cron expression. The task holds the prompt, its context sets the tools and the time limit.
+- **A prompt on a schedule**: weekdays at 7:30, every 30 minutes during working hours, or any cron expression. The automation holds its prompt and its contexts; a context sets the Mac it runs on, the tools and the time limit.
 - **Runs in the background**, also with the window closed, through a small helper; every run is visible in the menu bar and can be stopped.
-- **Results for review**: each run's result waits in the automation; continue a run as a session when it needs more.
+- **Results for review**: new results are counted in the sidebar and listed in *Needs you* until you have read them; continue a run as a session when it needs more.
 - **The AI briefing** is an automation like any other: it reads your Today, the calendar and your sessions and writes the briefing on top of Today.
 
 <p align="center">
-  <img src="docs/readme/mina-automations.png" alt="An automation with its schedule, its task and its runs" width="90%">
+  <img src="docs/readme/mina-automations.png" alt="An automation with its prompt, its contexts and the Mac it runs on, and its schedule" width="90%">
 </p>
 
 ### 6. Knowledge that agents can use
@@ -84,7 +91,7 @@ Mina is **not a project management tool** and needs no server: everything is pla
 </p>
 
 ### 7. Several Macs, one place
-- **Hosts**: each Mac runs only what is assigned to it, for example a work and a private MacBook. A task runs on a Mac only if you mark it to run and its context names that Mac and allows running.
+- **Hosts**: each Mac runs only what is assigned to it, for example a work and a private MacBook. A task runs on a Mac only if you mark it to run, and an automation only if it is on; in both cases its context must name that Mac and allow running there.
 - **Agent access**: an MCP server and the `mina` command line tool give agents their context on demand and let them write back, as proposals where it matters.
 - **Plain files in iCloud Drive**: tasks, lists, contexts, knowledge and automations are Markdown files ([formats](specs/file_formats.md)); code and worktrees never go into iCloud.
 
