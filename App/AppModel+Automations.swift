@@ -7,7 +7,7 @@ import MinaCore
 import MinaStore
 import Platform
 
-/// Automations: a trigger runs a task headless (specs/projectidea.md §5.4). The helper runs scheduled ones
+/// Automations: a trigger runs a prompt headless, on the Mac its contexts name (specs/projectidea.md §5.4). The helper runs scheduled ones
 /// (specs/session_host.md §3); the app runs them while the helper is off, and always for *Run Now*.
 extension AppModel {
     var selectedAutomation: Automation? {
@@ -28,6 +28,7 @@ extension AppModel {
     func scheduleAutomations(now: Date = Date()) {
         automationTimer?.cancel()
         guard let host, let store else { return }
+        adoptTaskAutomations()
         // Runs left in "running" by a crash would block their automation for good (the helper ends them too, but it
         // may be off). Each is tried once per launch, so a write that keeps failing cannot loop.
         // A run of this app whose agent just ended is not stale: its job is about to write the result.
@@ -121,10 +122,22 @@ extension AppModel {
         let directory =
             run.directory.map { URL(filePath: $0, directoryHint: .isDirectory) }
             ?? FileManager.default.homeDirectoryForCurrentUser
-        resumeAgentSession(
-            session, taskID: run.task, directory: directory, worktree: nil,
-            failure: String(localized: "The run could not be continued"))
-        reveal(run.task)
+        let failure = String(localized: "The run could not be continued")
+        if let task = run.task {
+            resumeAgentSession(session, taskID: task, directory: directory, worktree: nil, failure: failure)
+            reveal(task)
+            return
+        }
+        // A session belongs to a task: following up on a run is work of its own, so it gets one in the Inbox.
+        let title = snapshot.automations.first { $0.id == run.automation }?.title ?? String(localized: "Automation")
+        perform { store in
+            let task = try await store.addTask(title: String(localized: "Follow up on “\(title)”"), to: .inbox)
+            await MainActor.run {
+                self.resumeAgentSession(
+                    session, taskID: task.id, directory: directory, worktree: nil, failure: failure)
+                self.reveal(task.id)
+            }
+        }
     }
 
     /// Runs the helper finished since the last reload: notify as for the app's own runs (the helper's own notification
@@ -166,20 +179,64 @@ extension AppModel {
 
     // MARK: Editing
 
-    /// A new automation for the selected task; without one, for a new task in the Inbox (an automation runs a task,
-    /// and picking an arbitrary open one would be a surprise). The detail lets the user pick another task.
+    /// A new automation; for a selected task, with its title, notes and contexts as the start of the prompt. The
+    /// automation does not link the task: it keeps its own copy.
     func addAutomation(for task: TaskItem? = nil) {
+        let prompt = task.map(Self.prompt(of:)) ?? ""
+        let contexts = task.map(ownContexts(of:)) ?? ContextChoice()
         perform { store in
-            let target =
-                if let task { task } else { try await store.addTask(title: "New automation", to: .inbox) }
             let automation = try await store.addAutomation(
-                title: target.title, task: target.id, schedule: Schedule(days: [1, 2, 3, 4, 5], at: (8, 0)))
+                title: task?.title ?? String(localized: "New automation"), prompt: prompt, contexts: contexts,
+                schedule: Schedule(days: [1, 2, 3, 4, 5], at: (8, 0)))
             await MainActor.run {
                 self.selection = .automations
                 self.selectedAutomationID = automation.id
                 self.scheduleAutomations()
             }
         }
+    }
+
+    /// Automations written before they had their own prompt run a task: the app moves the task's prompt and contexts
+    /// into the automation and ticks the task off (it served only the automation; the Logbook keeps it). Once per
+    /// automation and launch, so a write that keeps failing cannot loop.
+    func adoptTaskAutomations() {
+        let pending = snapshot.automations.filter { $0.runsTask && !adoptedAutomations.contains($0.id) }
+        guard !pending.isEmpty else { return }
+        adoptedAutomations.formUnion(pending.map(\.id))
+        var adopted: [Automation] = []
+        var finished: [ItemID] = []
+        for automation in pending {
+            guard let id = automation.task, let task = snapshot.task(id) else { continue }
+            var updated = automation
+            updated.prompt = Self.prompt(of: task)
+            updated.contexts = ownContexts(of: task)
+            updated.task = nil
+            adopted.append(updated)
+            let othersRunIt = snapshot.automations.contains { $0.id != automation.id && $0.task == id }
+            if !task.isDone, !othersRunIt { finished.append(id) }
+        }
+        guard !adopted.isEmpty else { return }
+        let automations = adopted
+        let tasks = finished
+        perform { store in
+            for automation in automations { try await store.update(automation) }
+            for id in tasks { try await store.setDone(id, true) }
+        }
+    }
+
+    /// A task's title and notes as an automation's prompt.
+    static func prompt(of task: TaskItem) -> String {
+        let notes = task.body.trimmingCharacters(in: .whitespacesAndNewlines)
+        return notes.isEmpty ? task.title : task.title + "\n\n" + notes
+    }
+
+    /// A task's contexts as an automation's: those from its group, list and itself, and the personal ones it leaves
+    /// out.
+    func ownContexts(of task: TaskItem) -> ContextChoice {
+        let effective = snapshot.effectiveContexts(of: task)
+        return ContextChoice(
+            added: effective.filter { $0.origin != .personal }.map(\.id),
+            removed: snapshot.personalContexts.filter { id in !effective.contains { $0.id == id } })
     }
 
     func update(_ automation: Automation) {
@@ -194,19 +251,18 @@ extension AppModel {
         perform { try await $0.deleteAutomation(automation.id) }
     }
 
-    /// The daily briefing template (specs/projectidea.md §5.9): a task with the prompt and a weekday automation.
+    /// The daily briefing template (specs/projectidea.md §5.9): a weekday automation with the prompt.
     func createBriefing() {
         perform { store in
-            let task = try await store.addTask(title: "Daily briefing", to: .inbox) { task in
-                task.body = """
+            let automation = try await store.addAutomation(
+                title: "Daily briefing",
+                prompt: """
                     Write my briefing for today in at most 12 lines: use plan_read (today, and on Mondays the week). \
                     What matters most, what should start now to be ready in time, which meetings have no note yet, \
                     and whether the planned work fits the free time. Plain Markdown, no greeting.
-                    """
-            }
-            let automation = try await store.addAutomation(
-                title: "Daily briefing", task: task.id, schedule: Schedule(days: [1, 2, 3, 4, 5], at: (7, 45)),
-                briefing: true)
+
+                    """,
+                schedule: Schedule(days: [1, 2, 3, 4, 5], at: (7, 45)), briefing: true)
             await MainActor.run {
                 self.selection = .automations
                 self.selectedAutomationID = automation.id
@@ -225,5 +281,14 @@ extension AppModel {
                 lastRun: last?.started,
                 enabled: automation.enabled, isRunning: isRunning(automation.id))
         }
+    }
+}
+
+extension Automation {
+    /// The automation with other contexts.
+    func with(contexts: ContextChoice) -> Automation {
+        var copy = self
+        copy.contexts = contexts
+        return copy
     }
 }

@@ -92,6 +92,14 @@ public struct Snapshot: Sendable, Equatable {
         return ContextResolver.resolve(personal: personalContexts, group: group, list: listChoice, task: task.contexts)
     }
 
+    /// The contexts in effect for an automation: the personal ones and its own. One that still runs a task uses the
+    /// task's.
+    public func effectiveContexts(of automation: Automation) -> [ContextResolver.Effective] {
+        if automation.runsTask, let task = automation.task.flatMap(task) { return effectiveContexts(of: task) }
+        return ContextResolver.resolve(
+            personal: personalContexts, group: nil, list: nil, task: automation.contexts)
+    }
+
     /// Whether a task's sessions start with Remote Control, and from which level (task → list → group → settings).
     public func remoteControl(of task: TaskItem) -> InheritedValue<Bool> {
         var list: TaskList?

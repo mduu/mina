@@ -31,4 +31,36 @@ struct AutomationCronTests {
         let snapshot = try await container.store.load()
         #expect(snapshot.automations.first?.schedule.summary == "Weekdays at 08:00")
     }
+
+    /// An automation carries its own prompt (the body) and contexts; it needs no task.
+    @Test func promptAndContextsLiveInTheAutomation() async throws {
+        let container = TemporaryContainer()
+        _ = try await container.store.load()
+        let ops = try #require(ItemID("s4c8r2tc"))
+        let personal = try #require(ItemID("p2k8w4mz"))
+        let added = try await container.store.addAutomation(
+            title: "Alerts", prompt: "Check the alerts channel.",
+            contexts: ContextChoice(added: [ops], removed: [personal]), schedule: Schedule(at: (8, 0)))
+        let file = try #require(
+            FileManager.default.contentsOfDirectory(atPath: container.root.appending(path: "automations").path).first)
+        let text = try container.read("automations/\(file)")
+        #expect(text.contains("contexts: [s4c8r2tc]"))
+        #expect(text.contains("contexts-removed: [p2k8w4mz]"))
+        #expect(!text.contains("task:"))
+        #expect(text.hasSuffix("---\nCheck the alerts channel.\n"))
+        let reloaded = try #require(try await container.store.load().automations.first)
+        #expect(reloaded == added)
+        #expect(!reloaded.runsTask)
+    }
+
+    /// Files written before automations had their own prompt still name a task.
+    @Test func anOlderAutomationStillRunsItsTask() async throws {
+        let container = TemporaryContainer()
+        try container.write(
+            "---\nid: r5j8d2nw\ntitle: Weekdays\ntask: a3v7t9pk\ntrigger:\n  cron: \"0 8 * * 1-5\"\n---\n",
+            to: "automations/weekdays-r5j8d2nw.md")
+        let automation = try #require(try await container.store.load().automations.first)
+        #expect(automation.runsTask)
+        #expect(automation.task == ItemID("a3v7t9pk"))
+    }
 }

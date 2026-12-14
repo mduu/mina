@@ -200,7 +200,7 @@ We own the feed and its ranking. Pull requests need one review from the team.
 | `host` | The host its tasks run on (`hosts/<id>/host.md`). |
 | `local` | `true`: the context and every list that uses it stay on that host (§2). |
 | `run.allowed` | Tasks of this context may run on its host at all. |
-| `run.tools` | Allowed tools, in Claude Code's permission rule syntax. |
+| `run.tools` | Tools an automation run may use without asking, in Claude Code's permission rule syntax, on top of what the user's Claude Code settings on that Mac allow. Mina's own MCP tools are always allowed. Interactive sessions ask in their terminal instead. |
 | `run.mcp` | MCP servers the session gets, by the names the host lists (§9). The Mina MCP server is always included. |
 | `run.limit-minutes` | Time limit for automation runs. |
 | `repositories` | `github: owner/repo` (each host maps it to its own clone) or `path:` (only on this context's host). `working: true` marks the repository the session's worktree is made from; at most one. |
@@ -257,16 +257,17 @@ Found while fixing the retry job …
 ---
 id: r5j8d2nw
 title: Morning alerts
-task: m3x7p0ka
+contexts: [s4c8r2tc]
 trigger:
   cron: "0 8 * * 1-5"
 enabled: true
 ---
+Check the alerts channel for new alerts since the last run and add a task for each one that needs me.
 ```
 
-The referenced task holds the prompt and the context (with host, tools and limits). `trigger.cron` is a cron expression in local time (`minute hour day-of-month month day-of-week`, with lists, ranges, steps and weekday names; `0` and `7` are Sunday), or a list of them: it runs at every time any of them names (`[0 8-18 * * *, 30 8-17 * * *]` is every 30 minutes from 8:00 to 18:00). Mina's schedule builder writes it; anything the builder cannot show (days of the month, months) stays valid and is shown as a custom schedule. Files written before cron use `trigger.schedule` (`days`, `at`, or `every` `from` … `until`); Mina reads them and writes `cron` on the next change. `enabled` (default `true`) pauses it; `briefing: true` marks the one automation whose latest result shows on *Today*. Other triggers later add keys under `trigger`.
+**Body**: the prompt. `contexts` (and `contexts-removed` for personal contexts it leaves out) work as for a task: they add host, tools, limits and knowledge, and the context that names a host and allows running decides which Mac runs it. Files written before automations had their own prompt have a `task` instead, whose title, notes and contexts were the prompt; the Mac app moves them into the automation, removes `task` and ticks the task off (the Logbook keeps it). `trigger.cron` is a cron expression in local time (`minute hour day-of-month month day-of-week`, with lists, ranges, steps and weekday names; `0` and `7` are Sunday), or a list of them: it runs at every time any of them names (`[0 8-18 * * *, 30 8-17 * * *]` is every 30 minutes from 8:00 to 18:00). Mina's schedule builder writes it; anything the builder cannot show (days of the month, months) stays valid and is shown as a custom schedule. Files written before cron use `trigger.schedule` (`days`, `at`, or `every` `from` … `until`); Mina reads them and writes `cron` on the next change. `enabled` (default `true`) pauses it; `briefing: true` marks the one automation whose latest result shows on *Today*. Other triggers later add keys under `trigger`.
 
-The **AI briefing** is an automation like any other, created from a template in the settings: its task asks for the briefing and gets the Mina MCP tools to read *Today*, *Scheduled* and the calendar. Its latest run's result is shown on top of *Today*.
+The **AI briefing** is an automation like any other, created from a template in the settings: its prompt asks for the briefing and it gets the Mina MCP tools to read *Today*, *Scheduled* and the calendar. Its latest run's result is shown on top of *Today*.
 
 ## 9. Host files
 
@@ -325,7 +326,7 @@ The checkout still reads `feed_impression` and `feed_click`.
 
 The body holds what agents added (AI content): proposed steps, notes. `proposed-estimate` is an agent's estimate, shown with the AI accent until the user accepts it into the task's `estimate`. For tasks of local contexts the file also carries `title`.
 
-`hosts/h7pc3m2a/runs/2026-12-11-0800-r5j8d2nw.md`: one file per automation run, frontmatter `automation`, `task`, `started`, `finished`, `state`, `session`, `directory` (the folder the agent worked in, so the run can be continued as a session there) and `pid` (only while it runs, so the app can stop a run the helper started); the body is the result for review.
+`hosts/h7pc3m2a/runs/2026-12-11-0800-r5j8d2nw.md`: one file per automation run, frontmatter `automation`, `task` (only for automations that still run a task), `started`, `finished`, `state`, `session`, `directory` (the folder the agent worked in, so the run can be continued as a session there) and `pid` (only while it runs, so the app can stop a run the helper started); the body is the result for review.
 
 `hosts/h7pc3m2a/automations/r5j8d2nw.md`: the automation's state on this host — frontmatter with free keys the automation sets through the MCP server (for example `cursor: 2026-12-12T09:41:00Z`), and `updated`. Only the host that runs the automation writes it.
 

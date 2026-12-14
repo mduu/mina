@@ -704,6 +704,17 @@
         }
       }
     },
+    "A context that names a Mac and allows running there decides where the automation runs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Kontext, der einen Mac nennt und dort das Ausführen erlaubt, bestimmt, wo die Automation läuft."
+          }
+        }
+      }
+    },
     "A note by the user (%@).": {
       "extractionState": "manual",
       "localizations": {
@@ -1248,6 +1259,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zu Beginn"
+          }
+        }
+      }
+    },
+    "Automation": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automation"
           }
         }
       }
@@ -1913,13 +1935,13 @@
         }
       }
     },
-    "Delete the automation; its task and past runs stay": {
+    "Delete the automation; its past runs stay": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Automation löschen; ihre Aufgabe und vergangene Läufe bleiben erhalten"
+            "value": "Automation löschen; ihre bisherigen Läufe bleiben"
           }
         }
       }
@@ -2388,6 +2410,17 @@
         }
       }
     },
+    "Follow up on “%@”": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachfassen zu „%@“"
+          }
+        }
+      }
+    },
     "Font size: %lld pt": {
       "extractionState": "manual",
       "localizations": {
@@ -2706,6 +2739,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sie läuft nie."
+          }
+        }
+      }
+    },
+    "Its context for this Mac does not allow running.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Kontext für diesen Mac erlaubt das Ausführen nicht."
+          }
+        }
+      }
+    },
+    "Its contexts name another Mac; only that Mac runs it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Kontexte nennen einen anderen Mac; nur dieser führt sie aus."
+          }
+        }
+      }
+    },
+    "Its contexts name no Mac (or several), so no Mac runs it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Kontexte nennen keinen Mac (oder mehrere), darum führt sie kein Mac aus."
           }
         }
       }
@@ -3595,6 +3661,17 @@
         }
       }
     },
+    "New automation": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Automation"
+          }
+        }
+      }
+    },
     "New context": {
       "extractionState": "manual",
       "localizations": {
@@ -4258,17 +4335,6 @@
         }
       }
     },
-    "Open Task": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufgabe öffnen"
-          }
-        }
-      }
-    },
     "Open in Window": {
       "extractionState": "manual",
       "localizations": {
@@ -4386,6 +4452,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Terminal in einem eigenen Fenster öffnen"
+          }
+        }
+      }
+    },
+    "Ops · own": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ops · eigen"
           }
         }
       }
@@ -4551,6 +4628,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fortschritt"
+          }
+        }
+      }
+    },
+    "Prompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prompt"
           }
         }
       }
@@ -4920,6 +5008,17 @@
         }
       }
     },
+    "Run": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausführen"
+          }
+        }
+      }
+    },
     "Run Now": {
       "extractionState": "manual",
       "localizations": {
@@ -4975,13 +5074,13 @@
         }
       }
     },
-    "Run the task now, outside the schedule": {
+    "Run the automation now, outside the schedule": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jetzt ausführen, ausserhalb des Zeitplans"
+            "value": "Automation jetzt ausführen, ausserhalb des Zeitplans"
           }
         }
       }
@@ -5120,13 +5219,13 @@
         }
       }
     },
-    "Select an automation to see its trigger, task and runs.": {
+    "Select an automation to see its trigger, prompt and runs.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle eine Automation, um ihren Auslöser, ihre Aufgabe und ihre Läufe zu sehen."
+            "value": "Wähle eine Automation, um Auslöser, Prompt und Läufe zu sehen."
           }
         }
       }
@@ -5270,17 +5369,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lizenz anzeigen"
-          }
-        }
-      }
-    },
-    "Show the task this automation runs": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufgabe anzeigen, die diese Automation ausführt"
           }
         }
       }
@@ -5739,17 +5827,6 @@
         }
       }
     },
-    "Task": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufgabe"
-          }
-        }
-      }
-    },
     "Task %@": {
       "extractionState": "manual",
       "localizations": {
@@ -5757,17 +5834,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aufgabe %@"
-          }
-        }
-      }
-    },
-    "Task not found": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufgabe nicht gefunden"
           }
         }
       }
@@ -5894,13 +5960,13 @@
         }
       }
     },
-    "The automation has no valid id, task or schedule.": {
+    "The automation has no valid id or schedule.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Automation hat keine gültige ID, Aufgabe oder Zeitplan."
+            "value": "Die Automation hat keine gültige ID oder keinen gültigen Zeitplan."
           }
         }
       }
@@ -6070,6 +6136,17 @@
         }
       }
     },
+    "The prompt the agent gets each run, together with the contexts below": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Prompt, den der Agent bei jedem Lauf bekommt, zusammen mit den Kontexten unten"
+          }
+        }
+      }
+    },
     "The proposal has no topic or kind.": {
       "extractionState": "manual",
       "localizations": {
@@ -6180,17 +6257,6 @@
         }
       }
     },
-    "The task brings the prompt, the context, the allowed tools and the limits": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Aufgabe bringt den Prompt, den Kontext, die erlaubten Tools und die Limits mit"
-          }
-        }
-      }
-    },
     "The task has no valid id or title.": {
       "extractionState": "manual",
       "localizations": {
@@ -6209,39 +6275,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Aufgabe dieser Automation wurde nicht gefunden."
-          }
-        }
-      }
-    },
-    "The task's context for this Mac does not allow running.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Kontext der Aufgabe für diesen Mac erlaubt kein Ausführen."
-          }
-        }
-      }
-    },
-    "The task's contexts name another Mac; only that Mac runs it.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Kontexte der Aufgabe nennen einen anderen Mac; nur dieser Mac führt sie aus."
-          }
-        }
-      }
-    },
-    "The task's contexts name no host (or several), so no Mac runs it.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Kontexte der Aufgabe nennen keinen Host (oder mehrere), daher führt kein Mac sie aus."
           }
         }
       }
@@ -6859,6 +6892,17 @@
         }
       }
     },
+    "What should the agent do each time? For example: Check the alerts channel …": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was soll der Agent jedes Mal tun? Zum Beispiel: Den Alarm-Kanal prüfen …"
+          }
+        }
+      }
+    },
     "What's new": {
       "extractionState": "manual",
       "localizations": {
@@ -6932,6 +6976,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Es läuft noch Arbeit"
+          }
+        }
+      }
+    },
+    "Work · own": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Work · eigen"
           }
         }
       }

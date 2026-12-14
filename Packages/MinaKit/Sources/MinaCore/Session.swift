@@ -193,8 +193,19 @@ public enum HookSettings {
 /// The opening prompt of a session from its task (`specs/projectidea.md` §5.3: the context is fetched on demand).
 public enum SessionPrompt {
     public static func make(task: TaskItem, contexts: [ContextItem], topics: [KnowledgeTopic]) -> String {
-        var parts = ["# Task: \(task.title)"]
-        let notes = task.body.trimmingCharacters(in: .whitespacesAndNewlines)
+        make(heading: "# Task: \(task.title)", text: task.body, contexts: contexts, topics: topics)
+    }
+
+    /// An automation's prompt with its contexts.
+    public static func make(automation: Automation, contexts: [ContextItem], topics: [KnowledgeTopic]) -> String {
+        make(heading: "# Automation: \(automation.title)", text: automation.prompt, contexts: contexts, topics: topics)
+    }
+
+    private static func make(heading: String, text: String, contexts: [ContextItem], topics: [KnowledgeTopic])
+        -> String
+    {
+        var parts = [heading]
+        let notes = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if !notes.isEmpty { parts.append(notes) }
         for context in contexts {
             var lines = ["## Context: \(context.name)"]

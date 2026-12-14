@@ -75,20 +75,29 @@ extension RootView {
 
     @ViewBuilder var automationDetail: some View {
         if let automation = model.selectedAutomation {
+            let effective = model.snapshot.effectiveContexts(of: automation)
+            let hostLine = model.hostLine(effective)
+            let target = RunTarget(
+                effective: effective, contexts: model.snapshot.contextsByID, hostNames: model.hostNames)
             AutomationDetailView(
-                automation: automation,
-                taskTitle: model.snapshot.task(automation.task)?.title ?? String(localized: "Task not found"),
-                taskChoices: model.snapshot.allTasks.filter { !$0.isDone }.map { ($0.id, $0.title) },
-                runs: model.runs(of: automation.id), isRunning: model.isRunning(automation.id),
+                automation: automation, runs: model.runs(of: automation.id),
+                isRunning: model.isRunning(automation.id), hostWarning: target.isReady ? nil : target.message,
                 onChange: { model.update($0) }, onRunNow: { model.runAutomation(automation) },
                 onStop: { model.stopAutomation(automation) }, onContinue: { model.continueRun($0) },
-                onOpenTask: { model.reveal(automation.task) }, onDelete: { model.deleteAutomation(automation) }
+                onDelete: { model.deleteAutomation(automation) },
+                contextSection: {
+                    EffectiveContextsView(
+                        entries: model.snapshot.contextEntries(effective), available: model.snapshot.contextChoices,
+                        host: hostLine.host, hostConflict: hostLine.conflict,
+                        onAdd: { id in model.update(automation.with(contexts: automation.contexts.adding(id))) },
+                        onRemove: { id in model.update(automation.with(contexts: automation.contexts.removing(id))) })
+                }
             )
             .id(automation.id)
         } else {
             ContentUnavailableView(
                 "No automation selected", systemImage: "clock.arrow.2.circlepath",
-                description: Text("Select an automation to see its trigger, task and runs."))
+                description: Text("Select an automation to see its trigger, prompt and runs."))
         }
     }
 

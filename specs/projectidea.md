@@ -93,10 +93,10 @@ Everything a session should know, work on and run on is the **context** of its l
 - **Transparent**: a menu bar item lists every running session and automation run with its task and runtime, and stops each one, or all, with one click. Quitting Mina lists what still runs and asks what to do with it.
 
 ### 5.4 Automations
-An automation is **a trigger that runs a task**: when the trigger fires, the task is run by an agent on its host, and the result waits for review.
+An automation is **a trigger that runs a prompt**: when the trigger fires, an agent runs the automation's prompt with its contexts on the Mac they name, and the result waits for review. It needs no task: a task that existed only for its automation would lie around in a list.
 
 - **Triggers**: in V1 a **schedule** (for example every weekday at 8:00). Other triggers can follow later (§6) without changing the model.
-- The task brings everything else: prompt, context, allowed tools, time or cost limit, and where the result goes.
+- The automation holds its prompt; its **contexts** (added to the personal ones, as for a task) bring the rest: the Mac it runs on (a context that names a host and allows running there), the allowed tools, the time limit and the knowledge.
 - A small **background helper** inside `Mina.app`, started by launchd, runs automations also when the app is not running; missed runs catch up on wake. macOS lists it under *Login Items*, where it can be switched off.
 - Runs are **headless** (`claude -p`), without a terminal; the tools come from the context and the task's MCP servers. The result lands as a file and an *Inbox* entry for review, from which tasks can be created with a click.
 - **Visible in Mina**: the *Automations* sidebar entry lists every automation with its trigger, last and next run and last result. An automation's detail lists its runs with state, duration, result and full log, and can start or stop a run by hand. A running run shows in the menu bar like a session.

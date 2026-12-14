@@ -6,8 +6,8 @@ import OSLog
 import Platform
 
 /// One automation run from start to result, the same in the app and in the helper (`specs/session_host.md` §3):
-/// the task's prompt and contexts, its worktree (trusted), its context's tools and time limit, an MCP token scoped to
-/// task and automation, `claude -p`, and the run file on this host.
+/// the automation's prompt and contexts, a worktree (trusted), the contexts' tools and time limit, an MCP token scoped to
+/// the automation, `claude -p`, and the run file on this host.
 public struct AutomationJob: Sendable {
     public var store: ContainerStore
     public var hostID: String
@@ -32,11 +32,16 @@ public struct AutomationJob: Sendable {
         self.mcp = mcp
     }
 
-    public static let note = """
-        This is an automation run without a terminal: nobody can answer you here. Use Mina's tools: \
-        automation_state_get / automation_state_set to remember where you left off, task_add (with source_key) for \
-        new work, ask_user if you must ask. End with a short result for review.
-        """
+    /// What the agent needs to know about running without a terminal. `ask_user` needs a task: an automation of its
+    /// own asks in its result, which waits for review anyway.
+    public static func note(hasTask: Bool) -> String {
+        let ask = hasTask ? "ask_user if you must ask" : "and put any question for me into your result"
+        return """
+            This is an automation run without a terminal: nobody can answer you here. Use Mina's tools: \
+            automation_state_get / automation_state_set to remember where you left off, task_add (with source_key) \
+            for new work, \(ask). End with a short result for review.
+            """
+    }
 
     /// Runs the automation and returns the finished run, or nil when this host may not run it
     /// (`AutomationEligibility`): then nothing runs and no run file is written. `onUpdate` sees the run when it starts
@@ -45,18 +50,20 @@ public struct AutomationJob: Sendable {
         _ automation: Automation, now: Date = Date(), onUpdate: @Sendable (AutomationRun) async -> Void = { _ in }
     ) async -> AutomationRun? {
         let snapshot = await store.current
-        guard AutomationEligibility.verdict(for: automation, snapshot: snapshot, hostID: hostID) == .allowed,
-            let task = snapshot.task(automation.task)
-        else { return nil }
+        guard AutomationEligibility.verdict(for: automation, snapshot: snapshot, hostID: hostID) == .allowed else {
+            return nil
+        }
+        let task = automation.runsTask ? automation.task.flatMap(snapshot.task) : nil
         var run = AutomationRun(
             id: AutomationRun.makeID(automation: automation.id, at: now), automation: automation.id,
-            task: automation.task, started: now, host: hostID)
+            task: task?.id, started: now, host: hostID)
         guard await recordStart(of: run) else { return nil }
         await onUpdate(run)
-        let contexts = snapshot.effectiveContexts(of: task).compactMap { snapshot.context($0.id) }
+        let contexts = snapshot.effectiveContexts(of: automation).compactMap { snapshot.context($0.id) }
         let directory: URL
         do {
-            directory = try await self.directory(contexts: contexts, task: task)
+            directory = try await self.directory(
+                contexts: contexts, id: task?.id ?? automation.id, title: task?.title ?? automation.title)
         } catch {
             run.finished = Date()
             run.state = .failed
@@ -66,11 +73,12 @@ public struct AutomationJob: Sendable {
             return run
         }
         run.directory = directory.path
-        let prompt = SessionPrompt.make(task: task, contexts: contexts, topics: snapshot.topics) + "\n\n" + Self.note
+        let prompt = Self.prompt(automation, task: task, contexts: contexts, topics: snapshot.topics)
         let access = await Self.mcpAccess(
-            mcp: mcp, scope: CommandScope(taskID: task.id, hostID: hostID, automationID: automation.id))
+            mcp: mcp, scope: CommandScope(taskID: task?.id, hostID: hostID, automationID: automation.id))
         defer { access?.end() }
-        let (arguments, limit) = runArguments(contexts: contexts, access: access, prompt: prompt)
+        let (arguments, limit) = runArguments(
+            contexts: contexts, access: access, prompt: prompt)
         let started = run
         let store = store
         let hostID = hostID
@@ -92,6 +100,19 @@ public struct AutomationJob: Sendable {
         return run
     }
 
+    /// The task's prompt for an older automation that runs one, else its own; both with the note for headless runs.
+    static func prompt(_ automation: Automation, task: TaskItem?, contexts: [ContextItem], topics: [KnowledgeTopic])
+        -> String
+    {
+        let text =
+            if let task {
+                SessionPrompt.make(task: task, contexts: contexts, topics: topics)
+            } else {
+                SessionPrompt.make(automation: automation, contexts: contexts, topics: topics)
+            }
+        return text + "\n\n" + note(hasTask: task != nil)
+    }
+
     /// Writes the run file before anything starts. Without it the automation stays due and the next pass would start
     /// it again, so a run whose file cannot be written does not start.
     private func recordStart(of run: AutomationRun) async -> Bool {
@@ -110,21 +131,24 @@ public struct AutomationJob: Sendable {
     func runArguments(contexts: [ContextItem], access: MCPAccess?, prompt: String) -> (arguments: [String], limit: Int)
     {
         let running = contexts.filter { $0.host == hostID && $0.run.allowed }
-        let tools = running.flatMap(\.run.tools)
+        // Without a terminal nobody can grant a tool: Mina's own tools are allowed with its server, the rest as the
+        // contexts list them (on top of what the user's Claude Code settings allow).
+        let tools = (access == nil ? [] : ["mcp__mina"]) + running.flatMap(\.run.tools)
         var arguments = access.map { ["--mcp-config", $0.file.path] } ?? []
         if !tools.isEmpty { arguments += ["--allowedTools", tools.joined(separator: ",")] }
         // `--allowedTools` and `--mcp-config` take several values: without `--` they swallow the prompt.
         return (arguments + extraArguments + ["--", prompt], running.compactMap(\.run.limitMinutes).max() ?? 30)
     }
 
-    /// The task's worktree; the home folder only when its contexts name no repository at all. A worktree that cannot
-    /// be prepared throws: an agent never falls back to working in the home folder (product rule 6).
-    func directory(contexts: [ContextItem], task: TaskItem) async throws -> URL {
+    /// The worktree of the run's task or automation (`id`); the home folder only when its contexts name no repository
+    /// at all. A worktree that cannot be prepared throws: an agent never falls back to working in the home folder
+    /// (product rule 6).
+    func directory(contexts: [ContextItem], id: ItemID, title: String) async throws -> URL {
         guard
             let repository = contexts.lazy.compactMap(\.workingRepository).first
                 ?? contexts.lazy.flatMap(\.repositories).first
         else { return FileManager.default.homeDirectoryForCurrentUser }
-        return try await worktrees.prepare(repository, taskID: task.id, title: task.title)
+        return try await worktrees.prepare(repository, taskID: id, title: title)
     }
 
     /// `--mcp-config` for Mina's MCP server with a token for `scope` (sessions, and a run continued as a session).

@@ -61,6 +61,7 @@ final class AppModel {
     @ObservationIgnored var waitingUpdates: [ItemID: TaskItem] = [:]
     /// Stale automation runs already ended (or tried) in this launch.
     @ObservationIgnored var staleRunsTried: Set<String> = []
+    @ObservationIgnored var adoptedAutomations: Set<ItemID> = []
     /// Each running session's access to Mina's MCP server, ended with the session.
     @ObservationIgnored var mcpAccesses: [UUID: AutomationJob.MCPAccess] = [:]
     /// A missing Claude Code was reported for scheduled runs in this launch.

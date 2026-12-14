@@ -162,4 +162,29 @@ struct AutomationJobTests {
         #expect(await job.run(automation) == nil)
         #expect(runner.recorded.isEmpty)
     }
+
+    /// An automation with its own prompt and contexts runs without a task: its contexts pick the Mac.
+    @Test func anAutomationOfItsOwnRunsOnTheMacItsContextsName() async throws {
+        let (store, _) = try await container()
+        let automation = Automation(
+            id: try #require(ItemID("r5j8d2nw")), title: "Alerts", prompt: "Look for new alerts.",
+            contexts: ContextChoice(added: [try #require(ItemID("s4c8r2tc"))]), schedule: Schedule(at: (8, 0)))
+        let snapshot = await store.current
+        #expect(AutomationEligibility.verdict(for: automation, snapshot: snapshot, hostID: "h2") == .otherHost("h1"))
+        var homeless = automation
+        homeless.contexts = ContextChoice()
+        #expect(AutomationEligibility.verdict(for: homeless, snapshot: snapshot, hostID: "h1") == .otherHost(nil))
+        let runner = FakeRunner()
+        let job = AutomationJob(
+            store: store, hostID: "h1", claude: "/usr/bin/true", runner: runner, worktrees: FakeWorktrees())
+        let run = try #require(await job.run(automation))
+        #expect(run.task == nil)
+        #expect(run.state == .done)
+        let prompt = try #require(runner.recorded.first?.arguments.last)
+        #expect(prompt.hasPrefix("# Automation: Alerts\n\nLook for new alerts."))
+        #expect(prompt.contains("## Context: Ops"))
+        #expect(!prompt.contains("ask_user"))
+        let stored = try await store.load().runs.first { $0.id == run.id }
+        #expect(stored?.task == nil)
+    }
 }

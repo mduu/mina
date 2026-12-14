@@ -2,40 +2,41 @@ import DesignSystem
 import MinaCore
 import SwiftUI
 
-/// The detail of one automation: title, trigger, the task it runs, run now or stop, and its runs (`specs/projectidea.md` §5.4).
-/// Pure: the automation in, every change out through `onChange`.
-public struct AutomationDetailView: View {
+/// The detail of one automation: title, trigger, prompt, contexts (they say which Mac runs it), run now or stop, and
+/// its runs (`specs/projectidea.md` §5.4). Pure: the automation in, every change out through `onChange`.
+public struct AutomationDetailView<ContextSection: View>: View {
     let automation: Automation
-    let taskTitle: String
-    let taskChoices: [(id: ItemID, title: String)]
     let runs: [AutomationRun]
     let isRunning: Bool
+    /// Why no Mac runs it as its contexts stand, if so.
+    let hostWarning: String?
+    let contextSection: ContextSection
     let onChange: (Automation) -> Void
     let onRunNow: () -> Void
     let onStop: () -> Void
     let onContinue: (AutomationRun) -> Void
-    let onOpenTask: () -> Void
     let onDelete: () -> Void
 
     @Environment(\.minaPalette) var palette
     @State private var title = ""
+    @State private var prompt = ""
+    @FocusState private var promptFocused: Bool
 
     public init(
-        automation: Automation, taskTitle: String, taskChoices: [(id: ItemID, title: String)], runs: [AutomationRun],
-        isRunning: Bool, onChange: @escaping (Automation) -> Void, onRunNow: @escaping () -> Void,
-        onStop: @escaping () -> Void, onContinue: @escaping (AutomationRun) -> Void, onOpenTask: @escaping () -> Void,
-        onDelete: @escaping () -> Void
+        automation: Automation, runs: [AutomationRun], isRunning: Bool, hostWarning: String? = nil,
+        onChange: @escaping (Automation) -> Void, onRunNow: @escaping () -> Void, onStop: @escaping () -> Void,
+        onContinue: @escaping (AutomationRun) -> Void, onDelete: @escaping () -> Void,
+        @ViewBuilder contextSection: () -> ContextSection
     ) {
         self.automation = automation
-        self.taskTitle = taskTitle
-        self.taskChoices = taskChoices
         self.runs = runs
         self.isRunning = isRunning
+        self.hostWarning = hostWarning
+        self.contextSection = contextSection()
         self.onChange = onChange
         self.onRunNow = onRunNow
         self.onStop = onStop
         self.onContinue = onContinue
-        self.onOpenTask = onOpenTask
         self.onDelete = onDelete
     }
 
@@ -50,35 +51,67 @@ public struct AutomationDetailView: View {
                 Toggle("Enabled", isOn: binding(\.enabled))
                     .help("Turned off, the automation keeps its runs but does not run on its schedule")
             }
+            promptSection
+            Section {
+                contextSection
+                if let hostWarning {
+                    Label(hostWarning, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(palette.warning)
+                        .font(.callout)
+                }
+            } header: {
+                Text("Contexts")
+            } footer: {
+                Text("A context that names a Mac and allows running there decides where the automation runs.")
+                    .font(.caption)
+                    .foregroundStyle(palette.text2)
+            }
             triggerSection
-            taskSection
+            runSection
             runsSection
             Section {
                 Button("Delete Automation", role: .destructive, action: onDelete)
-                    .help("Delete the automation; its task and past runs stay")
+                    .help("Delete the automation; its past runs stay")
             }
         }
         .formStyle(.grouped)
-        .onAppear { title = automation.title }
+        .onAppear {
+            title = automation.title
+            prompt = automation.prompt
+        }
         .onChange(of: automation) { old, new in
             if old.id != new.id || title == old.title { title = new.title }
+            if old.id != new.id || prompt == old.prompt { prompt = new.prompt }
         }
-        .onDisappear(perform: commitTitle)
+        .onChange(of: promptFocused) { _, focused in if !focused { commitPrompt() } }
+        .onDisappear {
+            commitTitle()
+            commitPrompt()
+        }
     }
 
-    private var taskSection: some View {
-        Section("Task") {
-            HStack {
-                Picker("Runs", selection: binding(\.task)) {
-                    ForEach(taskChoices, id: \.id) { choice in Text(choice.title).tag(choice.id) }
-                    if !taskChoices.contains(where: { $0.id == automation.task }) {
-                        Text(taskTitle).tag(automation.task)
+    private var promptSection: some View {
+        Section {
+            TextEditor(text: $prompt)
+                .font(.body)
+                .frame(minHeight: 120)
+                .focused($promptFocused)
+                .overlay(alignment: .topLeading) {
+                    if prompt.isEmpty {
+                        Text("What should the agent do each time? For example: Check the alerts channel …")
+                            .foregroundStyle(palette.text2)
+                            .padding(.leading, 5)
+                            .allowsHitTesting(false)
                     }
                 }
-                .help("The task brings the prompt, the context, the allowed tools and the limits")
-                Button("Open Task", action: onOpenTask)
-                    .help("Show the task this automation runs")
-            }
+                .help("The prompt the agent gets each run, together with the contexts below")
+        } header: {
+            Text("Prompt")
+        }
+    }
+
+    private var runSection: some View {
+        Section("Run") {
             Toggle("Shows on Today as the briefing", isOn: binding(\.briefing))
                 .help("The latest result of this automation shows on top of Today")
             HStack {
@@ -96,7 +129,7 @@ public struct AutomationDetailView: View {
                         .help("Stop the running run")
                 } else {
                     Button("Run Now", action: onRunNow)
-                        .help("Run the task now, outside the schedule")
+                        .help("Run the automation now, outside the schedule")
                 }
             }
         }
@@ -140,6 +173,15 @@ public struct AutomationDetailView: View {
         if updated != automation { onChange(updated) }
     }
 
+    private func commitPrompt() {
+        guard prompt != automation.prompt else { return }
+        // A prompt of its own replaces the task an older automation ran.
+        change {
+            $0.prompt = prompt
+            $0.task = nil
+        }
+    }
+
     private func commitTitle() {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, trimmed != automation.title else { return }
@@ -149,29 +191,29 @@ public struct AutomationDetailView: View {
 
 #Preview("Daily") {
     AutomationDetailView(
-        automation: AutomationFixtures.morning, taskTitle: "Write the morning briefing",
-        taskChoices: AutomationFixtures.taskChoices,
+        automation: AutomationFixtures.morning,
         runs: [AutomationFixtures.failedRun, AutomationFixtures.doneRun], isRunning: false, onChange: { _ in },
-        onRunNow: {}, onStop: {}, onContinue: { _ in }, onOpenTask: {}, onDelete: {}
+        onRunNow: {}, onStop: {}, onContinue: { _ in }, onDelete: {},
+        contextSection: { Text("Work · own") }
     )
-    .frame(width: 480, height: 820)
+    .frame(width: 480, height: 900)
 }
 
 #Preview("Repeating, running") {
     AutomationDetailView(
-        automation: AutomationFixtures.alerts, taskTitle: "Check new alerts",
-        taskChoices: AutomationFixtures.taskChoices,
-        runs: [AutomationFixtures.runningRun], isRunning: true, onChange: { _ in }, onRunNow: {}, onStop: {},
-        onContinue: { _ in }, onOpenTask: {}, onDelete: {}
+        automation: AutomationFixtures.alerts, runs: [AutomationFixtures.runningRun], isRunning: true,
+        onChange: { _ in }, onRunNow: {}, onStop: {}, onContinue: { _ in }, onDelete: {},
+        contextSection: { Text("Ops · own") }
     )
-    .frame(width: 480, height: 720)
+    .frame(width: 480, height: 800)
 }
 
-#Preview("No runs") {
+#Preview("No runs, no Mac") {
     AutomationDetailView(
-        automation: AutomationFixtures.alerts, taskTitle: "Check new alerts", taskChoices: [], runs: [],
-        isRunning: false, onChange: { _ in }, onRunNow: {}, onStop: {}, onContinue: { _ in }, onOpenTask: {},
-        onDelete: {}
+        automation: AutomationFixtures.alerts, runs: [], isRunning: false,
+        hostWarning: "No Mac runs it: add a context that names a host", onChange: { _ in }, onRunNow: {},
+        onStop: {}, onContinue: { _ in }, onDelete: {},
+        contextSection: { EmptyView() }
     )
-    .frame(width: 480, height: 640)
+    .frame(width: 480, height: 720)
 }

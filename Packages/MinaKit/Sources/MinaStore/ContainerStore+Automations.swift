@@ -6,12 +6,15 @@ import Yams
 enum AutomationCodec {
     static func decode(_ document: MarkdownDocument) -> Automation? {
         guard let id = document.string("id").flatMap(ItemID.init),
-            let task = document.string("task").flatMap(ItemID.init),
             let trigger = document.frontmatter["trigger"]?.mapping,
             let schedule = schedule(in: trigger)
         else { return nil }
         return Automation(
-            id: id, title: document.string("title") ?? "Automation", task: task, schedule: schedule,
+            id: id, title: document.string("title") ?? "Automation", prompt: Self.prompt(of: document.body),
+            contexts: ContextChoice(
+                added: document.strings("contexts").compactMap(ItemID.init),
+                removed: document.strings("contexts-removed").compactMap(ItemID.init)),
+            task: document.string("task").flatMap(ItemID.init), schedule: schedule,
             enabled: document.bool("enabled") ?? true, briefing: document.bool("briefing") ?? false)
     }
 
@@ -40,7 +43,9 @@ enum AutomationCodec {
         var document = document
         document.set("id", automation.id.rawValue)
         document.set("title", automation.title)
-        document.set("task", automation.task.rawValue)
+        document.set("contexts", strings: automation.contexts.added.map(\.rawValue))
+        document.set("contexts-removed", strings: automation.contexts.removed.map(\.rawValue))
+        document.set("task", automation.task?.rawValue)
         if decode(document)?.schedule != automation.schedule {
             let texts = automation.schedule.crons.map { Node.scalar($0.description.represented()) }
             let cron: Node = texts.count == 1 ? texts[0] : .sequence(Node.Sequence(texts))
@@ -52,7 +57,17 @@ enum AutomationCodec {
         }
         document.set("enabled", bool: automation.enabled)
         document.set("briefing", bool: automation.briefing ? true : nil)
+        document.body =
+            automation.prompt.isEmpty || automation.prompt.hasSuffix("\n")
+            ? automation.prompt : automation.prompt + "\n"
         return document
+    }
+
+    /// The body without the line break that ends the file, so the prompt reads back as it was written.
+    static func prompt(of body: String) -> String {
+        var text = Substring(body)
+        while text.last == "\n" { text = text.dropLast() }
+        return String(text)
     }
 
     static func clock(_ text: String) -> (hour: Int, minute: Int)? {
@@ -77,7 +92,7 @@ extension ContainerStore {
                 next.automations.append(automation)
                 automationFiles[automation.id] = file
             } else {
-                next.problems[file] = String(localized: "The automation has no valid id, task or schedule.")
+                next.problems[file] = String(localized: "The automation has no valid id or schedule.")
             }
         }
         next.automations.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
@@ -95,11 +110,10 @@ extension ContainerStore {
 
     static func decodeRun(_ document: MarkdownDocument, id: String) -> AutomationRun? {
         guard let automation = document.string("automation").flatMap(ItemID.init),
-            let task = document.string("task").flatMap(ItemID.init),
             let started = document.string("started").flatMap(DateValue.init)?.date()
         else { return nil }
         var run = AutomationRun(
-            id: id, automation: automation, task: task, started: started,
+            id: id, automation: automation, task: document.string("task").flatMap(ItemID.init), started: started,
             finished: document.string("finished").flatMap(DateValue.init)?.date(),
             state: document.string("state").flatMap(SessionState.init(rawValue:)) ?? .failed,
             session: document.string("session"),
@@ -109,10 +123,12 @@ extension ContainerStore {
     }
 
     @discardableResult
-    public func addAutomation(title: String, task: ItemID, schedule: Schedule, briefing: Bool = false) throws
-        -> Automation
-    {
-        let automation = Automation(title: title, task: task, schedule: schedule, briefing: briefing)
+    public func addAutomation(
+        title: String, prompt: String = "", contexts: ContextChoice = ContextChoice(), schedule: Schedule,
+        briefing: Bool = false
+    ) throws -> Automation {
+        let automation = Automation(
+            title: title, prompt: prompt, contexts: contexts, schedule: schedule, briefing: briefing)
         let file = layout.automations.appending(path: Slug.fileName(title: title, id: automation.id))
         try write(AutomationCodec.encode(automation), to: file)
         automationFiles[automation.id] = file
@@ -138,7 +154,7 @@ extension ContainerStore {
         let file = layout.hostFolder(hostID).appending(path: "runs/\(run.id).md")
         var document = MarkdownDocument()
         document.set("automation", run.automation.rawValue)
-        document.set("task", run.task.rawValue)
+        document.set("task", run.task?.rawValue)
         document.set("started", plain: DateValue.moment(run.started).text())
         document.set("finished", plain: run.finished.map { DateValue.moment($0).text() })
         document.set("state", run.state.rawValue)

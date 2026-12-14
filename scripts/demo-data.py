@@ -141,9 +141,6 @@ raw_note = (root / "lists/meetings/weekly-sync-w4p8s2ye.md").read_text().replace
 task("lists/platform/upgrade-ci-c5g8j2kr.md",
      {"id": "c5g8j2kr", "title": "Move the CI runners to the new image", "due": day(6), "estimate": "2h",
       "order": "a"})
-task("lists/platform/on-call-k9m3x5wd.md",
-     {"id": "k9m3x5wd", "title": "Daily briefing", "order": "b"},
-     "Write my briefing for today: meetings, what is due, what needs me, and the open pull requests of the team.")
 
 # Private
 task("lists/household/car-service-d4f6h8jc.md",
@@ -192,20 +189,28 @@ write("knowledge/checkout/memory/refund-retries.md".replace("refund", day(-1) + 
       "Found while looking at the duplicate payouts of last week.")
 
 # Automations
-write("automations/briefing-r5j8d2nw.md",
-      {"id": "r5j8d2nw", "title": "Daily briefing", "task": "k9m3x5wd", "enabled": "true", "briefing": "true"})
-raw_auto = (root / "automations/briefing-r5j8d2nw.md").read_text().replace(
-    "enabled:", 'trigger:\n  cron: "30 7 * * 1-5"\nenabled:')
-(root / "automations/briefing-r5j8d2nw.md").write_text(raw_auto)
+raw("automations/briefing-r5j8d2nw.md", """
+---
+id: r5j8d2nw
+title: Daily briefing
+contexts: [c7w2k9pd]
+trigger:
+  cron: "30 7 * * 1-5"
+enabled: true
+briefing: true
+---
+Write my briefing for today: meetings, what is due, what needs me, and the open pull requests of the team.
+""")
 raw("automations/pr-digest-p8d3g6vn.md", """
 ---
 id: p8d3g6vn
 title: Pull request digest
-task: w3c6v9pe
+contexts: [c7w2k9pd]
 trigger:
   cron: "0 16 * * 1-5"
 enabled: false
 ---
+List the team's open pull requests that wait for a review, oldest first, with one line each.
 """)
 
 # The host and its runs
@@ -264,7 +269,6 @@ failures: 0
 raw(f"{host}/runs/{day(0)}-0730-r5j8d2nw.md", f"""
 ---
 automation: r5j8d2nw
-task: k9m3x5wd
 started: {moment(0, 7, 30)}
 finished: {moment(0, 7, 32)}
 state: done
