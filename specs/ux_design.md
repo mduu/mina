@@ -29,7 +29,7 @@ One `NavigationSplitView` with sidebar, list and detail, like Reminders or Mail.
 | Area | Content |
 |---|---|
 | Sidebar footer | The **Claude usage rings** (as in Sylvra): outside in the 5-hour window (only on plans that have one), the weekly limit across all models, and model-specific weekly limits when Claude Code reports them; the AI gradient above 20 % left, orange at 20 %, red under 10 %. A click opens a popover with one row per limit (reset time, % left, bar), a warning for the tightest one and a refresh button. |
-| Sidebar | **Needs you** (sessions waiting for an answer, with count), **Today**, **Scheduled** (tasks with a start or due date), **Inbox**; then the **lists**, optionally in **groups** (collapsible, like in Reminders); then **Knowledge**, **Automations**, **Hosts** |
+| Sidebar | **Needs you** (sessions waiting for an answer and new automation results, with count; a result shows its first lines with *Open*, *Continue as Session* and *Read*, and counts as read once its automation is opened), **Today**, **Scheduled** (tasks with a start or due date), **Inbox**; then the **lists**, optionally in **groups** (collapsible, like in Reminders); then **Knowledge**, **Automations** (counting new results), **Hosts** |
 | List | The tasks of the selected entry: checkbox, title, status chip (running, needs you, automation), host |
 | Detail | The selected task: title, chips (list, host, start, due, reminders, estimate), steps, AI summary, the session's terminal, reply field, actions |
 

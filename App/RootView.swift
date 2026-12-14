@@ -64,7 +64,8 @@ struct RootView: View {
     private var sidebar: some View {
         List(selection: $model.selection) {
             Section {
-                SidebarLabel("Needs you", systemImage: "exclamationmark.bubble").badge(model.sessions.needingYou.count)
+                SidebarLabel("Needs you", systemImage: "exclamationmark.bubble")
+                    .badge(model.sessions.needingYou.count + model.newResults.count)
                     .tag(SidebarItem.needsYou)
                 SidebarLabel("Today", systemImage: "sun.max").badge(todayCount).tag(SidebarItem.today)
                 SidebarLabel("Scheduled", systemImage: "calendar").tag(SidebarItem.scheduled)
@@ -83,7 +84,8 @@ struct RootView: View {
                 SidebarLabel("Knowledge", systemImage: "books.vertical").badge(model.snapshot.proposals.count)
                     .tag(SidebarItem.knowledge)
                 SidebarLabel("Contexts", systemImage: "square.stack.3d.up").tag(SidebarItem.contexts)
-                SidebarLabel("Automations", systemImage: "clock.arrow.2.circlepath").tag(SidebarItem.automations)
+                SidebarLabel("Automations", systemImage: "clock.arrow.2.circlepath").badge(model.newResults.count)
+                    .tag(SidebarItem.automations)
                 SidebarLabel("Hosts", systemImage: "desktopcomputer").tag(SidebarItem.hosts)
             }
         }
@@ -177,8 +179,25 @@ struct RootView: View {
         case .needsYou:
             taskSections(
                 title: String(localized: "Needs you"),
-                empty: String(localized: "Sessions that wait for your answer or approval show up here."),
-                symbol: "exclamationmark.bubble", showsLists: true)
+                empty: model.newResults.isEmpty
+                    ? String(
+                        localized:
+                            "Sessions that wait for your answer or approval and new automation results show up here.")
+                    : String(localized: "No session waits for you."),
+                symbol: "exclamationmark.bubble", showsLists: true
+            )
+            .safeAreaInset(edge: .top, spacing: 0) {
+                let results = model.newResults
+                if !results.isEmpty {
+                    VStack(spacing: 0) {
+                        NewResultsView(
+                            results: results, onOpen: { model.open($0) }, onContinue: { model.continueRun($0.run) },
+                            onRead: { model.markRead($0) })
+                        Divider()
+                    }
+                    .background(palette.elevated, ignoresSafeAreaEdges: [])
+                }
+            }
         case nil:
             ContentUnavailableView(
                 "Nothing selected", systemImage: "sidebar.left",

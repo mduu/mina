@@ -94,6 +94,8 @@ extension RootView {
                 }
             )
             .id(automation.id)
+            .onAppear { model.markRead(automation: automation.id) }
+            .onChange(of: model.runs(of: automation.id).first?.state) { model.markRead(automation: automation.id) }
         } else {
             ContentUnavailableView(
                 "No automation selected", systemImage: "clock.arrow.2.circlepath",

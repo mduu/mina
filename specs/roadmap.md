@@ -24,6 +24,7 @@ Status: ✅ done · 🚧 in progress · ⏳ open
 Decisions made while building without the product owner present. Revisit when convenient.
 
 - **Automations without a task** (asked for by the product owner): an automation holds its prompt (the body) and contexts. Older automations that ran a task are moved over by the Mac app, and their task is ticked off rather than deleted, so nothing is lost. *Continue as Session* on such a run adds a follow-up task to the Inbox, since a session belongs to a task. A run without a task cannot use `ask_user`; it is told to put questions into its result.
+- **New automation results** are counted in the sidebar and listed in *Needs you* (product owner's request). Which results are read is kept per Mac in the app settings, not in the container (one writer per file; a shared read state would need a file per device). Results from before the feature are read; the briefing is left out (it has its band).
 - **The briefing is a band on top of Today**, not a column (product owner's request); *Read* is kept per Mac (app settings), not in the container. Briefing runs are told to write only the briefing, without an account of the run.
 - **No MCP server list in contexts** (product owner's choice): the field had no effect; Claude Code loads every server configured on the Mac.
 - **Headless runs allow Mina's tools** (`mcp__mina`): without a terminal nobody can grant them, so `plan_read`, `task_add` and the automation state did not work in runs.

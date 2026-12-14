@@ -16,6 +16,33 @@ extension AppModel {
 
     func runs(of automation: ItemID) -> [AutomationRun] { snapshot.runs.filter { $0.automation == automation } }
 
+    // MARK: Review
+
+    /// Results that wait for review: in *Needs you* and counted in the sidebar.
+    var newResults: [NewResult] {
+        reviews.unread(in: snapshot).map { run in
+            NewResult(
+                run: run,
+                title: snapshot.automations.first { $0.id == run.automation }?.title
+                    ?? String(localized: "Automation"))
+        }
+    }
+
+    func markRead(_ results: [NewResult]) {
+        reviews.markRead(results.map(\.run.id), runs: snapshot.runs)
+    }
+
+    /// Opening an automation reads its results.
+    func markRead(automation: ItemID) {
+        reviews.markRead(runs(of: automation).filter { !$0.state.isActive }.map(\.id), runs: snapshot.runs)
+    }
+
+    /// Shows the automation of a result, which reads it.
+    func open(_ result: NewResult) {
+        selection = .automations
+        selectedAutomationID = result.run.automation
+    }
+
     /// The newest result of the briefing automation, for *Today*.
     var briefingRun: AutomationRun? {
         snapshot.briefingRun
@@ -273,13 +300,14 @@ extension AppModel {
 
     /// Rows of the automations list.
     var automationRows: [AutomationRow] {
-        snapshot.automations.map { automation in
+        let unread = Dictionary(grouping: reviews.unread(in: snapshot), by: \.automation).mapValues(\.count)
+        return snapshot.automations.map { automation in
             let last = runs(of: automation.id).first
             return AutomationRow(
                 id: automation.id, title: automation.title, schedule: automation.schedule.summary,
                 next: automation.enabled ? automation.schedule.next(after: Date()) : nil, lastState: last?.state,
                 lastRun: last?.started,
-                enabled: automation.enabled, isRunning: isRunning(automation.id))
+                enabled: automation.enabled, isRunning: isRunning(automation.id), unread: unread[automation.id] ?? 0)
         }
     }
 }

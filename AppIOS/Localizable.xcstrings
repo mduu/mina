@@ -448,6 +448,17 @@
         }
       }
     },
+    "%lld new": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld neu"
+          }
+        }
+      }
+    },
     "%lld of %lld steps": {
       "extractionState": "manual",
       "localizations": {
@@ -1781,6 +1792,17 @@
         }
       }
     },
+    "Every result here counts as read; they stay in the Automations": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Ergebnisse hier gelten als gelesen; sie bleiben in den Automations"
+          }
+        }
+      }
+    },
     "Failed": {
       "comment": "Session state",
       "extractionState": "manual",
@@ -2293,6 +2315,17 @@
         }
       }
     },
+    "Mark All as Read": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle als gelesen markieren"
+          }
+        }
+      }
+    },
     "Mark as Done": {
       "extractionState": "manual",
       "localizations": {
@@ -2649,6 +2682,17 @@
         }
       }
     },
+    "New": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu"
+          }
+        }
+      }
+    },
     "New Automation": {
       "extractionState": "manual",
       "localizations": {
@@ -2733,6 +2777,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neues Thema"
+          }
+        }
+      }
+    },
+    "New automation results": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Automation-Ergebnisse"
           }
         }
       }
@@ -3267,6 +3322,17 @@
         }
       }
     },
+    "Open": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen"
+          }
+        }
+      }
+    },
     "Open Meeting Note": {
       "extractionState": "manual",
       "localizations": {
@@ -3752,6 +3818,28 @@
         }
       }
     },
+    "Results you have not looked at yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergebnisse, die du noch nicht angesehen hast"
+          }
+        }
+      }
+    },
+    "Resume the run as an interactive session to answer or follow up": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Lauf als interaktive Session fortsetzen, um zu antworten oder nachzufassen"
+          }
+        }
+      }
+    },
     "Resume the run as an interactive session to ask follow-up questions": {
       "extractionState": "manual",
       "localizations": {
@@ -4058,6 +4146,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nur die ersten Zeilen zeigen"
+          }
+        }
+      }
+    },
+    "Show the automation with this run": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Automation mit diesem Lauf zeigen"
           }
         }
       }
@@ -4689,6 +4788,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diese Seite gibt es nicht mehr"
+          }
+        }
+      }
+    },
+    "This result counts as read; it stays in the Automations": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Ergebnis gilt als gelesen; es bleibt in den Automations"
           }
         }
       }

@@ -13,11 +13,14 @@ public struct AutomationRow: Identifiable, Hashable, Sendable {
     public var lastRun: Date?
     public var enabled: Bool
     public var isRunning: Bool
+    /// Results not read yet.
+    public var unread: Int
 
     public init(
         id: ItemID, title: String, schedule: String, next: Date? = nil, lastState: SessionState? = nil,
-        lastRun: Date? = nil, enabled: Bool = true, isRunning: Bool = false
+        lastRun: Date? = nil, enabled: Bool = true, isRunning: Bool = false, unread: Int = 0
     ) {
+        self.unread = unread
         self.id = id
         self.title = title
         self.schedule = schedule
@@ -94,6 +97,15 @@ struct AutomationRowView: View {
                 }
             }
             Spacer(minLength: 4)
+            if row.unread > 0 {
+                Text(row.unread == 1 ? String(localized: "New") : String(localized: "\(row.unread) new"))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(palette.onPrimary)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 1)
+                    .background(palette.primary, in: .capsule)
+                    .help("Results you have not looked at yet")
+            }
             if row.isRunning {
                 ProgressView()
                     .controlSize(.small)
