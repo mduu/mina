@@ -2,8 +2,8 @@ import DesignSystem
 import MinaCore
 import SwiftUI
 
-/// The AI briefing as a band on top of *Today* (`specs/ux_design.md` §2.1): a few lines, the whole text on click,
-/// and *Read* to put it away until the next briefing. Pure: the run in, actions out.
+/// The AI briefing as a band on top of *Today* (`specs/ux_design.md` §2.1): a few lines, the whole text with the
+/// arrow (or a click on the text), and × to hide it until the next briefing. Pure: the run in, actions out.
 public struct BriefingBanner: View {
     let run: AutomationRun
     @Binding var isExpanded: Bool
@@ -24,9 +24,6 @@ public struct BriefingBanner: View {
                     isExpanded.toggle()
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: "chevron.right")
-                            .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                            .foregroundStyle(palette.text2)
                         Text("Briefing").font(.headline).foregroundStyle(palette.text)
                         Text(run.started.formatted(date: .omitted, time: .shortened))
                             .font(.caption)
@@ -38,11 +35,24 @@ public struct BriefingBanner: View {
                 .help(isExpanded ? "Show only the first lines" : "Show the whole briefing")
                 if run.state != .done { RunStateChip(state: run.state) }
                 Spacer()
-                Button("Read", action: onRead)
-                    .controlSize(.small)
-                    .help(
-                        "Put the briefing away until the next one; it stays in the Automations and when no task is selected"
-                    )
+                Button {
+                    isExpanded.toggle()
+                } label: {
+                    Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                        .frame(width: 22, height: 22)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.borderless)
+                .help(isExpanded ? "Show only the first lines" : "Show the whole briefing")
+                .accessibilityLabel(isExpanded ? "Collapse" : "Expand")
+                Button(action: onRead) {
+                    Image(systemName: "xmark")
+                        .frame(width: 22, height: 22)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.borderless)
+                .help("Hide the briefing until the next one; it stays in the Automations and when no task is selected")
+                .accessibilityLabel("Hide Briefing")
             }
             if isExpanded {
                 ScrollView {

@@ -1604,6 +1604,17 @@
         }
       }
     },
+    "Collapse": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuklappen"
+          }
+        }
+      }
+    },
     "Completed": {
       "extractionState": "manual",
       "localizations": {
@@ -2387,6 +2398,17 @@
         }
       }
     },
+    "Expand": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufklappen"
+          }
+        }
+      }
+    },
     "Failed": {
       "comment": "Session state",
       "extractionState": "manual",
@@ -2650,6 +2672,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gruppeneinstellungen …"
+          }
+        }
+      }
+    },
+    "Hide Briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Briefing ausblenden"
+          }
+        }
+      }
+    },
+    "Hide the briefing until the next one; it stays in the Automations and when no task is selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Briefing bis zum nächsten ausblenden; es bleibt in den Automations und erscheint, wenn kein Task gewählt ist"
           }
         }
       }
@@ -4793,17 +4837,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pull-Request"
-          }
-        }
-      }
-    },
-    "Put the briefing away until the next one; it stays in the Automations and when no task is selected": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Briefing bis zum nächsten ausblenden; es bleibt in den Automations und erscheint, wenn kein Task gewählt ist"
           }
         }
       }
