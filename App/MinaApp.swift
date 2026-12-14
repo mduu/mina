@@ -151,7 +151,7 @@ private struct MenuBarContent: View {
                 .help("Open the note of this meeting in a floating window")
                 Divider()
             }
-            QuickCaptureView(model: model)
+            QuickCaptureView(model: model, width: 460)
         }
         .frame(width: 460)
     }

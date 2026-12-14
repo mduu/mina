@@ -6,6 +6,8 @@ import SwiftUI
 /// Plain-word dates become the due date (`tomorrow 9:00`), `!` flags, `#tag` tags, `@list` picks the list.
 struct QuickCaptureView: View {
     let model: AppModel
+    /// Its own window is wider than the menu bar's: the view fills the width it is given.
+    var width: CGFloat = 520
     var onDone: () -> Void = {}
     @State private var text = ""
     @State private var picked: ListRef = .inbox
@@ -30,7 +32,7 @@ struct QuickCaptureView: View {
             Text(hint).font(.caption).foregroundStyle(.secondary).lineLimit(1)
         }
         .padding(16)
-        .frame(width: 520)
+        .frame(width: width)
         .onAppear { focused = true }
         .onExitCommand(perform: onDone)
     }
