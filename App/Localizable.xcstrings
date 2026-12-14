@@ -4698,6 +4698,17 @@
         }
       }
     },
+    "Put the briefing away until the next one; it stays in the Automations and when no task is selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Briefing bis zum nächsten ausblenden; es bleibt in den Automations und erscheint, wenn kein Task gewählt ist"
+          }
+        }
+      }
+    },
     "Question": {
       "comment": "Notification title when an agent asks a question",
       "extractionState": "manual",
@@ -4728,6 +4739,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schnellerfassung"
+          }
+        }
+      }
+    },
+    "Read": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelesen"
           }
         }
       }
@@ -5428,6 +5450,17 @@
         }
       }
     },
+    "Show only the first lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur die ersten Zeilen zeigen"
+          }
+        }
+      }
+    },
     "Show the files Mina could not read": {
       "extractionState": "manual",
       "localizations": {
@@ -5446,6 +5479,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lizenz anzeigen"
+          }
+        }
+      }
+    },
+    "Show the whole briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganzes Briefing zeigen"
           }
         }
       }

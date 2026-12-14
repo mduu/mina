@@ -3476,6 +3476,28 @@
         }
       }
     },
+    "Put the briefing away until the next one; it stays in the Automations and when no task is selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Briefing bis zum nächsten ausblenden; es bleibt in den Automations und erscheint, wenn kein Task gewählt ist"
+          }
+        }
+      }
+    },
+    "Read": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelesen"
+          }
+        }
+      }
+    },
     "Recorded by a session. Sessions of contexts with this topic can read it.": {
       "extractionState": "manual",
       "localizations": {
@@ -4025,6 +4047,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weniger anzeigen"
+          }
+        }
+      }
+    },
+    "Show only the first lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur die ersten Zeilen zeigen"
+          }
+        }
+      }
+    },
+    "Show the whole briefing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganzes Briefing zeigen"
           }
         }
       }

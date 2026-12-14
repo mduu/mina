@@ -104,41 +104,37 @@ extension RootView {
     static let sideColumnWidths: ClosedRange<Double> = 200...520
 
     private var todayMinimumWidth: CGFloat {
-        todayWidth(side: Self.sideColumnWidths.lowerBound, meetings: 0, briefing: 0)
+        todayWidth(side: Self.sideColumnWidths.lowerBound, meetings: 0)
     }
 
     private var todayIdealWidth: CGFloat {
-        todayWidth(side: 0, meetings: meetingsWidth, briefing: briefingWidth) + 200
+        todayWidth(side: 0, meetings: meetingsWidth) + 200
     }
 
-    /// Tasks at their minimum plus each side column shown, at `side` or else its own width.
-    private func todayWidth(side: Double, meetings: Double, briefing: Double) -> CGFloat {
+    /// Tasks at their minimum plus the meetings column if shown, at `side` or else its own width.
+    private func todayWidth(side: Double, meetings: Double) -> CGFloat {
         var width = 300.0
         if model.calendarAccess == .granted { width += max(side, meetings) + 1 }
-        if model.briefingRun != nil { width += max(side, briefing) + 1 }
         return width
     }
 
-    /// Today in columns: meetings, tasks, briefing (specs/ux_design.md §2.1), in a split view the user can resize.
+    /// Today in columns: meetings and tasks with the briefing on top (specs/ux_design.md §2.1), resizable.
     @ViewBuilder var todayContent: some View {
         GeometryReader { geometry in
-            todayColumns(widths: todaySideWidths(available: geometry.size.width))
+            todayColumns(meetingsWidth: todaySideWidths(available: geometry.size.width))
         }
         // Side columns give way down to their minimum when the window is narrow.
         .navigationSplitViewColumnWidth(min: todayMinimumWidth, ideal: todayIdealWidth)
     }
 
-    /// The meetings and briefing widths that fit beside the tasks at their minimum.
-    private func todaySideWidths(available: CGFloat) -> (meetings: CGFloat, briefing: CGFloat) {
-        let showsMeetings = model.calendarAccess == .granted
-        let showsBriefing = model.briefingRun != nil
-        let wanted = [showsMeetings ? meetingsWidth : 0, showsBriefing ? briefingWidth : 0]
-        let fitted = SideColumns.widths(
-            wanted, available: available - 2, main: 300, minimum: Self.sideColumnWidths.lowerBound)
-        return (fitted[0], fitted[1])
+    /// The meetings width that fits beside the tasks at their minimum.
+    private func todaySideWidths(available: CGFloat) -> CGFloat {
+        let wanted = [model.calendarAccess == .granted ? meetingsWidth : 0]
+        return SideColumns.widths(
+            wanted, available: available - 2, main: 300, minimum: Self.sideColumnWidths.lowerBound)[0]
     }
 
-    private func todayColumns(widths: (meetings: CGFloat, briefing: CGFloat)) -> some View {
+    private func todayColumns(meetingsWidth width: CGFloat) -> some View {
         HStack(alignment: .top, spacing: 0) {
             if model.calendarAccess == .granted {
                 ScrollView {
@@ -148,7 +144,7 @@ extension RootView {
                     )
                     .padding(16)
                 }
-                .frame(width: widths.meetings)
+                .frame(width: width)
                 .frame(maxHeight: .infinity)
                 .background(palette.elevated, ignoresSafeAreaEdges: [])
                 ColumnSplitter(width: $meetingsWidth, range: Self.sideColumnWidths, edge: .leading)
@@ -160,29 +156,39 @@ extension RootView {
             )
             // Planned effort against free time, above the tasks it sums; nothing to say without estimates.
             .safeAreaInset(edge: .top, spacing: 0) {
-                if plannedToday.minutes > 0 {
-                    CapacityHeader(planned: plannedToday, freeMinutes: model.freeMinutesToday)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 8)
-                        .background(palette.surface, ignoresSafeAreaEdges: [])
+                VStack(spacing: 0) {
+                    if let run = model.briefingRun, briefingReadRun != run.id {
+                        BriefingBanner(run: run, isExpanded: $briefingExpanded) {
+                            briefingReadRun = run.id
+                            briefingExpanded = false
+                        }
+                        .background(palette.elevated, ignoresSafeAreaEdges: [])
+                        Divider()
+                    }
+                    if plannedToday.minutes > 0 {
+                        CapacityHeader(planned: plannedToday, freeMinutes: model.freeMinutesToday)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 8)
+                            .background(palette.surface, ignoresSafeAreaEdges: [])
+                    }
                 }
             }
             .frame(minWidth: 300, maxWidth: .infinity)
-            if let run = model.briefingRun {
-                ColumnSplitter(width: $briefingWidth, range: Self.sideColumnWidths, edge: .trailing)
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Briefing").font(.headline)
-                        RunResultView(run: run)
-                    }
-                    .padding(16)
-                }
-                .frame(width: widths.briefing)
-                .frame(maxHeight: .infinity)
-                .background(palette.elevated, ignoresSafeAreaEdges: [])
-            }
         }
+    }
+
+    /// The briefing in full, where the detail would be when nothing is selected on *Today*.
+    func briefingDetail(_ run: AutomationRun) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Briefing").font(.headline)
+                RunResultView(run: run)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(palette.elevated)
     }
 
     /// The task detail: its fields, its context and its Remote Control setting.

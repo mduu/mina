@@ -187,4 +187,12 @@ struct AutomationJobTests {
         let stored = try await store.load().runs.first { $0.id == run.id }
         #expect(stored?.task == nil)
     }
+
+    /// Regression: the briefing ended with an account of the run ("Result: I wrote the briefing …").
+    @Test func aBriefingIsToldToWriteOnlyTheBriefing() {
+        let briefing = AutomationJob.note(hasTask: false, briefing: true)
+        #expect(briefing.contains("write only the briefing"))
+        #expect(!briefing.contains("short result for review"))
+        #expect(AutomationJob.note(hasTask: false).contains("short result for review"))
+    }
 }

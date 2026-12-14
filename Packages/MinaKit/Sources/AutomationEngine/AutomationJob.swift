@@ -33,13 +33,19 @@ public struct AutomationJob: Sendable {
     }
 
     /// What the agent needs to know about running without a terminal. `ask_user` needs a task: an automation of its
-    /// own asks in its result, which waits for review anyway.
-    public static func note(hasTask: Bool) -> String {
-        let ask = hasTask ? "ask_user if you must ask" : "and put any question for me into your result"
+    /// own asks in its result, which waits for review anyway. A briefing's answer is shown as it is, so it carries
+    /// no account of the run.
+    public static func note(hasTask: Bool, briefing: Bool = false) -> String {
+        let ask = hasTask ? "ask_user if you must ask" : "and put any question for me into your answer"
+        let end =
+            briefing
+            ? "Your answer is shown as the briefing itself: write only the briefing, with any question for me as one "
+                + "of its points, and no summary of what you did."
+            : "End with a short result for review."
         return """
             This is an automation run without a terminal: nobody can answer you here. Use Mina's tools: \
             automation_state_get / automation_state_set to remember where you left off, task_add (with source_key) \
-            for new work, \(ask). End with a short result for review.
+            for new work, \(ask). \(end)
             """
     }
 
@@ -110,7 +116,7 @@ public struct AutomationJob: Sendable {
             } else {
                 SessionPrompt.make(automation: automation, contexts: contexts, topics: topics)
             }
-        return text + "\n\n" + note(hasTask: task != nil)
+        return text + "\n\n" + note(hasTask: task != nil, briefing: automation.briefing)
     }
 
     /// Writes the run file before anything starts. Without it the automation stays due and the next pass would start
