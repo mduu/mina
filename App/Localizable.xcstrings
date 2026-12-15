@@ -2684,13 +2684,13 @@
         }
       }
     },
-    "Every list and task inherits these; a list or task can remove them.": {
+    "Every list and task inherits it; a list or task can remove it.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle Listen und Aufgaben übernehmen diese; eine Liste oder Aufgabe kann sie entfernen."
+            "value": "Jede Liste und jeder Task erbt ihn; eine Liste oder ein Task kann ihn entfernen."
           }
         }
       }
@@ -4769,6 +4769,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keine Aufgaben"
+          }
+        }
+      }
+    },
+    "None": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keiner"
           }
         }
       }

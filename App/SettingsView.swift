@@ -55,21 +55,42 @@ struct SettingsView: View {
                 )
                 .font(.caption).foregroundStyle(.secondary)
             }
-            ForEach(model.snapshot.contexts) { context in
-                Toggle(
-                    context.name,
-                    isOn: Binding(
-                        get: { model.snapshot.personalContexts.contains(context.id) },
-                        set: { isOn in
-                            var ids = model.snapshot.personalContexts
-                            if isOn { ids.append(context.id) } else { ids.removeAll { $0 == context.id } }
-                            model.setPersonalContexts(ids)
-                        }))
+            if !model.snapshot.contexts.isEmpty {
+                // One menu, not a row per context: the list of contexts grows long.
+                Picker("Context", selection: personalContextSelection) {
+                    Text("None").tag("")
+                    if model.snapshot.personalContexts.count > 1 {
+                        // Several, set in mina.md by hand: shown as they are until one is picked here.
+                        Text(personalContextNames).tag(Self.severalContexts)
+                    }
+                    ForEach(model.snapshot.contexts) { context in
+                        Text(context.name).tag(context.id.rawValue)
+                    }
+                }
             }
-            Text("Every list and task inherits these; a list or task can remove them.").font(.caption)
+            Text("Every list and task inherits it; a list or task can remove it.").font(.caption)
                 .foregroundStyle(.secondary)
         }
         UpdateSettingsSection()
+    }
+
+    private static let severalContexts = "several"
+
+    private var personalContextSelection: Binding<String> {
+        Binding(
+            get: {
+                let ids = model.snapshot.personalContexts
+                return ids.count > 1 ? Self.severalContexts : ids.first?.rawValue ?? ""
+            },
+            set: { value in
+                guard value != Self.severalContexts else { return }
+                model.setPersonalContexts(ItemID(value).map { [$0] } ?? [])
+            })
+    }
+
+    private var personalContextNames: String {
+        model.snapshot.personalContexts.compactMap { id in model.snapshot.contexts.first { $0.id == id }?.name }
+            .joined(separator: ", ")
     }
 
     @ViewBuilder private var sessions: some View {
