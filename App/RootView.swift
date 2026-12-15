@@ -42,6 +42,9 @@ struct RootView: View {
         } detail: {
             detail
                 .navigationSplitViewColumnWidth(min: 380, ideal: 480)
+                // One colour under the toolbar, whatever the detail shows at its top: else the title bar took the
+                // colour of the first view below it, and kept a grey one until the next redraw.
+                .background(palette.elevated)
         }
         .tint(palette.primary)
         .sheet(isPresented: $model.showsCommandPalette) { CommandPalette(model: model) }
