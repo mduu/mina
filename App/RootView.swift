@@ -15,8 +15,10 @@ import SwiftUI
 struct RootView: View {
     @Bindable var model: AppModel
     @Environment(\.minaPalette) var palette
-    /// Widths of Today's side columns, dragged by the user (ColumnSplitter).
-    @AppStorage("today.meetingsWidth") var meetingsWidth = 280.0
+    /// Column widths and the window frame, per screen combination.
+    let displays = DisplaySetupMonitor.shared
+    /// The width of Today's meetings column, dragged by the user (ColumnSplitter), remembered per screen setup.
+    @State var meetingsWidth = Double(DisplaySetupMonitor.shared.width(.meetings))
     /// The day (`yyyy-MM-dd`) the briefing band was hidden on this Mac: it comes back the next day.
     @AppStorage("today.briefingHiddenOn") var briefingHiddenOn = ""
     /// Whether *Today* shows the briefing (Settings).
@@ -48,6 +50,13 @@ struct RootView: View {
                 // colour of the first view below it, and kept a grey one until the next redraw.
                 .background(palette.elevated)
         }
+        // Built anew with the widths of another screen combination when the screens change.
+        .id(displays.setup)
+        .onAppear { displays.start() }
+        // An opaque title bar in the theme's colour: the translucent one took the colours of the desktop and of
+        // whatever column scrolled under it, a different shade over each column.
+        .toolbarBackground(palette.surface, for: .windowToolbar)
+        .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
         .tint(palette.primary)
         .sheet(isPresented: $model.showsCommandPalette) { CommandPalette(model: model) }
         .sheet(item: $settingsTarget) { target in ListSettingsSheet(model: model, target: target) }
@@ -104,7 +113,11 @@ struct RootView: View {
         .foregroundStyle(palette.sbText)
         .tint(palette.sbDot1)
         .listItemTint(.fixed(palette.sbDot1))
-        .navigationSplitViewColumnWidth(min: 200, ideal: 240)
+        .rememberedColumn(.sidebar, ideal: displays.width(.sidebar))
+        .navigationSplitViewColumnWidth(
+            min: ColumnLayout.Column.sidebar.range.lowerBound, ideal: displays.width(.sidebar),
+            max: ColumnLayout.Column.sidebar.range.upperBound
+        )
         // The footer has the sidebar's own background: the list scrolls above it, never under it.
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
@@ -162,7 +175,7 @@ struct RootView: View {
             .scrollContentBackground(.hidden)
             .background(palette.surface)
             .navigationTitle("Knowledge")
-            .navigationSplitViewColumnWidth(min: 300, ideal: 400, max: 560)
+            .listColumn()
         case .contexts:
             ContextListView(
                 contexts: model.snapshot.contexts, selection: $model.selectedContextID, hostNames: model.hostNames,
@@ -171,7 +184,7 @@ struct RootView: View {
             .scrollContentBackground(.hidden)
             .background(palette.surface)
             .navigationTitle("Contexts")
-            .navigationSplitViewColumnWidth(min: 300, ideal: 400, max: 560)
+            .listColumn()
         case .automations:
             AutomationListView(automations: model.automationRows, selection: $model.selectedAutomationID) {
                 model.addAutomation(for: model.selectedTask)
@@ -179,13 +192,13 @@ struct RootView: View {
             .scrollContentBackground(.hidden)
             .background(palette.surface)
             .navigationTitle("Automations")
-            .navigationSplitViewColumnWidth(min: 300, ideal: 400, max: 560)
+            .listColumn()
         case .hosts:
             HostListView(hosts: model.hostRows)
                 .scrollContentBackground(.hidden)
                 .background(palette.surface)
                 .navigationTitle("Hosts")
-                .navigationSplitViewColumnWidth(min: 300, ideal: 400, max: 560)
+                .listColumn()
         case .sessions:
             SessionsOverviewView(
                 active: model.activeSessionRows, recent: model.recentSessionRows,
@@ -194,7 +207,7 @@ struct RootView: View {
             .scrollContentBackground(.hidden)
             .background(palette.surface)
             .navigationTitle("Sessions")
-            .navigationSplitViewColumnWidth(min: 340, ideal: 460, max: 640)
+            .listColumn()
         case .needsYou:
             taskSections(
                 title: String(localized: "Needs you"),
@@ -222,59 +235,11 @@ struct RootView: View {
                 "Nothing selected", systemImage: "sidebar.left",
                 description: Text("Pick an entry in the sidebar.")
             )
-            .navigationSplitViewColumnWidth(min: 300, ideal: 400, max: 560)
+            .listColumn()
         }
     }
 
     // MARK: Detail
-
-    @ViewBuilder private var detail: some View {
-        if model.selection == .knowledge {
-            knowledgeDetail
-        } else if model.selection == .contexts {
-            contextDetail
-        } else if model.selection == .automations {
-            automationDetail
-        } else if model.selection == .hosts {
-            ContentUnavailableView(
-                "How hosts pick up work", systemImage: "desktopcomputer",
-                description: Text(
-                    """
-                    A Mac starts a task by itself only when the task is marked “Run on its host” \
-                    and its context names that Mac and allows running. Everything else you start yourself.
-                    """
-                )
-            )
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(palette.elevated)
-        } else if model.selection == .today || model.selection == .week, let meeting = model.selectedMeeting {
-            MeetingDetailPane(model: model, event: meeting)
-        } else if let task = model.selectedTask {
-            let effective = model.snapshot.effectiveContexts(of: task)
-            let hostLine = model.hostLine(effective)
-            VStack(spacing: 0) {
-                TaskActionBar(model: model, task: task)
-                if model.sessionArea(of: model.sessions.latest(of: task.id)) != nil {
-                    VSplitView {
-                        taskDetail(task, effective: effective, hostLine: hostLine)
-                        SessionPane(model: model, task: task)
-                            .frame(minHeight: 220, idealHeight: 380, maxHeight: .infinity)
-                    }
-                } else {
-                    taskDetail(task, effective: effective, hostLine: hostLine)
-                    SessionPane(model: model, task: task)
-                }
-            }
-        } else if model.selection == .today, showsBriefing {
-            briefingDetail
-        } else {
-            ContentUnavailableView(
-                "No task selected", systemImage: "square.dashed", description: Text("Select a task to see its details.")
-            )
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(palette.elevated)
-        }
-    }
 
     // MARK: Counts
 }
@@ -297,7 +262,7 @@ extension RootView {
         )
         .scrollContentBackground(.hidden)
         .background(palette.surface)
-        .navigationSplitViewColumnWidth(min: 300, ideal: 400, max: 560)
+        .listColumn()
         .navigationTitle(title)
         .toolbar {
             Menu {
@@ -360,5 +325,56 @@ extension RootView {
     var listCounts: [ItemID: Int] {
         Dictionary(
             model.snapshot.lists.map { ($0.id, openCount(.list($0.id))) }, uniquingKeysWith: { first, _ in first })
+    }
+}
+
+/// The detail column.
+extension RootView {
+    @ViewBuilder var detail: some View {
+        if model.selection == .knowledge {
+            knowledgeDetail
+        } else if model.selection == .contexts {
+            contextDetail
+        } else if model.selection == .automations {
+            automationDetail
+        } else if model.selection == .hosts {
+            ContentUnavailableView(
+                "How hosts pick up work", systemImage: "desktopcomputer",
+                description: Text(
+                    """
+                    A Mac starts a task by itself only when the task is marked “Run on its host” \
+                    and its context names that Mac and allows running. Everything else you start yourself.
+                    """
+                )
+            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(palette.elevated)
+        } else if model.selection == .today || model.selection == .week, let meeting = model.selectedMeeting {
+            MeetingDetailPane(model: model, event: meeting)
+        } else if let task = model.selectedTask {
+            let effective = model.snapshot.effectiveContexts(of: task)
+            let hostLine = model.hostLine(effective)
+            VStack(spacing: 0) {
+                TaskActionBar(model: model, task: task)
+                if model.sessionArea(of: model.sessions.latest(of: task.id)) != nil {
+                    VSplitView {
+                        taskDetail(task, effective: effective, hostLine: hostLine)
+                        SessionPane(model: model, task: task)
+                            .frame(minHeight: 220, idealHeight: 380, maxHeight: .infinity)
+                    }
+                } else {
+                    taskDetail(task, effective: effective, hostLine: hostLine)
+                    SessionPane(model: model, task: task)
+                }
+            }
+        } else if model.selection == .today, showsBriefing {
+            briefingDetail
+        } else {
+            ContentUnavailableView(
+                "No task selected", systemImage: "square.dashed", description: Text("Select a task to see its details.")
+            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(palette.elevated)
+        }
     }
 }

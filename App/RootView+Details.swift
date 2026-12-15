@@ -109,8 +109,9 @@ extension RootView {
         todayWidth(side: Self.sideColumnWidths.lowerBound, meetings: 0)
     }
 
+    /// The width last used with these screens, at least the meetings and the tasks at their minimum.
     private var todayIdealWidth: CGFloat {
-        todayWidth(side: 0, meetings: meetingsWidth) + 200
+        max(displays.width(.today), todayMinimumWidth)
     }
 
     /// Tasks at their minimum plus the meetings column if shown, at `side` or else its own width.
@@ -125,6 +126,9 @@ extension RootView {
         GeometryReader { geometry in
             todayColumns(meetingsWidth: todaySideWidths(available: geometry.size.width))
         }
+        .onChange(of: meetingsWidth) { _, width in displays.saveWidth(CGFloat(width), for: .meetings) }
+        .onChange(of: displays.setup) { meetingsWidth = Double(displays.width(.meetings)) }
+        .rememberedColumn(.today, ideal: todayIdealWidth)
         // Side columns give way down to their minimum when the window is narrow.
         .navigationSplitViewColumnWidth(min: todayMinimumWidth, ideal: todayIdealWidth)
     }
