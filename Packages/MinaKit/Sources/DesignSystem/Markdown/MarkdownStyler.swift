@@ -110,6 +110,21 @@ public enum MarkdownStyler {
         return spans
     }
 
+    /// Where a link span (as returned in a `.link` span) points: the target of `[text](url)`, or a bare URL without
+    /// its angle brackets. Only web and mail links, so a click never starts something else.
+    public static func url(ofLink link: String) -> URL? {
+        var target = link
+        if link.hasPrefix("["), let open = link.range(of: "](", options: .backwards), link.hasSuffix(")") {
+            target = String(link[open.upperBound..<link.index(before: link.endIndex)])
+        } else if link.hasPrefix("<"), link.hasSuffix(">") {
+            target = String(link.dropFirst().dropLast())
+        }
+        guard let url = URL(string: target), let scheme = url.scheme?.lowercased(),
+            ["http", "https", "mailto"].contains(scheme)
+        else { return nil }
+        return url
+    }
+
     /// The text with the checkbox at `range` (as returned in a `.checkbox` span) toggled.
     public static func togglingCheckbox(in text: String, at range: NSRange) -> String {
         let source = text as NSString

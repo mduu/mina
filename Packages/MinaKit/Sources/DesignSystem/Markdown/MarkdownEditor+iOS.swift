@@ -3,7 +3,8 @@
     import UIKit
 
     /// The Markdown editor on iOS: the same styling as on the Mac (`MarkdownStyler`) in a `UITextView`; the text stays
-    /// plain Markdown. A tap on `[ ]` ticks a step, Return continues a list and ends it on an empty item.
+    /// plain Markdown. A tap on `[ ]` ticks a step, a tap on a link opens it, Return continues a list and ends it on an
+    /// empty item.
     public struct MarkdownEditor: UIViewRepresentable {
         @Binding var text: String
         var fontSize: CGFloat
@@ -39,19 +40,21 @@
             view.smartDashesType = .no
             view.textContainerInset = UIEdgeInsets(top: 8, left: 0, bottom: 8, right: 0)
             view.text = text
-            // Only taps on a checkbox reach this recogniser (its delegate decides); every other tap goes to the text
+            // Only taps on a checkbox or a link reach this recogniser (its delegate decides); every other tap goes to the text
             // view as usual, so focus and the cursor are not disturbed.
             let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped(_:)))
             tap.delegate = context.coordinator
             tap.cancelsTouchesInView = true
             view.addGestureRecognizer(tap)
             context.coordinator.theme = IOSMarkdownTheme(palette: context.environment.minaPalette, fontSize: fontSize)
+            context.coordinator.openURL = context.environment.openURL
             context.coordinator.restyle(view)
             return view
         }
 
         public func updateUIView(_ view: UITextView, context: Context) {
             context.coordinator.text = $text
+            context.coordinator.openURL = context.environment.openURL
             let theme = IOSMarkdownTheme(palette: context.environment.minaPalette, fontSize: fontSize)
             var changed = context.coordinator.theme != theme
             context.coordinator.theme = theme
@@ -67,7 +70,9 @@
         public final class Coordinator: NSObject, UITextViewDelegate, UIGestureRecognizerDelegate {
             var text: Binding<String>
             var theme: IOSMarkdownTheme?
+            var openURL: OpenURLAction?
             private var checkboxes: [NSRange] = []
+            private var links: [(range: NSRange, url: URL)] = []
 
             init(text: Binding<String>) {
                 self.text = text
@@ -99,19 +104,32 @@
 
             public func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
                 guard let view = gesture.view as? UITextView else { return false }
-                return checkbox(at: touch.location(in: view), in: view) != nil
+                let point = touch.location(in: view)
+                return checkbox(at: point, in: view) != nil || link(at: point, in: view) != nil
+            }
+
+            private func index(at point: CGPoint, in view: UITextView) -> Int? {
+                guard let position = view.closestPosition(to: point) else { return nil }
+                return view.offset(from: view.beginningOfDocument, to: position)
             }
 
             private func checkbox(at point: CGPoint, in view: UITextView) -> NSRange? {
-                guard let position = view.closestPosition(to: point) else { return nil }
-                let index = view.offset(from: view.beginningOfDocument, to: position)
+                guard let index = index(at: point, in: view) else { return nil }
                 return checkboxes.first { NSLocationInRange(index, $0) || NSMaxRange($0) == index }
             }
 
+            private func link(at point: CGPoint, in view: UITextView) -> URL? {
+                guard let index = index(at: point, in: view) else { return nil }
+                return links.first { NSLocationInRange(index, $0.range) }?.url
+            }
+
             @objc func tapped(_ gesture: UITapGestureRecognizer) {
-                guard let view = gesture.view as? UITextView,
-                    let range = checkbox(at: gesture.location(in: view), in: view)
-                else { return }
+                guard let view = gesture.view as? UITextView else { return }
+                if let url = link(at: gesture.location(in: view), in: view) {
+                    openURL?(url)
+                    return
+                }
+                guard let range = checkbox(at: gesture.location(in: view), in: view) else { return }
                 let toggled = (MarkdownStyler.togglingCheckbox(in: view.text, at: range) as NSString).substring(
                     with: range)
                 replace(range, with: toggled, in: view)
@@ -135,10 +153,19 @@
                 storage.beginEditing()
                 storage.setAttributes(base, range: whole)
                 checkboxes = []
+                links = []
                 for span in MarkdownStyler.spans(in: storage.string) { style(span, theme: theme, in: storage) }
                 storage.endEditing()
                 view.typingAttributes = base
                 view.tintColor = theme.primary
+            }
+
+            private func styleLink(_ range: NSRange, theme: IOSMarkdownTheme, in storage: NSTextStorage) {
+                storage.addAttributes(
+                    [.foregroundColor: theme.primary, .underlineStyle: NSUnderlineStyle.single.rawValue], range: range)
+                if let url = MarkdownStyler.url(ofLink: storage.mutableString.substring(with: range)) {
+                    links.append((range, url))
+                }
             }
 
             private func style(_ span: MarkdownStyler.Span, theme: IOSMarkdownTheme, in storage: NSTextStorage) {
@@ -153,10 +180,7 @@
                 case .quote:
                     storage.addAttributes(
                         [.foregroundColor: theme.secondary, .font: theme.body.with(.traitItalic)], range: range)
-                case .link:
-                    storage.addAttributes(
-                        [.foregroundColor: theme.primary, .underlineStyle: NSUnderlineStyle.single.rawValue],
-                        range: range)
+                case .link: styleLink(range, theme: theme, in: storage)
                 case .checkbox:
                     checkboxes.append(range)
                     storage.addAttributes([.foregroundColor: theme.primary, .font: theme.checkbox], range: range)

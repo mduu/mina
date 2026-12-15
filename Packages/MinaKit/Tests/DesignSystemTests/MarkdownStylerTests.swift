@@ -25,6 +25,22 @@ struct MarkdownStylerTests {
         #expect(has(text, "[a link](https://x.y)", .link))
     }
 
+    @Test func linksInAQuoteKeepTheirTarget() {
+        let text = "> Prepared something\n> [https://wiki.example.com/x/1](https://wiki.example.com/x/1)\n"
+        let link = "[https://wiki.example.com/x/1](https://wiki.example.com/x/1)"
+        #expect(has(text, link, .link))
+        #expect(MarkdownStyler.url(ofLink: link)?.absoluteString == "https://wiki.example.com/x/1")
+    }
+
+    @Test func linkTargets() {
+        #expect(MarkdownStyler.url(ofLink: "[a link](https://x.y)")?.absoluteString == "https://x.y")
+        #expect(MarkdownStyler.url(ofLink: "<https://x.y/a>")?.absoluteString == "https://x.y/a")
+        #expect(MarkdownStyler.url(ofLink: "https://x.y/a?b=1")?.absoluteString == "https://x.y/a?b=1")
+        #expect(MarkdownStyler.url(ofLink: "[mail](mailto:a@x.y)")?.scheme == "mailto")
+        #expect(MarkdownStyler.url(ofLink: "[run](file:///Applications/Calculator.app)") == nil)
+        #expect(MarkdownStyler.url(ofLink: "[here](notes.md)") == nil)
+    }
+
     @Test func boldIsNotAlsoItalic() {
         let text = "Ship the **release build** with the _new_ editor."
         #expect(has(text, "**release build**", .bold))

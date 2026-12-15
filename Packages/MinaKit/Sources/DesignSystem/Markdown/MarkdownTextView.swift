@@ -1,7 +1,7 @@
 #if os(macOS)
     import AppKit
 
-    /// The text view behind `MarkdownEditor`: styling, checkbox clicks, list continuation and ⌘B / ⌘I.
+    /// The text view behind `MarkdownEditor`: styling, checkbox and link clicks, list continuation and ⌘B / ⌘I.
     final class MarkdownTextView: NSTextView {
         var theme: MarkdownTheme?
         private var checkboxes: [NSRange] = []
@@ -23,6 +23,10 @@
             }
             storage.endEditing()
             typingAttributes = base
+            linkTextAttributes = [
+                .foregroundColor: theme.primary, .underlineStyle: NSUnderlineStyle.single.rawValue,
+                .cursor: NSCursor.pointingHand,
+            ]
         }
 
         private func style(_ span: MarkdownStyler.Span, theme: MarkdownTheme, in storage: NSTextStorage) {
@@ -37,9 +41,7 @@
             case .quote:
                 storage.addAttribute(.foregroundColor, value: theme.secondary, range: range)
                 storage.applyFontTraits(.italicFontMask, range: range)
-            case .link:
-                storage.addAttributes(
-                    [.foregroundColor: theme.primary, .underlineStyle: NSUnderlineStyle.single.rawValue], range: range)
+            case .link: styleLink(range, theme: theme, in: storage)
             case .checkbox:
                 checkboxes.append(range)
                 storage.addAttributes(
@@ -55,6 +57,15 @@
                 )
             case .marker:
                 storage.addAttribute(.foregroundColor, value: theme.secondary.withAlphaComponent(0.7), range: range)
+            }
+        }
+
+        /// A click on a link opens it in the browser: NSTextView follows `.link`, also while editable.
+        private func styleLink(_ range: NSRange, theme: MarkdownTheme, in storage: NSTextStorage) {
+            storage.addAttributes(
+                [.foregroundColor: theme.primary, .underlineStyle: NSUnderlineStyle.single.rawValue], range: range)
+            if let url = MarkdownStyler.url(ofLink: storage.mutableString.substring(with: range)) {
+                storage.addAttribute(.link, value: url, range: range)
             }
         }
 
