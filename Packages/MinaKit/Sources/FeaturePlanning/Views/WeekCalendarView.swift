@@ -32,7 +32,10 @@ public struct WeekCalendarView: View {
     let actions: WeekCalendarActions
 
     @Environment(\.minaPalette) private var palette
-    private let hourHeight: CGFloat = 44
+    /// The height of the hour grid's visible area: the hours share it, so a tall window gets taller hours.
+    @State private var gridViewport: CGFloat = 0
+    private let minHourHeight: CGFloat = 44
+    private let gridTopPadding: CGFloat = 8
     private let gutter: CGFloat = 46
 
     public init(
@@ -64,12 +67,23 @@ public struct WeekCalendarView: View {
                         columns(height: CGFloat(hours.count) * hourHeight) { grid($0) }
                     }
                     .frame(height: CGFloat(hours.count) * hourHeight)
-                    .padding(.top, 8)
+                    .padding(.top, gridTopPadding)
+                }
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.height
+                } action: {
+                    gridViewport = $0
                 }
                 .onAppear { proxy.scrollTo(max(hours.lowerBound, 8), anchor: .top) }
             }
         }
         .background(palette.surface)
+    }
+
+    /// Fills the window's height with the hours shown, but never below a readable minimum (then the grid scrolls).
+    private var hourHeight: CGFloat {
+        let fitted = (gridViewport - gridTopPadding * 2) / CGFloat(max(hours.count, 1))
+        return max(minHourHeight, fitted.rounded(.down))
     }
 
     /// The hours the grid shows: at least 7 to 20, more when something lies outside.
