@@ -44,6 +44,34 @@
                     """)
         }
 
+        @Test func sentencesStartingWithANumberOrAnAbbreviationStayText() throws {
+            let result = try markdown("<p>15. Dezember: Release</p><p>z. B. die Tests</p>")
+            #expect(result == "15. Dezember: Release\n\nz. B. die Tests")
+        }
+
+        @Test func aNumberedListKeepsItsNumbers() throws {
+            let result = try markdown(#"<ol start="3"><li>Third</li><li>Fourth</li></ol>"#)
+            #expect(result == "3. Third\n4. Fourth")
+        }
+
+        @Test func codeAndPlainTextAreNotConverted() throws {
+            let code = try NSAttributedString(
+                data: Data("<pre>  let x = 1\n  - not a list</pre>".utf8),
+                options: [
+                    .documentType: NSAttributedString.DocumentType.html,
+                    .characterEncoding: String.Encoding.utf8.rawValue,
+                ], documentAttributes: nil)
+            #expect(!RichTextMarkdown.hasFormatting(code))
+            #expect(!RichTextMarkdown.hasFormatting(NSAttributedString(string: "Just a sentence.")))
+            let mail = try NSAttributedString(
+                data: Data("<p>Hi <b>Alex</b></p>".utf8),
+                options: [
+                    .documentType: NSAttributedString.DocumentType.html,
+                    .characterEncoding: String.Encoding.utf8.rawValue,
+                ], documentAttributes: nil)
+            #expect(RichTextMarkdown.hasFormatting(mail))
+        }
+
         @Test func wordListsFromOutlookBecomeItems() throws {
             let result = try markdown(
                 """

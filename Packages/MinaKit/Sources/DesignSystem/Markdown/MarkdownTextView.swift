@@ -109,6 +109,7 @@
             guard let text = try? NSAttributedString(data: data, options: options, documentAttributes: nil) else {
                 return nil
             }
+            guard RichTextMarkdown.hasFormatting(text) else { return nil }
             let markdown = RichTextMarkdown.markdown(from: text)
             return markdown.isEmpty ? nil : markdown
         }

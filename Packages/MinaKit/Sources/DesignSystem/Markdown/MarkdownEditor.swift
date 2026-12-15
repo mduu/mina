@@ -8,13 +8,11 @@
     public struct MarkdownEditor: NSViewRepresentable {
         @Binding var text: String
         var fontSize: CGFloat
-        /// The height it takes at least; with `grows`, it grows with the text instead of scrolling (nil: as it is
-        /// given).
         var minHeight: CGFloat?
         var grows: Bool
 
-        /// - Parameter grows: as tall as its text (at least `minHeight`), for a form that scrolls as a whole: long
-        ///   notes are seen at once, not through a small window.
+        /// - Parameter grows: as tall as its text (at least `minHeight`) instead of scrolling inside, for a form that
+        ///   scrolls as a whole.
         public init(
             text: Binding<String>, fontSize: CGFloat = NSFont.systemFontSize + 1, grows: Bool = false,
             minHeight: CGFloat? = nil
