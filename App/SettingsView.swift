@@ -170,13 +170,14 @@ struct SettingsView: View {
                 selection: Binding(get: { model.snapshot.runRetentionDays }, set: { model.setRunRetention($0) })
             ) {
                 Text("1 week").tag(7)
+                Text("14 days").tag(14)
                 Text("30 days").tag(30)
                 Text("3 months").tag(90)
                 Text("1 year").tag(365)
                 Text("Forever").tag(0)
                 // A value set by hand in mina.md shows as it is.
                 let days = model.snapshot.runRetentionDays
-                if ![7, 30, 90, 365, 0].contains(days) {
+                if ![7, 14, 30, 90, 365, 0].contains(days) {
                     Text("\(days) days").tag(days)
                 }
             }
