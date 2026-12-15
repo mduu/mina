@@ -19,6 +19,9 @@ public struct TaskSectionsView: View {
 
     @State private var newTitle = ""
     @State private var expanded: Set<String> = []
+    /// Tasks just ticked off: shown done for a moment, then their row folds away.
+    @State private var completing: Set<ItemID> = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var addFieldFocused: Bool
 
     /// - Parameter listNames: when set, rows show the list each task belongs to (smart views).
@@ -81,6 +84,9 @@ public struct TaskSectionsView: View {
                 Section { addField }
             }
         }
+        // A row that leaves (ticked off, moved) folds away instead of vanishing.
+        .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: shownIDs)
+        .onChange(of: shownIDs) { _, ids in completing.formIntersection(ids) }
         .overlay {
             if isEmpty {
                 ContentUnavailableView {
@@ -99,6 +105,30 @@ public struct TaskSectionsView: View {
 
     private var isEmpty: Bool { sections.allSatisfy { $0.tasks.isEmpty } }
 
+    private var shownIDs: [ItemID] { sections.flatMap { $0.tasks.map(\.id) } }
+
+    /// Ticking off shows the check at once and hands the change on a moment later, so the row is seen done before
+    /// it folds away; opening a task again, or with Reduce Motion, is immediate.
+    private func toggle(_ task: TaskItem) {
+        guard !task.isDone, !reduceMotion else { return onToggle(task) }
+        guard !completing.contains(task.id) else { return }
+        completing.insert(task.id)
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            onToggle(task)
+            // A repeating task stays, with its next date: it shows open again.
+            try? await Task.sleep(for: .seconds(1))
+            completing.remove(task.id)
+        }
+    }
+
+    private func shown(_ task: TaskItem) -> TaskItem {
+        guard completing.contains(task.id), !task.isDone else { return task }
+        var done = task
+        done.done = Date()
+        return done
+    }
+
     private func expansion(_ id: String) -> Binding<Bool> {
         Binding(get: { expanded.contains(id) }, set: { if $0 { expanded.insert(id) } else { expanded.remove(id) } })
     }
@@ -110,11 +140,11 @@ public struct TaskSectionsView: View {
     /// The rows as dynamic content, so a drop between them reports its index.
     private func taskRows(_ tasks: [TaskItem]) -> some DynamicViewContent {
         ForEach(tasks) { task in
-            TaskRow(task: task, listName: listNames[task.id], status: statuses[task.id]) { onToggle(task) }
+            TaskRow(task: shown(task), listName: listNames[task.id], status: statuses[task.id]) { toggle(task) }
                 .tag(task.id)
                 .draggable(TaskDrag.payload(task.id))
                 .contextMenu {
-                    Button(task.isDone ? "Mark as Not Done" : "Mark as Done") { onToggle(task) }
+                    Button(task.isDone ? "Mark as Not Done" : "Mark as Done") { toggle(task) }
                     Divider()
                     Button("Delete", role: .destructive) { onDelete(task) }
                 }

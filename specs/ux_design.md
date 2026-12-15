@@ -151,7 +151,7 @@ Warning and critical are shared by all themes and muted, never neon: warning `#E
 
 - Follow Apple's Human Interface Guidelines; every deviation is listed with its reason in §7.
 - Animations are used where they **help to understand** what happens, never as decoration: short, spring-based, interruptible, and they respect Reduce Motion. Examples:
-  - Ticking off a task: the checkmark draws itself, the row settles into *Done*.
+  - Ticking off a task: the check shows at once, and a moment (0.35 s) later the row folds away vertically where the task leaves the view (into *Completed*, out of *Today*); a repeating task stays with its next date. With Reduce Motion it goes at once.
   - A session starts to wait for you: its row moves into *Needs you* and the count pops gently.
   - An agent's result arrives: its AI accent fades in.
   - A subtask is added by an agent: it unfolds in place, marked with the AI accent.
