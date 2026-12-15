@@ -770,17 +770,6 @@
         }
       }
     },
-    "A Claude Code session started outside Mina and linked to this task (/mina-link, /mina-start)": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine ausserhalb von Mina gestartete Claude-Code-Session, die mit diesem Task verknüpft ist (/mina-link, /mina-start)"
-          }
-        }
-      }
-    },
     "A Mac starts a task by itself only when the task is marked “Run on its host” and its context names that Mac and allows running. Everything else you start yourself.": {
       "extractionState": "manual",
       "localizations": {
@@ -1941,17 +1930,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sessions fortsetzen in"
-          }
-        }
-      }
-    },
-    "Continue the last session's conversation instead of starting a new one": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Gespräch der letzten Session fortsetzen, statt eine neue zu starten"
           }
         }
       }
@@ -4100,6 +4078,17 @@
         }
       }
     },
+    "More Ways to Start": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere Startarten"
+          }
+        }
+      }
+    },
     "More is planned than there is free time between your meetings": {
       "extractionState": "manual",
       "localizations": {
@@ -4729,17 +4718,6 @@
         }
       }
     },
-    "No session yet": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch keine Session"
-          }
-        }
-      }
-    },
     "No sessions": {
       "extractionState": "manual",
       "localizations": {
@@ -5354,6 +5332,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Organisator"
+          }
+        }
+      }
+    },
+    "Other ways to start: with or without Remote Control, in a terminal, or resume the last conversation": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Startarten: mit oder ohne Remote Control, in einem Terminal oder das letzte Gespräch fortsetzen"
           }
         }
       }
@@ -6253,17 +6242,6 @@
         }
       }
     },
-    "Session in a terminal": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Session in einem Terminal"
-          }
-        }
-      }
-    },
     "Sessions": {
       "extractionState": "manual",
       "localizations": {
@@ -6616,24 +6594,24 @@
         }
       }
     },
-    "Start Claude Code for this task, in a worktree of its working repository, with its context. Remote Control off (%@); the arrow starts it the other way.": {
+    "Start Claude Code for this task, in a worktree of its working repository, with its context. Remote Control off (%@).": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code für diese Aufgabe starten, in einem Worktree ihres Arbeits-Repositorys, mit ihrem Kontext. Remote Control aus (%@); der Pfeil startet es andersherum."
+            "value": "Claude Code für diesen Task starten, in einem Worktree seines Arbeits-Repositorys, mit seinem Kontext. Remote Control aus (%@)."
           }
         }
       }
     },
-    "Start Claude Code for this task, in a worktree of its working repository, with its context. Remote Control on (%@); the arrow starts it the other way.": {
+    "Start Claude Code for this task, in a worktree of its working repository, with its context. Remote Control on (%@).": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code für diese Aufgabe starten, in einem Worktree ihres Arbeits-Repositorys, mit ihrem Kontext. Remote Control an (%@); der Pfeil startet es andersherum."
+            "value": "Claude Code für diesen Task starten, in einem Worktree seines Arbeits-Repositorys, mit seinem Kontext. Remote Control ein (%@)."
           }
         }
       }

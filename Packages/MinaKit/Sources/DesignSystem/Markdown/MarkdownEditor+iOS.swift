@@ -7,10 +7,24 @@
     public struct MarkdownEditor: UIViewRepresentable {
         @Binding var text: String
         var fontSize: CGFloat
+        var grows: Bool
+        var minHeight: CGFloat?
 
-        public init(text: Binding<String>, fontSize: CGFloat = UIFont.preferredFont(forTextStyle: .body).pointSize) {
+        /// - Parameter grows: as tall as its text (at least `minHeight`) instead of scrolling inside.
+        public init(
+            text: Binding<String>, fontSize: CGFloat = UIFont.preferredFont(forTextStyle: .body).pointSize,
+            grows: Bool = false, minHeight: CGFloat? = nil
+        ) {
             _text = text
             self.fontSize = fontSize
+            self.grows = grows
+            self.minHeight = minHeight
+        }
+
+        public func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+            guard grows, let width = proposal.width, width.isFinite, width > 0 else { return nil }
+            let fitted = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+            return CGSize(width: width, height: max(minHeight ?? 0, ceil(fitted.height)))
         }
 
         public func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
@@ -19,7 +33,7 @@
             let view = UITextView()
             view.delegate = context.coordinator
             view.backgroundColor = .clear
-            view.isScrollEnabled = true
+            view.isScrollEnabled = !grows
             view.autocorrectionType = .default
             view.smartQuotesType = .no
             view.smartDashesType = .no

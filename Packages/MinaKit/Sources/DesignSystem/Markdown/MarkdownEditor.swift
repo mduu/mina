@@ -8,10 +8,33 @@
     public struct MarkdownEditor: NSViewRepresentable {
         @Binding var text: String
         var fontSize: CGFloat
+        /// The height it takes at least; with `grows`, it grows with the text instead of scrolling (nil: as it is
+        /// given).
+        var minHeight: CGFloat?
+        var grows: Bool
 
-        public init(text: Binding<String>, fontSize: CGFloat = NSFont.systemFontSize + 1) {
+        /// - Parameter grows: as tall as its text (at least `minHeight`), for a form that scrolls as a whole: long
+        ///   notes are seen at once, not through a small window.
+        public init(
+            text: Binding<String>, fontSize: CGFloat = NSFont.systemFontSize + 1, grows: Bool = false,
+            minHeight: CGFloat? = nil
+        ) {
             _text = text
             self.fontSize = fontSize
+            self.grows = grows
+            self.minHeight = minHeight
+        }
+
+        public func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSScrollView, context: Context) -> CGSize? {
+            guard grows, let width = proposal.width, width.isFinite, width > 0,
+                let textView = nsView.documentView as? NSTextView, let layoutManager = textView.layoutManager,
+                let container = textView.textContainer
+            else { return nil }
+            let inset = textView.textContainerInset
+            container.containerSize = NSSize(width: max(width - inset.width * 2, 1), height: .greatestFiniteMagnitude)
+            layoutManager.ensureLayout(for: container)
+            let used = layoutManager.usedRect(for: container).height + inset.height * 2 + fontSize
+            return CGSize(width: width, height: max(minHeight ?? 0, ceil(used)))
         }
 
         public func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
@@ -34,7 +57,7 @@
             textView.setAccessibilityLabel(String(localized: "Markdown"))
             let scrollView = NSScrollView()
             scrollView.drawsBackground = false
-            scrollView.hasVerticalScroller = true
+            scrollView.hasVerticalScroller = !grows
             scrollView.autohidesScrollers = true
             scrollView.documentView = textView
             textView.string = text

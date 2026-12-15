@@ -18,74 +18,65 @@ struct SessionPane: View {
             if let status = model.snapshot.statuses[task.id] {
                 AgentProposalsBar(model: model, status: status)
             }
-            if let link = PullRequestLink.first(
-                in: [task.source?.url, model.snapshot.statuses[task.id]?.pullRequest, task.title, task.body])
-            {
-                PullRequestBar(link: link)
-                Divider()
+            // Starting a session and the pull request are in the action bar on top; here the controls of the
+            // session that runs, above its terminal.
+            if let record { header(record) }
+            terminal(record)
+        }
+    }
+
+    private func header(_ record: SessionRecord) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "terminal")
+                .symbolEffect(.variableColor.iterative, options: .repeating, isActive: record.state == .running)
+            Group {
+                Text(record.state.label).font(.callout.weight(.semibold))
+                    .foregroundStyle(record.state == .needsYou ? palette.warning : palette.text)
+                if model.remoteSessions.contains(record.id), record.state.isActive {
+                    Label("Remote Control", systemImage: "iphone.radiowaves.left.and.right")
+                        .font(.caption).foregroundStyle(palette.primary).lineLimit(1).fixedSize()
+                        .help("Also open in the Claude app and on claude.ai/code under the task's name")
+                }
+                if let question = record.question, record.state == .needsYou {
+                    Text(question).font(.callout).foregroundStyle(palette.text2).lineLimit(1)
+                }
             }
-            HStack(spacing: 10) {
-                Image(systemName: "terminal")
-                    .symbolEffect(.variableColor.iterative, options: .repeating, isActive: record?.state == .running)
-                if let record {
-                    Text(record.state.label).font(.callout.weight(.semibold))
-                        .foregroundStyle(record.state == .needsYou ? palette.warning : palette.text)
-                    if model.remoteSessions.contains(record.id), record.state.isActive {
-                        Label("Remote Control", systemImage: "iphone.radiowaves.left.and.right")
-                            .font(.caption).foregroundStyle(palette.primary).lineLimit(1).fixedSize()
-                            .help("Also open in the Claude app and on claude.ai/code under the task's name")
-                    }
-                    if let question = record.question, record.state == .needsYou {
-                        Text(question).font(.callout).foregroundStyle(palette.text2).lineLimit(1)
-                    }
-                } else if linkedSession != nil {
-                    Text("Session in a terminal").font(.callout.weight(.semibold)).lineLimit(1).fixedSize()
-                        .help(
-                            "A Claude Code session started outside Mina and linked to this task (/mina-link, /mina-start)"
-                        )
-                } else {
-                    Text("No session yet").font(.callout).foregroundStyle(palette.text2)
-                }
-                Spacer()
-                if record?.state.isActive != true, let linked = linkedSession {
-                    Button("Resume in Mina") { model.resumeLinkedSession(linked, taskID: task.id) }
-                        .help("Continue the linked session in Mina's terminal (close it in the other terminal first)")
-                    Button("Open in \(externalTerminal.name)") { model.openLinkedSession(linked) }
-                        .help("Continue the linked session in \(externalTerminal.name)")
-                }
-                actions(record)
+            Spacer()
+            if record.state.isActive, model.terminals.isRunning(record.id) { runningActions(record) }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(palette.elevated)
+    }
+
+    @ViewBuilder private func terminal(_ record: SessionRecord?) -> some View {
+        let area = model.sessionArea(of: record)
+        if let record, area == .window {
+            VStack(spacing: 8) {
+                Text("The terminal is open in its own window.").font(.callout).foregroundStyle(
+                    palette.term.opacity(0.8))
+                Button("Bring Back") { dismissWindow(id: "terminal", value: record.id) }
+                    .help("Close the window and show the terminal here again")
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(palette.elevated)
-            let area = model.sessionArea(of: record)
-            if let record, area == .window {
-                VStack(spacing: 8) {
-                    Text("The terminal is open in its own window.").font(.callout).foregroundStyle(
-                        palette.term.opacity(0.8))
-                    Button("Bring Back") { dismissWindow(id: "terminal", value: record.id) }
-                        .help("Close the window and show the terminal here again")
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(palette.deep)
+            .environment(\.colorScheme, .dark)
+        } else if let record, area == .terminal {
+            SessionTerminalView(store: model.terminals, id: record.id)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
                 .background(palette.deep)
-                .environment(\.colorScheme, .dark)
-            } else if let record, area == .terminal {
-                SessionTerminalView(store: model.terminals, id: record.id)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(palette.deep)
-            } else if let record, area == .resume {
-                VStack(spacing: 8) {
-                    Text(
-                        record.state == .limited
-                            ? "The Claude limit was reached." : "This session ended when Mina quit."
-                    )
-                    .foregroundStyle(palette.term)
-                    Button("Resume") { model.resumeSession(record) }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(palette.deep)
+        } else if let record, area == .resume {
+            VStack(spacing: 8) {
+                Text(
+                    record.state == .limited
+                        ? "The Claude limit was reached." : "This session ended when Mina quit."
+                )
+                .foregroundStyle(palette.term)
+                Button("Resume") { model.resumeSession(record) }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(palette.deep)
         }
     }
 
@@ -116,56 +107,8 @@ struct SessionPane: View {
             .help("End the session's process")
     }
 
-    /// A session started outside Mina on this Mac and linked to the task.
-    private var linkedSession: (session: String, directory: URL)? {
-        guard let status = model.snapshot.statuses[task.id], status.external, status.hostID == model.host?.id,
-            let session = status.session, let directory = status.directory
-        else { return nil }
-        return (session, URL(filePath: directory, directoryHint: .isDirectory))
-    }
-
     private var externalTerminal: ExternalTerminal {
         externalApp.isEmpty ? .terminal : .named(externalApp)
-    }
-
-    @ViewBuilder private func actions(_ record: SessionRecord?) -> some View {
-        if let record, record.state.isActive, model.terminals.isRunning(record.id) {
-            runningActions(record)
-        } else if model.startingSessions.contains(task.id) {
-            HStack(spacing: 6) {
-                ProgressView().controlSize(.small)
-                Text("Preparing the worktree…").font(.callout).foregroundStyle(palette.text2)
-            }
-        } else {
-            let remote = model.snapshot.remoteControl(of: task)
-            Menu {
-                Button(remote.value ? "Start without Remote Control" : "Start with Remote Control") {
-                    model.startSession(for: task, remoteControl: !remote.value)
-                }
-                if let record, record.agentSessionID != nil {
-                    Button("Resume Last Conversation") { model.resumeSession(record) }
-                        .help("Continue the last session's conversation instead of starting a new one")
-                }
-            } label: {
-                Label(remote.value ? "Start Session with Remote Control" : "Start Session", systemImage: "play.fill")
-            } primaryAction: {
-                model.startSession(for: task)
-            }
-            .fixedSize()
-            .help(
-                remote.value
-                    ? Text(
-                        """
-                        Start Claude Code for this task, in a worktree of its working repository, with its context. \
-                        Remote Control on (\(remote.origin.label)); the arrow starts it the other way.
-                        """)
-                    : Text(
-                        """
-                        Start Claude Code for this task, in a worktree of its working repository, with its context. \
-                        Remote Control off (\(remote.origin.label)); the arrow starts it the other way.
-                        """)
-            )
-        }
     }
 }
 

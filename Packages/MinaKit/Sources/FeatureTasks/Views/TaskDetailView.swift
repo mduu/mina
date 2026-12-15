@@ -19,14 +19,15 @@ public struct TaskDetailView<ContextSection: View>: View {
     /// Starting the task's session on its Mac, in place of the toggle (the iPhone; nil shows the toggle).
     var runControl: RunControl?
 
-    @State private var title = ""
-    @State private var notes = ""
-    @State private var estimateText = ""
-    @State private var tagsText = ""
-    @FocusState private var focusedField: DetailField?
+    @State var title = ""
+    @State var notes = ""
+    @State var estimateText = ""
+    @State var tagsText = ""
+    @FocusState var focusedField: DetailField?
+    @State var isWide = false
     @Environment(\.minaPalette) var palette
 
-    private enum DetailField: Hashable {
+    enum DetailField: Hashable {
         case estimate, tags
     }
 
@@ -46,107 +47,44 @@ public struct TaskDetailView<ContextSection: View>: View {
     }
 
     public var body: some View {
-        Form {
-            Section {
-                HStack(alignment: .firstTextBaseline) {
-                    Button {
-                        change { $0 = $0.isDone ? reopened($0) : $0.completing(at: Date()) }
-                    } label: {
-                        Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle").font(.title2)
+        Group {
+            if isWide {
+                // Wide: the notes get the left column to themselves, the fields the right one.
+                HStack(alignment: .top, spacing: 0) {
+                    Form {
+                        headerSection
+                        runSection
+                        notesSection(minHeight: 320)
                     }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(task.isDone ? Color.accentColor : .secondary)
-                    .help(task.isDone ? "Mark as not done" : "Mark as done")
-                    TextField("Title", text: $title, prompt: Text("Title"), axis: .vertical)
-                        .labelsHidden()
-                        .font(.title2.weight(.semibold))
-                        .textFieldStyle(.plain)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .onSubmit(commitTitle)
-                }
-                if !task.steps.isEmpty {
-                    ForEach(task.steps, id: \.line) { step in
-                        Toggle(
-                            isOn: Binding(
-                                get: { step.isDone },
-                                set: { value in change { $0.body = Step.setting(value, line: step.line, in: $0.body) } }
-                            )
-                        ) {
-                            Text(step.text).strikethrough(step.isDone).foregroundStyle(
-                                step.isDone ? .secondary : .primary)
-                        }
-                        .checkboxToggle()
+                    .formStyle(.grouped)
+                    Divider()
+                    Form {
+                        whenSection
+                        contextSectionView
+                        detailsSection
+                        deleteSection
                     }
+                    .formStyle(.grouped)
+                    .frame(width: 380)
                 }
-            }
-
-            if let runControl {
-                RunControlSection(control: runControl, isMarked: task.run) { value in change { $0.run = value } }
-            }
-
-            Section("Notes") {
-                MarkdownEditor(text: $notes)
-                    .frame(minHeight: 120)
-                    .onChange(of: notes) { _, value in
-                        if value != task.body { change { $0.body = value } }
-                    }
-                Text(String(localized: "Markdown. Lines like “- [ ] step” are steps; click the box to tick one.")).font(
-                    .caption
-                )
-                .foregroundStyle(
-                    .secondary)
-            }
-
-            Section("When") {
-                dateRow(
-                    "Start", addHelp: "When you want to see the task", removeHelp: "Remove the start date",
-                    value: task.start
-                ) { value in change { $0.start = value } }
-                dateRow(
-                    "Due", addHelp: "When it must be done", removeHelp: "Remove the due date", value: task.due
-                ) { value in change { $0.due = value } }
-                remindersRow
-                repeatRow
-            }
-
-            if !(contextSection is EmptyView) {
-                Section("Context") { contextSection }
-            }
-
-            Section("Details") {
-                Toggle("Flagged", isOn: Binding(get: { task.flagged }, set: { value in change { $0.flagged = value } }))
-                if runControl == nil { runToggle }
-                if let remoteControlInherited {
-                    InheritedBoolPicker(
-                        "Remote Control", value: task.remoteControl, inherited: remoteControlInherited,
-                        help:
-                            "Start this task's sessions with Claude Code's Remote Control, to follow them in the Claude app",
-                        onChange: { value in change { $0.remoteControl = value } })
+            } else {
+                Form {
+                    headerSection
+                    runSection
+                    whenSection
+                    contextSectionView
+                    detailsSection
+                    notesSection(minHeight: 200)
+                    deleteSection
                 }
-                LabeledContent("Estimate") {
-                    TextField("e.g. 2h", text: $estimateText)
-                        .multilineTextAlignment(.trailing)
-                        .focused($focusedField, equals: .estimate)
-                        .onSubmit(commitEstimate)
-                        .help("How long it takes, for you and Claude together: 30m, 2h, 1d (8 hours)")
-                }
-                LabeledContent("Tags") {
-                    TextField("comma separated", text: $tagsText)
-                        .multilineTextAlignment(.trailing)
-                        .focused($focusedField, equals: .tags)
-                        .onSubmit(commitTags)
-                }
-                Picker("List", selection: Binding(get: { currentList ?? .inbox }, set: onMove)) {
-                    ForEach(lists, id: \.ref) { item in Text(item.title).tag(item.ref) }
-                }
-            }
-
-            Section {
-                Button("Delete Task", role: .destructive, action: onDelete)
+                .formStyle(.grouped)
             }
         }
-        .formStyle(.grouped)
+        .onGeometryChange(for: Bool.self) {
+            $0.size.width >= Self.twoColumnWidth
+        } action: {
+            isWide = $0
+        }
         .onAppear(perform: syncFields)
         .onChange(of: task) { old, new in
             if old.id != new.id || title == old.title { title = new.title }
@@ -167,7 +105,7 @@ public struct TaskDetailView<ContextSection: View>: View {
 
     // MARK: Rows
 
-    private func dateRow(
+    func dateRow(
         _ label: LocalizedStringKey, addHelp: LocalizedStringKey, removeHelp: LocalizedStringKey, value: DateValue?,
         set: @escaping (DateValue?) -> Void
     ) -> some View {
@@ -231,25 +169,25 @@ public struct TaskDetailView<ContextSection: View>: View {
         if updated != task { onChange(updated) }
     }
 
-    private func reopened(_ task: TaskItem) -> TaskItem {
+    func reopened(_ task: TaskItem) -> TaskItem {
         var task = task
         task.done = nil
         return task
     }
 
-    private func commitTitle() {
+    func commitTitle() {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, trimmed != task.title else { return }
         change { $0.title = trimmed }
     }
 
-    private func commitEstimate() {
+    func commitEstimate() {
         let estimate = Self.estimate(from: estimateText, current: task.estimate)
         estimateText = estimate?.text ?? ""
         if estimate != task.estimate { change { $0.estimate = estimate } }
     }
 
-    private func commitTags() {
+    func commitTags() {
         let tags = tagsText.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         if tags != task.tags { change { $0.tags = tags } }
     }
@@ -261,7 +199,7 @@ public struct TaskDetailView<ContextSection: View>: View {
         return Effort(trimmed) ?? current
     }
 
-    private func syncFields() {
+    func syncFields() {
         title = task.title
         notes = task.body
         estimateText = task.estimate?.text ?? ""
@@ -280,7 +218,7 @@ public struct TaskDetailView<ContextSection: View>: View {
 }
 
 extension TaskDetailView {
-    private var remindersRow: some View {
+    var remindersRow: some View {
         LabeledContent("Reminders") {
             VStack(alignment: .trailing, spacing: 4) {
                 ForEach(Array(task.reminders.enumerated()), id: \.offset) { index, reminder in
@@ -313,7 +251,7 @@ extension TaskDetailView {
         }
     }
 
-    private var repeatRow: some View {
+    var repeatRow: some View {
         LabeledContent("Repeat") {
             HStack {
                 Picker(

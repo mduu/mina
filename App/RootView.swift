@@ -247,14 +247,15 @@ struct RootView: View {
         } else if let task = model.selectedTask {
             let effective = model.snapshot.effectiveContexts(of: task)
             let hostLine = model.hostLine(effective)
-            if model.sessionArea(of: model.sessions.latest(of: task.id)) != nil {
-                VSplitView {
-                    taskDetail(task, effective: effective, hostLine: hostLine)
-                    SessionPane(model: model, task: task)
-                        .frame(minHeight: 220, idealHeight: 380, maxHeight: .infinity)
-                }
-            } else {
-                VStack(spacing: 0) {
+            VStack(spacing: 0) {
+                TaskActionBar(model: model, task: task)
+                if model.sessionArea(of: model.sessions.latest(of: task.id)) != nil {
+                    VSplitView {
+                        taskDetail(task, effective: effective, hostLine: hostLine)
+                        SessionPane(model: model, task: task)
+                            .frame(minHeight: 220, idealHeight: 380, maxHeight: .infinity)
+                    }
+                } else {
                     taskDetail(task, effective: effective, hostLine: hostLine)
                     SessionPane(model: model, task: task)
                 }
