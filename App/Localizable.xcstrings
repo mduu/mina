@@ -704,6 +704,50 @@
         }
       }
     },
+    "1 week": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Woche"
+          }
+        }
+      }
+    },
+    "1 year": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Jahr"
+          }
+        }
+      }
+    },
+    "3 months": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 Monate"
+          }
+        }
+      }
+    },
+    "30 days": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 Tage"
+          }
+        }
+      }
+    },
     "5-hour limit": {
       "extractionState": "manual",
       "localizations": {
@@ -2365,6 +2409,17 @@
         }
       }
     },
+    "Each Mac deletes its older automation runs; the latest run of every automation stays": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Mac löscht seine älteren Läufe; der letzte Lauf jeder Automation bleibt"
+          }
+        }
+      }
+    },
     "Empty": {
       "extractionState": "manual",
       "localizations": {
@@ -2714,6 +2769,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Für Automation-Läufe, zusätzlich zu deinen Claude-Code-Einstellungen auf diesem Mac. Eines pro Zeile, z. B. Bash(git *)."
+          }
+        }
+      }
+    },
+    "Forever": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für immer"
           }
         }
       }
@@ -3135,6 +3201,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zoom-Meeting beitreten"
+          }
+        }
+      }
+    },
+    "Keep runs": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läufe behalten"
           }
         }
       }

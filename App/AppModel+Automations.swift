@@ -71,6 +71,7 @@ extension AppModel {
             }
             return
         }
+        pruneRunsOncePerDay(now: now, store: store, hostID: host.id)
         guard !helperIsOn else { return }
         let mine = AutomationEligibility.runnable(snapshot.automations, snapshot: snapshot, hostID: host.id)
         let running = Set(snapshot.runs.filter { $0.state == .running }.map(\.automation)).union(runningAutomations)
@@ -276,6 +277,25 @@ extension AppModel {
     func deleteAutomation(_ automation: Automation) {
         selectedAutomationID = nil
         perform { try await $0.deleteAutomation(automation.id) }
+    }
+
+    /// Sets how long each Mac keeps its automation runs, and applies it now.
+    func setRunRetention(_ days: Int) {
+        runsPrunedOn = nil
+        perform { try await $0.setRunRetention(days: days) }
+        scheduleAutomations()
+    }
+
+    /// Deletes this Mac's runs older than `run-retention-days`, at most once a day.
+    private func pruneRunsOncePerDay(now: Date, store: ContainerStore, hostID: String) {
+        if let last = runsPrunedOn, Calendar.current.isDate(last, inSameDayAs: now) { return }
+        runsPrunedOn = now
+        let runs = snapshot.runs
+        let days = snapshot.runRetentionDays
+        Task {
+            await AutomationPlanner.deleteExpiredRuns(in: store, runs: runs, hostID: hostID, days: days)
+            snapshot = await store.current
+        }
     }
 
     /// The daily briefing template (specs/projectidea.md §5.9): a weekday automation with the prompt.

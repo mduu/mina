@@ -28,6 +28,9 @@ public struct Snapshot: Sendable, Equatable {
     public var proposals: [KnowledgeProposal] = []
     /// Automation runs of every host, newest first.
     public var runs: [AutomationRun] = []
+    /// `run-retention-days` in `mina.md`: how long a host keeps the files of its automation runs (`0`: keep them).
+    public var runRetentionDays = Snapshot.defaultRunRetentionDays
+    public static let defaultRunRetentionDays = 30
 
     public init(
         groups: [ListGroup] = [], lists: [TaskList] = [], tasks: [ListRef: [TaskItem]] = [:],

@@ -50,6 +50,7 @@ public actor ContainerStore {
             next.theme = settings.string("theme")
             next.personalContexts = settings.strings("contexts").compactMap(ItemID.init)
             next.remoteControl = settings.bool("remote-control")
+            next.runRetentionDays = Self.runRetention(in: settings)
         }
         try loadContextsAndKnowledge(into: &next)
         try loadStatuses(into: &next)

@@ -12,6 +12,18 @@ import UserNotifications
 public enum HelperMain {
     private static let logger = Logger(subsystem: "com.marcduerst.mina", category: "helper")
 
+    /// Automations and runs, after ending this host's stale runs and deleting its expired ones.
+    static func tidiedRuns(in store: ContainerStore, hostID: String) async throws -> Snapshot {
+        var light = try await store.loadAutomationsOnly()
+        if !AutomationPlanner.stale(light.runs, host: hostID).isEmpty {
+            await AutomationPlanner.endStaleRuns(in: store, runs: light.runs, hostID: hostID)
+            light = try await store.loadAutomationsOnly()
+        }
+        await AutomationPlanner.deleteExpiredRuns(
+            in: store, runs: light.runs, hostID: hostID, days: light.runRetentionDays)
+        return light
+    }
+
     /// Runs one pass and returns the exit code.
     public static func run() async -> Int32 {
         guard let configuration = HelperConfiguration.load() else {
@@ -22,11 +34,7 @@ public enum HelperMain {
         let host = HostIdentity.current(makeID: { ItemID.random().rawValue })
         let store = ContainerStore(layout: ContainerLayout(root: root))
         do {
-            var light = try await store.loadAutomationsOnly()
-            if !AutomationPlanner.stale(light.runs, host: host.id).isEmpty {
-                await AutomationPlanner.endStaleRuns(in: store, runs: light.runs, hostID: host.id)
-                light = try await store.loadAutomationsOnly()
-            }
+            let light = try await tidiedRuns(in: store, hostID: host.id)
             let now = Date()
             var state = HelperState.load()
             let fingerprint = HelperState.fingerprint(of: root)

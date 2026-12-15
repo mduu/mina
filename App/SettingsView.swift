@@ -143,6 +143,17 @@ struct SettingsView: View {
             if model.helperStatus == .requiresApproval {
                 Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
             }
+            Picker(
+                "Keep runs",
+                selection: Binding(get: { model.snapshot.runRetentionDays }, set: { model.setRunRetention($0) })
+            ) {
+                Text("1 week").tag(7)
+                Text("30 days").tag(30)
+                Text("3 months").tag(90)
+                Text("1 year").tag(365)
+                Text("Forever").tag(0)
+            }
+            .help("Each Mac deletes its older automation runs; the latest run of every automation stays")
         }
         Section("Briefing") {
             if let briefing = model.snapshot.automations.first(where: \.briefing) {

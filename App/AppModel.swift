@@ -61,6 +61,8 @@ final class AppModel {
     @ObservationIgnored var waitingUpdates: [ItemID: TaskItem] = [:]
     /// Stale automation runs already ended (or tried) in this launch.
     @ObservationIgnored var staleRunsTried: Set<String> = []
+    /// The day this Mac last deleted its expired automation runs (once a day is enough).
+    @ObservationIgnored var runsPrunedOn: Date?
     @ObservationIgnored var adoptedAutomations: Set<ItemID> = []
     let reviews = RunReviews()
     /// Each running session's access to Mina's MCP server, ended with the session.

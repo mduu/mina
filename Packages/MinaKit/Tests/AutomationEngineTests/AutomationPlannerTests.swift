@@ -77,3 +77,29 @@ struct AgentAliveTests {
         #expect(!AutomationPlanner.isAgentAlive(999_999))
     }
 }
+
+struct RunRetentionTests {
+    @Test func expiredRunsAreThisHostsOldOnesButNeverTheLatestOfAnAutomation() {
+        let now = Date(timeIntervalSince1970: 10_000_000)
+        let day: TimeInterval = 86_400
+        let digest = ItemID.random()
+        let monthly = ItemID.random()
+        func run(
+            _ id: String, _ automation: ItemID, daysAgo: Double, host: String = "mine", state: SessionState = .done
+        )
+            -> AutomationRun
+        {
+            AutomationRun(
+                id: id, automation: automation, started: now.addingTimeInterval(-daysAgo * day), state: state,
+                host: host)
+        }
+        let runs = [
+            run("fresh", digest, daysAgo: 2), run("old", digest, daysAgo: 40), run("older", digest, daysAgo: 50),
+            run("other-mac", digest, daysAgo: 60, host: "theirs"), run("stuck", digest, daysAgo: 45, state: .running),
+            run("only", monthly, daysAgo: 90),
+        ]
+        let expired = AutomationPlanner.expired(runs, host: "mine", days: 30, now: now).map(\.id)
+        #expect(expired == ["old", "older"])
+        #expect(AutomationPlanner.expired(runs, host: "mine", days: 0, now: now).isEmpty)
+    }
+}

@@ -62,6 +62,30 @@ extension AutomationPlanner {
     }
 }
 
+extension AutomationPlanner {
+    /// This host's runs older than the retention (`run-retention-days`, `0`: keep all). The newest run of each
+    /// automation stays, whatever its age, so its last result can still be read and continued.
+    public static func expired(
+        _ runs: [AutomationRun], host: String, days: Int, now: Date = Date()
+    ) -> [AutomationRun] {
+        guard days > 0 else { return [] }
+        let limit = now.addingTimeInterval(-Double(days) * 86_400)
+        let newest = Dictionary(runs.map { ($0.automation, $0) }) { $0.started >= $1.started ? $0 : $1 }
+        return runs.filter { run in
+            run.host == host && run.state != .running && run.started < limit && newest[run.automation]?.id != run.id
+        }
+    }
+
+    /// Deletes this host's expired runs (the app at launch, the helper on its passes).
+    public static func deleteExpiredRuns(in store: ContainerStore, runs: [AutomationRun], hostID: String, days: Int)
+        async
+    {
+        let expired = expired(runs, host: hostID, days: days)
+        guard !expired.isEmpty else { return }
+        try? await store.deleteRuns(expired.map(\.id), hostID: hostID)
+    }
+}
+
 /// The Inbox task Mina adds after two failed runs of an automation in a row.
 public enum AutomationFailure {
     /// The task's source key: one task per failed run, whichever of app and helper notices it first.

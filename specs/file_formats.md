@@ -51,6 +51,7 @@ format: 1
 theme: terracotta
 done-retention-months: 4
 minutes-retention-months: 0
+run-retention-days: 30
 contexts: [m9e2t4hb]
 notifications:
   due-ahead: 1d
@@ -58,7 +59,7 @@ notifications:
 ---
 ```
 
-`done-retention-months`: how long done tasks are kept (§10); `minutes-retention-months` the same for meeting minutes (`0`: keep). `remote-control`: whether sessions start with Remote Control unless a group, list or task says otherwise (absent: off). `contexts`: the personal context(s) every list and task inherits (the top of the inheritance: settings → group → list → task). `notifications.due-ahead`: the heads-up before a due date (`0` turns it off); `day-time`: the time used for start dates, due dates and relative reminders that have no time. Which devices notify, which notification kinds are on, which calendars are *mine* and to which group each belongs are settings of each device (`UserDefaults`), not of the container: calendar IDs differ per device. `format` is the version of these formats. A migration carries the version it upgrades to and the version after which it is removed; migrations never run on every launch.
+`done-retention-months`: how long done tasks are kept (§10); `minutes-retention-months` the same for meeting minutes (`0`: keep). `run-retention-days`: how long each Mac keeps the files of its automation runs (default 30, `0`: keep); each Mac deletes only its own (in the app once a day, in the helper on its passes), never a run still running and never the latest run of an automation. `remote-control`: whether sessions start with Remote Control unless a group, list or task says otherwise (absent: off). `contexts`: the personal context(s) every list and task inherits (the top of the inheritance: settings → group → list → task). `notifications.due-ahead`: the heads-up before a due date (`0` turns it off); `day-time`: the time used for start dates, due dates and relative reminders that have no time. Which devices notify, which notification kinds are on, which calendars are *mine* and to which group each belongs are settings of each device (`UserDefaults`), not of the container: calendar IDs differ per device. `format` is the version of these formats. A migration carries the version it upgrades to and the version after which it is removed; migrations never run on every launch.
 
 ## 4. Task
 
@@ -327,7 +328,7 @@ The body holds what agents added (AI content): proposed steps, notes. `proposed-
 
 A session started outside Mina and linked to the task (`/mina-start`, `/mina-link`) adds `external: true` and `directory` (the folder it runs in, to resume it there).
 
-`hosts/h7pc3m2a/runs/2026-12-11-0800-r5j8d2nw.md`: one file per automation run, frontmatter `automation`, `task` (only for automations that still run a task), `started`, `finished`, `state`, `session`, `directory` (the folder the agent worked in, so the run can be continued as a session there) and `pid` (only while it runs, so the app can stop a run the helper started); the body is the result for review.
+`hosts/h7pc3m2a/runs/2026-12-11-0800-r5j8d2nw.md`: one file per automation run, frontmatter `automation`, `task` (only for automations that still run a task), `started`, `finished`, `state`, `session`, `directory` (the folder the agent worked in, so the run can be continued as a session there) and `pid` (only while it runs, so the app can stop a run the helper started); the body is the result for review. Runs older than `run-retention-days` (`mina.md`) are deleted by their host.
 
 `hosts/h7pc3m2a/automations/r5j8d2nw.md`: the automation's state on this host — frontmatter with free keys the automation sets through the MCP server (for example `cursor: 2026-12-12T09:41:00Z`), and `updated`. Only the host that runs the automation writes it.
 
