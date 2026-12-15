@@ -27,7 +27,7 @@ Mina is **not a project management tool** and needs no server: everything is pla
 - **⌘K** finds any task, list, page or command.
 
 <p align="center">
-  <img src="docs/readme/mina-list.png" alt="A list with its tasks; the task detail with notes, dates and the contexts it inherits" width="90%">
+  <img src="docs/readme/mina-list.png" alt="A list with its tasks; the task detail with Start Session and Review in Sylvra on top, its steps, dates and the contexts it inherits" width="90%">
 </p>
 
 ### 2. Planning the day and the week
