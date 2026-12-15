@@ -254,6 +254,12 @@ struct RunRetentionStoreTests {
         #expect(try container.read("mina.md").contains("[unclosed"))
     }
 
+    @Test func aRetentionThatIsNoNumberKeepsEveryRun() async throws {
+        let container = TemporaryContainer()
+        try container.write("---\nformat: 1\nrun-retention-days: 90d\n---\n", to: "mina.md")
+        #expect(try await container.store.load().runRetentionDays == 0)
+    }
+
     @Test func theRetentionIsReadAndWritten() async throws {
         let container = TemporaryContainer()
         try container.write("---\nformat: 1\nrun-retention-days: 7\n---\n", to: "mina.md")

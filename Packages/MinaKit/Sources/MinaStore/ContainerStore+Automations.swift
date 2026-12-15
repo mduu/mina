@@ -155,12 +155,21 @@ extension ContainerStore {
 
     /// Deletes runs of this host (only this host writes, and so deletes, its runs).
     public func deleteRuns(_ ids: [String], hostID: String) throws {
+        // The app and the helper may both tidy up: a run already gone is no error; the others are still tried.
+        var failure: Error?
         for id in ids {
-            // The app and the helper may both tidy up: one already gone is no error.
             let file = layout.hostFolder(hostID).appending(path: "runs/\(id).md")
-            if fileSystem.exists(file) { try fileSystem.remove(file) }
+            do {
+                if fileSystem.exists(file) { try fileSystem.remove(file) }
+            } catch {
+                if fileSystem.exists(file) { failure = error }
+            }
         }
-        snapshot.runs.removeAll { $0.host == hostID && ids.contains($0.id) }
+        snapshot.runs.removeAll { run in
+            run.host == hostID && ids.contains(run.id)
+                && !fileSystem.exists(layout.hostFolder(hostID).appending(path: "runs/\(run.id).md"))
+        }
+        if let failure { throw failure }
     }
 
     /// Writes a run's file on this host (only this host writes its runs).
@@ -194,6 +203,8 @@ extension ContainerStore {
     }
 
     static func runRetention(in settings: MarkdownDocument) -> Int {
-        settings.int("run-retention-days").map { max(0, $0) } ?? Snapshot.defaultRunRetentionDays
+        // Missing: the default. Set but not a number ("90d"): keep every run rather than guess.
+        guard settings.string("run-retention-days") != nil else { return Snapshot.defaultRunRetentionDays }
+        return settings.int("run-retention-days").map { max(0, $0) } ?? 0
     }
 }
