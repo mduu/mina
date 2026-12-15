@@ -284,3 +284,31 @@ struct RunRetentionStoreTests {
         #expect(await container.store.current.runs.map(\.host) == ["theirs"])
     }
 }
+
+struct OwnWritesTests {
+    @Test func onlyThisMacsStatusRunsAndHostFileNeedNoReload() {
+        let root = URL(filePath: "/tmp/mina-own-writes", directoryHint: .isDirectory)
+        #expect(OwnWrites.isOwn("/tmp/mina-own-writes/hosts/me/status/7k3m9pqa.md", root: root, hostID: "me"))
+        #expect(
+            OwnWrites.isOwn("/tmp/mina-own-writes/hosts/me/runs/2026-12-15-0730-r5j8d2nw.md", root: root, hostID: "me"))
+        #expect(OwnWrites.isOwn("/tmp/mina-own-writes/hosts/me/host.md", root: root, hostID: "me"))
+        #expect(!OwnWrites.isOwn("/tmp/mina-own-writes/hosts/me/proposals/k4p7m2xa.md", root: root, hostID: "me"))
+        #expect(!OwnWrites.isOwn("/tmp/mina-own-writes/hosts/other/status/7k3m9pqa.md", root: root, hostID: "me"))
+        #expect(!OwnWrites.isOwn("/tmp/mina-own-writes/lists/checkout/a.md", root: root, hostID: "me"))
+    }
+
+    @Test func aStatusOnlyFresherByLessThanAMinuteIsNotWrittenAgain() throws {
+        var old = MarkdownDocument()
+        old.set("state", "running")
+        old.set("updated", plain: "2026-12-15T09:00:00+01:00")
+        var fresh = old
+        fresh.set("updated", plain: "2026-12-15T09:00:30+01:00")
+        #expect(ContainerStore.onlyFreshened(fresh, from: old, within: 60))
+        fresh.set("updated", plain: "2026-12-15T09:01:30+01:00")
+        #expect(!ContainerStore.onlyFreshened(fresh, from: old, within: 60))
+        var changed = old
+        changed.set("state", "needs-you")
+        changed.set("updated", plain: "2026-12-15T09:00:10+01:00")
+        #expect(!ContainerStore.onlyFreshened(changed, from: old, within: 60))
+    }
+}

@@ -5,6 +5,14 @@ import MinaStore
 /// Reloading from disk and writing typed notes: reloads wait for file events to settle, notes are written after a
 /// short pause and flushed when Mina quits.
 extension AppModel {
+    /// Reloads after changes on disk, but not for files only this Mac writes (its sessions' status, its runs, its
+    /// host file): the store has them already, and a working session writes its status often.
+    func filesChanged(_ paths: [String]) {
+        guard let root = dataRoot?.url, let host else { return scheduleReload() }
+        if !paths.isEmpty, paths.allSatisfy({ OwnWrites.isOwn($0, root: root, hostID: host.id) }) { return }
+        scheduleReload()
+    }
+
     /// Reloads once file events settle (a run writing every second would otherwise reload the container each time).
     func scheduleReload() {
         reloadTask?.cancel()

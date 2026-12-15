@@ -284,7 +284,10 @@ public actor ContainerStore {
     }
 
     func write(_ document: MarkdownDocument, to file: URL) throws {
-        try fileSystem.write(Data(try document.serialized().utf8), to: file)
+        let text = try document.serialized()
+        // Unchanged: no write, so neither iCloud nor the file watchers of other Macs (or this one) react.
+        if let written = documents[file], (try? written.serialized()) == text, fileSystem.exists(file) { return }
+        try fileSystem.write(Data(text.utf8), to: file)
         documents[file] = document
     }
 

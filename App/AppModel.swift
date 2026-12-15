@@ -163,8 +163,8 @@ final class AppModel {
         startHeartbeat()
         pickUpTasks()
         configureHelper()
-        watcher = DirectoryWatcher(url: root.url) { [weak self] _ in
-            Task { @MainActor in self?.scheduleReload() }
+        watcher = DirectoryWatcher(url: root.url) { [weak self] paths in
+            Task { @MainActor in self?.filesChanged(paths) }
         }
     }
 

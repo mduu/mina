@@ -106,7 +106,7 @@ extension ContainerStore {
         document.set("title", title)
         document.set("external", bool: nil)
         document.set("directory", nil)
-        try write(document, to: file)
+        if !Self.onlyFreshened(document, from: documents[file], within: 60) { try write(document, to: file) }
         snapshot.statuses[record.taskID] = HostStatus(
             taskID: record.taskID, hostID: hostID, state: record.state, updated: record.updated,
             session: record.agentSessionID,
@@ -153,5 +153,22 @@ extension ContainerStore {
                 next.statuses[taskID] = status
             }
         }
+    }
+}
+
+extension ContainerStore {
+    /// Whether `document` differs from the one written only by an `updated` less than `seconds` newer: a session
+    /// reports every tool it runs, and writing (and syncing through iCloud) its status each time would make every
+    /// Mac reload; its state, question and session are written at once, its time at most once a minute.
+    static func onlyFreshened(
+        _ document: MarkdownDocument, from written: MarkdownDocument?, within seconds: TimeInterval
+    )
+        -> Bool
+    {
+        guard var written, let new = document.string("updated").flatMap(DateValue.init)?.date(),
+            let old = written.string("updated").flatMap(DateValue.init)?.date(), new.timeIntervalSince(old) < seconds
+        else { return false }
+        written.set("updated", plain: document.string("updated"))
+        return (try? written.serialized()) == (try? document.serialized())
     }
 }
