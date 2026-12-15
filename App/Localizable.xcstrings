@@ -1725,6 +1725,17 @@
         }
       }
     },
+    "Claude is writing the note": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude schreibt die Notiz"
+          }
+        }
+      }
+    },
     "Claude limit reached": {
       "extractionState": "manual",
       "localizations": {
@@ -3470,6 +3481,17 @@
         }
       }
     },
+    "Let Claude write the note again for the day as it is now (runs its automation)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude schreibt die Notiz neu, für den Tag, wie er jetzt ist (führt ihre Automation aus)"
+          }
+        }
+      }
+    },
     "Limit reached": {
       "comment": "Session state: the Claude usage limit was reached",
       "extractionState": "manual",
@@ -4692,6 +4714,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kein nächster Lauf"
+          }
+        }
+      }
+    },
+    "No note yet today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute noch keine Notiz."
           }
         }
       }
@@ -8234,6 +8267,28 @@
         }
       }
     },
+    "Write": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreiben"
+          }
+        }
+      }
+    },
+    "Write Again": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu schreiben"
+          }
+        }
+      }
+    },
     "Write It Now": {
       "extractionState": "manual",
       "localizations": {
@@ -8263,6 +8318,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notiz für dieses Meeting schreiben"
+          }
+        }
+      }
+    },
+    "Writing …": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreibt …"
           }
         }
       }

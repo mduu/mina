@@ -26,6 +26,7 @@ public struct DayBriefingView: View {
     let onOpenMeeting: (String) -> Void
     let onOpenInbox: (() -> Void)?
     let onHide: (() -> Void)?
+    var rewrite: NoteRewrite?
 
     @Environment(\.minaPalette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -69,7 +70,9 @@ public struct DayBriefingView: View {
                 .buttonStyle(.borderless)
             }
             if briefing.inboxToSort > 0 { inbox }
-            if let note { aiNote(note) }
+            if note != nil || rewrite != nil {
+                BriefingNoteView(note: note, rewrite: rewrite, showsAll: showsAll)
+            }
         }
         .padding(style == .full ? 20 : 14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -236,28 +239,6 @@ public struct DayBriefingView: View {
                 }
             }
         }
-    }
-
-    private func aiNote(_ note: Note) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Label("From Claude", systemImage: "sparkles")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(palette.text2)
-            Text(markdown(note.text))
-                .foregroundStyle(palette.text)
-                .lineLimit(showsAll ? nil : 2)
-                .textSelection(.enabled)
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .aiAccent()
-        .help("Written by Claude at \(note.written.formatted(date: .omitted, time: .shortened))")
-    }
-
-    private func markdown(_ text: String) -> AttributedString {
-        (try? AttributedString(
-            markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-            ?? AttributedString(text)
     }
 
     private var background: some View {

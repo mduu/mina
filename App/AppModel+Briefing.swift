@@ -18,6 +18,14 @@ extension AppModel {
     /// The automation that writes the AI note.
     var briefingAutomation: Automation? { snapshot.automations.first(where: \.briefing) }
 
+    /// Writing the AI note again from *Today*, when the note is turned on: runs its automation now.
+    var briefingNoteRewrite: DayBriefingView.NoteRewrite? {
+        guard let automation = briefingAutomation, automation.enabled else { return nil }
+        return DayBriefingView.NoteRewrite(isRunning: isRunning(automation.id)) { [weak self] in
+            self?.runAutomation(automation)
+        }
+    }
+
     /// Opens a task of the briefing: on *Today* if it is there, else in its list.
     func openBriefingTask(_ id: ItemID) {
         if let task = snapshot.task(id), PlanningRules().isInToday(task) {

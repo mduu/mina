@@ -175,6 +175,7 @@ extension RootView {
                                 briefingExpanded = false
                             }
                         )
+                        .noteRewrite(model.briefingNoteRewrite)
                         .padding(12)
                         .background(palette.surface, ignoresSafeAreaEdges: [])
                     } else if plannedToday.minutes > 0 {
@@ -204,6 +205,7 @@ extension RootView {
                 onOpenTask: { model.openBriefingTask($0) }, onOpenMeeting: { model.openBriefingMeeting($0) },
                 onOpenInbox: { model.selection = .inbox }
             )
+            .noteRewrite(model.briefingNoteRewrite)
             .padding(16)
         }
         .background(palette.elevated)
