@@ -83,12 +83,13 @@ struct DayBriefingTests {
     @Test func allDoneCountsWhatWasTickedOffToday() {
         let done = TaskItem(title: "Done", due: day(15), done: date(15, 7))
         let yesterday = TaskItem(title: "Old", due: day(14), done: date(14, 18))
+        let repeating = TaskItem(title: "Plants", due: day(18), lastDone: date(15, 7, 30))
         let briefing = DayBriefingBuilder(
-            snapshot: snapshot([done, yesterday]), events: [], freeMinutes: nil, rules: rules
+            snapshot: snapshot([done, yesterday, repeating]), events: [], freeMinutes: nil, rules: rules
         )
         .build()
         #expect(briefing.isAllDone)
-        #expect(briefing.doneToday == 1)
+        #expect(briefing.doneToday == 2)
     }
 
     @Test func theNextMeetingIsTheFirstNotEnded() {
@@ -103,6 +104,7 @@ struct DayBriefingTests {
         )
         .build()
         #expect(briefing.nextMeeting?.title == "Sync")
+        #expect(briefing.isAllDone)
         #expect(briefing.meetingsLeft == 1)
     }
 

@@ -64,6 +64,8 @@ final class AppModel {
     /// The day this Mac last deleted its expired automation runs (once a day is enough).
     @ObservationIgnored var runsPrunedOn: Date?
     @ObservationIgnored var adoptedAutomations: Set<ItemID> = []
+    /// The note automation is being created (Settings › Briefing).
+    @ObservationIgnored var creatingBriefingNote = false
     let reviews = RunReviews()
     /// Each running session's access to Mina's MCP server, ended with the session.
     @ObservationIgnored var mcpAccesses: [UUID: AutomationJob.MCPAccess] = [:]

@@ -5,9 +5,11 @@ import MinaCore
 /// The briefing on top of *Today* (`specs/ux_design.md` §2.1): Mina works it out itself, on every change; the AI
 /// note of the morning is the result of the one automation marked `briefing`, set up in the settings.
 extension AppModel {
-    var dayBriefing: DayBriefing {
+    /// The briefing with the parts the settings turn on (passed in, so the view redraws when they change).
+    func dayBriefing(startEarly: Bool, upcoming: Bool) -> DayBriefing {
         DayBriefingBuilder.today(
-            snapshot: snapshot, events: calendarAccess == .granted ? todayEvents : [], freeMinutes: freeMinutesToday)
+            snapshot: snapshot, events: calendarAccess == .granted ? todayEvents : [], freeMinutes: freeMinutesToday,
+            startEarly: startEarly, upcoming: upcoming)
     }
 
     /// Today's AI note, if the note automation wrote one.
@@ -38,8 +40,11 @@ extension AppModel {
         if var automation = briefingAutomation {
             automation.enabled = on
             update(automation)
-        } else if on {
+        } else if on, !creatingBriefingNote {
+            // Until the new automation is in the snapshot, a second click must not add another.
+            creatingBriefingNote = true
             perform { store in
+                defer { Task { @MainActor in self.creatingBriefingNote = false } }
                 _ = try await store.addAutomation(
                     title: String(localized: "Daily briefing note"), prompt: BriefingNote.prompt,
                     schedule: Schedule(days: [1, 2, 3, 4, 5], at: (7, 30)), briefing: true)
@@ -48,7 +53,8 @@ extension AppModel {
         }
     }
 
-    /// The time of day the note is written, in minutes; nil if its schedule is not a plain daily time.
+    /// The time of day the note is written, in minutes (its first time); nil if its schedule has none, as a custom
+    /// cron expression.
     var briefingNoteMinutes: Int? { briefingAutomation?.schedule.spec?.times.first }
 
     func setBriefingNote(minutes: Int) {
@@ -67,7 +73,10 @@ extension AppModel {
     /// The briefing automation of before: its prompt asked for the whole briefing, which Mina now writes itself.
     /// A prompt still the old template becomes the note's; one the user changed stays.
     func adoptBriefingAutomation() {
-        guard var automation = briefingAutomation, BriefingNote.isLegacyTemplate(automation.prompt) else { return }
+        guard var automation = briefingAutomation, BriefingNote.isLegacyTemplate(automation.prompt),
+            !adoptedAutomations.contains(automation.id)
+        else { return }
+        adoptedAutomations.insert(automation.id)
         automation.prompt = BriefingNote.prompt
         update(automation)
     }

@@ -64,8 +64,8 @@ public struct DayBriefing: Equatable, Sendable {
     /// Open tasks in the Inbox without a date: nothing plans them yet, they wait to be sorted.
     public var inboxToSort = 0
 
-    /// Nothing open on *Today* any more.
-    public var isAllDone: Bool { openCount == 0 }
+    /// Nothing open on *Today* and no session waiting for an answer.
+    public var isAllDone: Bool { openCount == 0 && focus.isEmpty }
     public var isOverbooked: Bool { freeMinutes.map { planned.minutes > $0 } ?? false }
 }
 
@@ -118,8 +118,12 @@ public struct DayBriefingBuilder {
                 .init(eventID: $0.id, title: $0.title, start: $0.start, end: $0.end, isOnline: $0.url != nil)
             },
             openCount: today.count,
-            doneToday: tasks.filter { $0.done.map { rules.calendar.isDate($0, inSameDayAs: rules.now) } ?? false }
-                .count,
+            // A repeating task ticked off today has a new date and `lastDone`, not `done`.
+            doneToday: tasks.filter { task in
+                [task.done, task.lastDone].contains {
+                    $0.map { rules.calendar.isDate($0, inSameDayAs: rules.now) } ?? false
+                }
+            }.count,
             planned: planned,
             freeMinutes: freeMinutes,
             focus: focus,

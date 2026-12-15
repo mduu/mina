@@ -28,6 +28,7 @@ public struct DayBriefingView: View {
     let onHide: (() -> Void)?
 
     @Environment(\.minaPalette) private var palette
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
         briefing: DayBriefing, note: Note? = nil, style: Style = .band, isExpanded: Binding<Bool> = .constant(true),
@@ -73,8 +74,8 @@ public struct DayBriefingView: View {
         .padding(style == .full ? 20 : 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(background)
-        .animation(.snappy(duration: 0.2), value: isExpanded)
-        .animation(.snappy(duration: 0.25), value: briefing)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: isExpanded)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: briefing)
     }
 
     private var hiddenCount: Int {
@@ -231,7 +232,7 @@ public struct DayBriefingView: View {
                 }
                 ForEach(items) { item in
                     BriefingItemRow(item: item, now: briefing.day) { onOpenTask(item.taskID) }
-                        .transition(.opacity.combined(with: .move(edge: .top)))
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
                 }
             }
         }

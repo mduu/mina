@@ -21,6 +21,8 @@ struct RootView: View {
     @AppStorage("today.briefingHiddenOn") var briefingHiddenOn = ""
     /// Whether *Today* shows the briefing (Settings).
     @AppStorage(BriefingSettings.shownKey) var showsBriefing = true
+    @AppStorage(BriefingSettings.startEarlyKey) var briefingStartEarly = true
+    @AppStorage(BriefingSettings.upcomingKey) var briefingUpcoming = true
     @State var briefingExpanded = false
     /// The week calendar shows Monday to Friday only.
     @AppStorage("week.workWeek") var showsWorkWeek = false

@@ -10,6 +10,7 @@ struct MobileToday: View {
     /// Opens a meeting by its `CalendarEvent.id`.
     let openMeeting: @MainActor (String) -> Void
     let openTask: @MainActor @Sendable (ItemID) -> Void
+    let openInbox: @MainActor () -> Void
     @Environment(\.minaPalette) private var palette
     @State private var briefingExpanded = false
 
@@ -21,7 +22,8 @@ struct MobileToday: View {
             VStack(alignment: .leading, spacing: 14) {
                 DayBriefingView(
                     briefing: model.dayBriefing, note: model.briefingNote, isExpanded: $briefingExpanded,
-                    onOpenTask: { openTask($0) }, onOpenMeeting: { openMeeting($0) })
+                    onOpenTask: { openTask($0) }, onOpenMeeting: { openMeeting($0) },
+                    onOpenInbox: { openInbox() })
                 meetings
             }
             .padding(.horizontal, 4)

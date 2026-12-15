@@ -161,7 +161,8 @@ extension RootView {
                 VStack(spacing: 0) {
                     if showsBriefingBand {
                         DayBriefingView(
-                            briefing: model.dayBriefing, note: model.briefingNote, isExpanded: $briefingExpanded,
+                            briefing: model.dayBriefing(startEarly: briefingStartEarly, upcoming: briefingUpcoming),
+                            note: model.briefingNote, isExpanded: $briefingExpanded,
                             onOpenTask: { model.openBriefingTask($0) },
                             onOpenMeeting: { model.openBriefingMeeting($0) },
                             onOpenInbox: { model.selection = .inbox },
@@ -194,7 +195,8 @@ extension RootView {
     var briefingDetail: some View {
         ScrollView {
             DayBriefingView(
-                briefing: model.dayBriefing, note: model.briefingNote, style: .full,
+                briefing: model.dayBriefing(startEarly: briefingStartEarly, upcoming: briefingUpcoming),
+                note: model.briefingNote, style: .full,
                 onOpenTask: { model.openBriefingTask($0) }, onOpenMeeting: { model.openBriefingMeeting($0) },
                 onOpenInbox: { model.selection = .inbox }
             )

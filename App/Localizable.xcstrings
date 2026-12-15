@@ -3221,7 +3221,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inbox: %lld einzuordnen"
+            "value": "Eingang: %lld einzuordnen"
           }
         }
       }
@@ -4537,7 +4537,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch schreibt kein Mac die Notiz: Ihre Kontexte müssen einen Mac nennen und das Ausführen erlauben. Unter «Läufe zeigen» fügst du einen hinzu."
+            "value": "Noch schreibt kein Mac die Notiz: ihre Kontexte müssen einen Mac nennen und das Ausführen erlauben. Unter «Läufe zeigen» fügst du einen hinzu."
           }
         }
       }
@@ -5177,7 +5177,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Offen in Today"
+            "value": "Offen in «Heute»"
           }
         }
       }
@@ -5210,7 +5210,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inbox öffnen"
+            "value": "Eingang öffnen"
           }
         }
       }
@@ -6446,7 +6446,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Briefing in Today zeigen"
+            "value": "Briefing in «Heute» zeigen"
           }
         }
       }

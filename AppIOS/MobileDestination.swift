@@ -15,7 +15,9 @@ struct MobileDestination: View {
     var body: some View {
         switch route {
         case .today:
-            MobileToday(model: model, openMeeting: { path.append(.meeting($0)) }, openTask: { path.append(.task($0)) })
+            MobileToday(
+                model: model, openMeeting: { path.append(.meeting($0)) }, openTask: { path.append(.task($0)) },
+                openInbox: { path.append(.list(.inbox)) })
         case .scheduled:
             MobileTaskList(
                 model: model, title: String(localized: "Scheduled"),

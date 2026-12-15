@@ -11,10 +11,6 @@ public enum BriefingSettings {
     /// Whether it names what comes up in the next days when today has room (default on).
     public static let upcomingKey = "briefing.upcoming"
 
-    public static func isOn(_ key: String, in defaults: UserDefaults = .standard) -> Bool {
-        defaults.object(forKey: key) as? Bool ?? true
-    }
-
     /// `2026-12-15`: the day the band was hidden, so it comes back the next day.
     public static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
@@ -23,13 +19,14 @@ public enum BriefingSettings {
 }
 
 extension DayBriefingBuilder {
-    /// Today's briefing with this device's settings, the same on the Mac and the iPhone.
+    /// Today's briefing, the same on the Mac and the iPhone; `startEarly` and `upcoming` are the settings of the
+    /// device (the Mac's Settings › Briefing; on the iPhone both are on).
     public static func today(
-        snapshot: Snapshot, events: [CalendarEvent], freeMinutes: Int?, defaults: UserDefaults = .standard
+        snapshot: Snapshot, events: [CalendarEvent], freeMinutes: Int?, startEarly: Bool = true, upcoming: Bool = true
     ) -> DayBriefing {
         var builder = DayBriefingBuilder(snapshot: snapshot, events: events, freeMinutes: freeMinutes)
-        builder.includesStartEarly = BriefingSettings.isOn(BriefingSettings.startEarlyKey, in: defaults)
-        builder.includesUpcoming = BriefingSettings.isOn(BriefingSettings.upcomingKey, in: defaults)
+        builder.includesStartEarly = startEarly
+        builder.includesUpcoming = upcoming
         return builder.build()
     }
 }

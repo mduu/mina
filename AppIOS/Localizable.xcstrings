@@ -2175,7 +2175,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inbox: %lld einzuordnen"
+            "value": "Eingang: %lld einzuordnen"
           }
         }
       }
@@ -3603,7 +3603,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Offen in Today"
+            "value": "Offen in «Heute»"
           }
         }
       }
@@ -3625,7 +3625,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inbox öffnen"
+            "value": "Eingang öffnen"
           }
         }
       }

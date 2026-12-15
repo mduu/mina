@@ -29,17 +29,15 @@ struct SessionPane: View {
         HStack(spacing: 10) {
             Image(systemName: "terminal")
                 .symbolEffect(.variableColor.iterative, options: .repeating, isActive: record.state == .running)
-            Group {
-                Text(record.state.label).font(.callout.weight(.semibold))
-                    .foregroundStyle(record.state == .needsYou ? palette.warning : palette.text)
-                if model.remoteSessions.contains(record.id), record.state.isActive {
-                    Label("Remote Control", systemImage: "iphone.radiowaves.left.and.right")
-                        .font(.caption).foregroundStyle(palette.primary).lineLimit(1).fixedSize()
-                        .help("Also open in the Claude app and on claude.ai/code under the task's name")
-                }
-                if let question = record.question, record.state == .needsYou {
-                    Text(question).font(.callout).foregroundStyle(palette.text2).lineLimit(1)
-                }
+            Text(record.state.label).font(.callout.weight(.semibold))
+                .foregroundStyle(record.state == .needsYou ? palette.warning : palette.text)
+            if model.remoteSessions.contains(record.id), record.state.isActive {
+                Label("Remote Control", systemImage: "iphone.radiowaves.left.and.right")
+                    .font(.caption).foregroundStyle(palette.primary).lineLimit(1).fixedSize()
+                    .help("Also open in the Claude app and on claude.ai/code under the task's name")
+            }
+            if let question = record.question, record.state == .needsYou {
+                Text(question).font(.callout).foregroundStyle(palette.text2).lineLimit(1)
             }
             Spacer()
             if record.state.isActive, model.terminals.isRunning(record.id) { runningActions(record) }
