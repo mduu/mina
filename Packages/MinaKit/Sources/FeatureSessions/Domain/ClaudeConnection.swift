@@ -10,7 +10,8 @@ public enum ClaudeConnection {
     /// as this host.
     public static func addArguments(cli: URL, dataRoot: URL, hostID: String) -> [String] {
         [
-            "mcp", "add", "--scope", "user", "--transport", "stdio", "--env", "MINA_HOST_ID=\(hostID)", serverName,
+            // --env takes any number of values: another option must follow it, or the name is read as one.
+            "mcp", "add", "--env", "MINA_HOST_ID=\(hostID)", "--scope", "user", "--transport", "stdio", serverName,
             "--", cli.path, "mcp", "--data-root=\(dataRoot.path)",
         ]
     }
