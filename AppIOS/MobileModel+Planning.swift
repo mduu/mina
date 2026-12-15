@@ -61,8 +61,8 @@ extension MobileModel {
         }
     }
 
-    /// The newest result of the briefing automation.
+    /// Today's newest result of the briefing automation.
     var briefingRun: AutomationRun? {
-        snapshot.briefingRun
+        snapshot.briefingRun(on: Date())
     }
 }

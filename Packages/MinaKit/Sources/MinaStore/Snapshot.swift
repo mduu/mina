@@ -142,9 +142,12 @@ extension Snapshot {
 }
 
 extension Snapshot {
-    /// The newest successful run of the briefing automation, shown on *Today*.
-    public var briefingRun: AutomationRun? {
+    /// The newest successful run of the briefing automation, shown on *Today*: only one started on `day`, since an
+    /// older briefing describes a day that is over.
+    public func briefingRun(on day: Date, calendar: Calendar = .current) -> AutomationRun? {
         guard let briefing = automations.first(where: \.briefing) else { return nil }
-        return runs.first { $0.automation == briefing.id && $0.state == .done }
+        return runs.first {
+            $0.automation == briefing.id && $0.state == .done && calendar.isDate($0.started, inSameDayAs: day)
+        }
     }
 }

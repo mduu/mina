@@ -43,9 +43,9 @@ extension AppModel {
         selectedAutomationID = result.run.automation
     }
 
-    /// The newest result of the briefing automation, for *Today*.
+    /// Today's newest result of the briefing automation, for *Today*.
     var briefingRun: AutomationRun? {
-        snapshot.briefingRun
+        snapshot.briefingRun(on: Date())
     }
 
     // MARK: Scheduling
