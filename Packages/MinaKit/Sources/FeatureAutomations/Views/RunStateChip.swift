@@ -15,7 +15,8 @@ public struct RunStateChip: View {
     public var body: some View {
         HStack(spacing: 4) {
             if state == .running || state == .claimed {
-                ProgressView().controlSize(.mini)
+                // Static: a spinner kept the window redrawing for as long as the run took.
+                Image(systemName: "bolt.fill").font(.caption2).foregroundStyle(color)
             } else {
                 Circle().fill(color).frame(width: 7, height: 7)
             }

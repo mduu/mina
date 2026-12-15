@@ -15,7 +15,6 @@ struct TerminalWindow: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 Image(systemName: "terminal")
-                    .symbolEffect(.variableColor.iterative, options: .repeating, isActive: record?.state == .running)
                 Text(record?.state.label ?? String(localized: "Ended")).font(.callout.weight(.semibold))
                 Spacer()
                 if let record, record.state.isActive, model.terminals.isRunning(record.id) {

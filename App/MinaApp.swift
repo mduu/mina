@@ -102,7 +102,8 @@ private struct QuickCaptureHotKey: View {
     }
 }
 
-/// The menu bar icon: it pulses gently while sessions run and shows how many need you (nothing runs unseen).
+/// The menu bar icon: a ticked list while sessions or runs are in progress, and how many need you (nothing runs
+/// unseen). It doesn't move: an endless pulse redrew the menu bar many times a second for as long as a session lived.
 private struct MenuBarLabel: View {
     let model: AppModel
 
@@ -111,7 +112,6 @@ private struct MenuBarLabel: View {
         let needing = model.sessions.needingYou.count
         HStack(spacing: 2) {
             Image(systemName: active > 0 ? "checklist.checked" : "checklist")
-                .symbolEffect(.pulse, options: .repeating, isActive: active > 0)
             if needing > 0 { Text("\(needing)") }
         }
         .help(active > 0 ? "\(active) sessions or automation runs in progress" : "Mina")

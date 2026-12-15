@@ -97,8 +97,8 @@ public struct TaskRow: View {
     }
 }
 
-/// The state of a task's session as a chip. Running work moves a little (a spinner, a pulse), so it is recognisable
-/// as work without being loud (specs/ux_design.md §6); SwiftUI's effects follow Reduce Motion.
+/// The state of a task's session as a chip, by symbol and colour. It doesn't move: a spinner or pulse per row redraws
+/// the window many times a second for as long as a session lives (specs/ux_design.md §6).
 struct StatusChip: View {
     let status: String
     @Environment(\.minaPalette) private var palette
@@ -106,9 +106,9 @@ struct StatusChip: View {
     var body: some View {
         HStack(spacing: 4) {
             if status == SessionState.running.label || status == SessionState.claimed.label {
-                ProgressView().controlSize(.mini)
+                Image(systemName: "bolt.fill")
             } else if status == SessionState.needsYou.label {
-                Image(systemName: "exclamationmark.bubble.fill").symbolEffect(.pulse, options: .repeating)
+                Image(systemName: "exclamationmark.bubble.fill")
             }
             Text(status)
         }

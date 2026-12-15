@@ -28,7 +28,6 @@ struct SessionPane: View {
     private func header(_ record: SessionRecord) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "terminal")
-                .symbolEffect(.variableColor.iterative, options: .repeating, isActive: record.state == .running)
             Text(record.state.label).font(.callout.weight(.semibold))
                 .foregroundStyle(record.state == .needsYou ? palette.warning : palette.text)
             if model.remoteSessions.contains(record.id), record.state.isActive {

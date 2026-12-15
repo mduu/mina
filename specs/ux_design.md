@@ -162,7 +162,7 @@ Warning and critical are shared by all themes and muted, never neon: warning `#E
 
 ### 6.1 Work in progress
 
-Work that runs is recognisable as work, quietly: a small spinner in the chip of a task whose session runs, a pulsing symbol where a session needs you, the terminal symbol of a running session animating its strokes, and a gentle pulse of the menu bar icon while sessions run (with the number that need you). No bouncing, no colour flashing; every effect is SwiftUI's own and follows Reduce Motion.
+Work that runs is recognisable as work, quietly and **without endless animation**: a bolt in the chip of a task whose session or run works, a speech bubble in the warning colour where a session needs you, a ticked list as the menu bar icon while sessions run (with the number that need you). Nothing loops while a session lives: a spinner or pulse redraws the window (and the menu bar) many times a second, for hours, which showed as a busy WindowServer on a 120 Hz screen. Short transitions (ticking off, expanding) stay; every effect is SwiftUI's own and follows Reduce Motion.
 
 ## 7. Deviations from the Human Interface Guidelines
 
