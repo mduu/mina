@@ -6,8 +6,8 @@ import SwiftUI
 
 /// What Mina does for a task, on top of its detail (specs/ux_design.md §2): start its Claude Code session (in Mina or
 /// in a terminal, with or without Remote Control, or resume the last conversation), continue a session linked from
-/// a terminal, and review its pull request in Sylvra or on GitHub. Once the session runs, its state shows here and
-/// its controls sit above the terminal.
+/// a terminal, and review its pull request in Sylvra or on GitHub. A running session's state and controls sit above
+/// its terminal instead.
 struct TaskActionBar: View {
     let model: AppModel
     let task: TaskItem
@@ -18,6 +18,18 @@ struct TaskActionBar: View {
         let record = model.sessions.latest(of: task.id)
         let link = PullRequestLink.first(
             in: [task.source?.url, model.snapshot.statuses[task.id]?.pullRequest, task.title, task.body])
+        // A running session shows its state and controls above its terminal; the bar keeps the pull request.
+        if !isRunning(record) || link != nil {
+            bar(record, link: link)
+        }
+    }
+
+    private func isRunning(_ record: SessionRecord?) -> Bool {
+        guard let record else { return false }
+        return record.state.isActive && model.terminals.isRunning(record.id)
+    }
+
+    private func bar(_ record: SessionRecord?, link: PullRequestLink?) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 10) {
                 session(record)
@@ -45,8 +57,8 @@ struct TaskActionBar: View {
     // MARK: The session
 
     @ViewBuilder private func session(_ record: SessionRecord?) -> some View {
-        if let record, record.state.isActive, model.terminals.isRunning(record.id) {
-            state(record)
+        if isRunning(record) {
+            EmptyView()
         } else if model.startingSessions.contains(task.id) {
             ProgressView().controlSize(.small)
             Text("Preparing the worktree…").font(.callout).foregroundStyle(palette.text2)
@@ -57,20 +69,6 @@ struct TaskActionBar: View {
                     .help("Continue the linked session in Mina's terminal (close it in the other terminal first)")
                 Button("Open in \(externalTerminal.name)") { model.openLinkedSession(linked) }
                     .help("Continue the linked session in \(externalTerminal.name)")
-            }
-        }
-    }
-
-    private func state(_ record: SessionRecord) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "terminal")
-                .symbolEffect(.variableColor.iterative, options: .repeating, isActive: record.state == .running)
-                .foregroundStyle(record.state == .needsYou ? palette.warning : palette.primary)
-            Text(record.state.label)
-                .font(.callout.weight(.semibold))
-                .foregroundStyle(record.state == .needsYou ? palette.warning : palette.text)
-            if let question = record.question, record.state == .needsYou {
-                Text(question).font(.callout).foregroundStyle(palette.text2).lineLimit(1)
             }
         }
     }
