@@ -53,7 +53,8 @@
             textView.textContainer?.widthTracksTextView = true
             textView.textContainer?.containerSize = NSSize(width: 0, height: CGFloat.greatestFiniteMagnitude)
             textView.setAccessibilityLabel(String(localized: "Markdown"))
-            let scrollView = NSScrollView()
+            let scrollView = EditorScrollView()
+            scrollView.passesScrollOn = grows
             scrollView.drawsBackground = false
             scrollView.hasVerticalScroller = !grows
             scrollView.autohidesScrollers = true
@@ -95,6 +96,20 @@
                 guard let textView = notification.object as? MarkdownTextView else { return }
                 textView.restyle()
                 if text.wrappedValue != textView.string { text.wrappedValue = textView.string }
+            }
+        }
+    }
+
+    /// The editor's scroll view: when the editor grows with its text it has nothing to scroll, and hands the scroll
+    /// wheel on to the form around it, which would otherwise stop scrolling over the notes.
+    final class EditorScrollView: NSScrollView {
+        var passesScrollOn = false
+
+        override func scrollWheel(with event: NSEvent) {
+            if passesScrollOn, let next = nextResponder {
+                next.scrollWheel(with: event)
+            } else {
+                super.scrollWheel(with: event)
             }
         }
     }

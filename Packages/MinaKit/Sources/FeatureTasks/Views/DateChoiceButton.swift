@@ -19,24 +19,41 @@ struct DateChoiceButton<Label: View>: View {
             label()
         }
         .popover(isPresented: $isOpen, arrowEdge: .bottom) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    quick("Today", days: 0)
-                    quick("Tomorrow", days: 1)
-                    quick("Next Week", days: 7)
+            // Side by side where there is room, the quick picks above the calendar on a narrow iPhone.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 12) {
+                    quickPicks(axis: .vertical).padding(.top, 6)
+                    Divider()
+                    calendar
                 }
-                .padding(.top, 6)
-                Divider()
-                DatePicker("Date", selection: $day, displayedComponents: .date)
-                    .datePickerStyle(.graphical)
-                    .labelsHidden()
-                    .onChange(of: day) { _, new in
-                        guard isOpen, new != selected else { return }
-                        pick(new)
-                    }
+                VStack(spacing: 10) {
+                    quickPicks(axis: .horizontal)
+                    calendar
+                }
             }
             .padding(12)
         }
+    }
+
+    @ViewBuilder private func quickPicks(axis: Axis) -> some View {
+        let layout =
+            axis == .vertical
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 16))
+        layout {
+            quick("Today", days: 0)
+            quick("Tomorrow", days: 1)
+            quick("Next Week", days: 7)
+        }
+    }
+
+    private var calendar: some View {
+        DatePicker("Date", selection: $day, displayedComponents: .date)
+            .datePickerStyle(.graphical)
+            .labelsHidden()
+            .onChange(of: day) { _, new in
+                guard isOpen, new != selected else { return }
+                pick(new)
+            }
     }
 
     private func quick(_ title: LocalizedStringKey, days: Int) -> some View {
@@ -44,7 +61,7 @@ struct DateChoiceButton<Label: View>: View {
             pick(Calendar.current.date(byAdding: .day, value: days, to: Date()) ?? Date())
         }
         .buttonStyle(.borderless)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize()
     }
 
     private func pick(_ date: Date) {
