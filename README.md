@@ -23,7 +23,7 @@ Mina is **not a project management tool** and needs no server: everything is pla
 - **A task is more than a title**: notes in Markdown, steps as checkboxes (`- [ ]`), start and due dates (with or without a time), reminders, an effort estimate, a flag, recurrence (*every 3 days*, *every second Monday*).
 - **Quick capture** from anywhere with a global shortcut or the menu bar: *"Answer Alex tomorrow 9:00 @checkout"* lands in the right list with its date, in English or German.
 - **Drag and drop**: tasks into another list or the Inbox, onto a day or a time in the week calendar.
-- **A styled Markdown editor**: headings, bold, code and checklists are shown in place while the text stays plain Markdown.
+- **A styled Markdown editor**: headings, bold, code and checklists are shown in place while the text stays plain Markdown. An e-mail pasted from Outlook (or a web page) keeps its lists, links and emphasis as Markdown, and long notes grow instead of scrolling in a small box.
 - **⌘K** finds any task, list, page or command.
 
 <p align="center">
@@ -58,7 +58,7 @@ Mina is **not a project management tool** and needs no server: everything is pla
 </p>
 
 ### 4. Claude Code sessions linked to their task
-- **Start a session from a task**: Mina makes a worktree of the context's repository (your working copy stays untouched), opens Claude Code in a built-in terminal and hands it the task, its steps and its context.
+- **Start a session from a task**, with the button on top of the task: Mina makes a worktree of the context's repository (your working copy stays untouched), opens Claude Code in a built-in terminal and hands it the task, its steps and its context.
 - **Needs you** first: sessions that wait for an answer or an approval are listed on top, in the menu bar and as a notification, with Claude's question.
 - **From Claude**: what the agent proposes (steps, an estimate, notes, the pull request) shows in the task with the AI accent, until you accept it.
 - **Resume, restart** (with the conversation or fresh), **continue in your own terminal** (Terminal, iTerm2, Ghostty, Warp …), **detach the terminal** into its own window, or answer from your phone with Claude Code's **Remote Control**.
