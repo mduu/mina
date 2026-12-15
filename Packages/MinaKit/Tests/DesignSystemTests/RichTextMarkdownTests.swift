@@ -49,6 +49,16 @@
             #expect(result == "15. Dezember: Release\n\nz. B. die Tests")
         }
 
+        @Test func aSectionSignOrADashStartingASentenceStaysText() throws {
+            let result = try markdown("<p>§ 5 applies</p><p>– so we agreed</p>")
+            #expect(result.split(separator: "\n").filter { !$0.isEmpty } == ["§ 5 applies", "– so we agreed"])
+        }
+
+        @Test func aSecondParagraphOfAnItemContinuesIt() throws {
+            let result = try markdown("<ol><li><p>First</p><p>more on it</p></li><li><p>Second</p></li></ol>")
+            #expect(result == "1. First\n   more on it\n2. Second")
+        }
+
         @Test func aNumberedListKeepsItsNumbers() throws {
             let result = try markdown(#"<ol start="3"><li>Third</li><li>Fourth</li></ol>"#)
             #expect(result == "3. Third\n4. Fourth")

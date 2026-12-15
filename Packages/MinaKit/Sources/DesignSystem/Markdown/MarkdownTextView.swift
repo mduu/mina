@@ -95,7 +95,11 @@
             let options: [NSAttributedString.DocumentReadingOptionKey: Any]
             let data: Data
             if let html = pasteboard.data(forType: .html) {
-                data = html
+                // No images or style sheets: the import would fetch them (tracking pixels) and block while it does.
+                let source = String(decoding: html, as: UTF8.self).replacingOccurrences(
+                    of: #"<(img|link|script|iframe|object|embed|video|audio|source)\b[^>]*>"#, with: "",
+                    options: [.regularExpression, .caseInsensitive])
+                data = Data(source.utf8)
                 options = [
                     .documentType: NSAttributedString.DocumentType.html,
                     .characterEncoding: String.Encoding.utf8.rawValue,

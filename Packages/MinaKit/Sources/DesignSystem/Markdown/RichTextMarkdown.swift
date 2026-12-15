@@ -39,11 +39,15 @@
             let plain = (text.string as NSString).substring(with: range)
             let lists = paragraph?.textLists ?? []
             let (found, markerLength) = listMarker(plain, inList: !lists.isEmpty)
-            let marker = found ?? (lists.isEmpty ? nil : Marker(ordered: false, number: nil))
             let contentRange = NSRange(location: range.location + markerLength, length: range.length - markerLength)
-            let inline = inlineMarkdown(text, range: contentRange).trimmingCharacters(in: .whitespaces)
+            let raw = inlineMarkdown(text, range: contentRange)
+            // Code keeps its indentation; other text is trimmed.
+            let inline =
+                isMonospaced(text, at: contentRange)
+                ? raw.replacingOccurrences(of: #"\s+$"#, with: "", options: .regularExpression)
+                : raw.trimmingCharacters(in: .whitespaces)
             let level = max(lists.count - 1, 0)
-            if let marker {
+            if let marker = found {
                 let ordered = marker.ordered || lists.last.map(isOrdered) == true
                 let indent = String(repeating: "   ", count: level)
                 if ordered {
@@ -55,12 +59,23 @@
                 counters[level] = nil
                 return indent + "- " + inline
             }
+            // A further paragraph of a list item (no marker of its own) continues it, indented.
+            if !lists.isEmpty {
+                return inline.isEmpty ? "" : String(repeating: "   ", count: level + 1) + inline
+            }
             counters = [:]
             guard !inline.isEmpty else { return "" }
             if let heading = headingLevel(text, range: contentRange, body: body) {
                 return String(repeating: "#", count: heading) + " " + inline.replacingOccurrences(of: "**", with: "")
             }
             return inline
+        }
+
+        private static func isMonospaced(_ text: NSAttributedString, at range: NSRange) -> Bool {
+            guard range.length > 0,
+                let font = text.attribute(.font, at: range.location, effectiveRange: nil) as? PlatformFont
+            else { return false }
+            return font.isFixedPitch || font.fontDescriptor.symbolicTraits.contains(.monoSpace)
         }
 
         private struct Marker {
@@ -75,7 +90,9 @@
             let space = "[\\t \u{00A0}]"
             let gap = inList ? "\(space)+" : "(\\t|\(space){2,})"
             let patterns: [(String, Bool)] = [
-                ("^\(space)*[•·◦▪▫‣⁃∙\\-–*§]\(space)+", false),
+                ("^\(space)*[•·◦▪▫‣⁃∙\\-]\(space)+", false),
+                // «§ 5», «– so» or «* note» starting a sentence: an item only with a tab or two spaces, or in a list.
+                ("^\(space)*[–*§]\(gap)", false),
                 ("^\(space)*o(\\t|\(space){2,})", false),
                 ("^\(space)*(\\d+|[a-zA-Z]|[ivxIVX]+)[.)]\(gap)", true),
                 ("^\\t+(\\d+|[a-zA-Z]|[ivxIVX]+)\\t", true),
@@ -213,7 +230,7 @@
         }
 
         private static func isItem(_ line: String) -> Bool {
-            line.range(of: #"^\s*(- |\d+\. )"#, options: .regularExpression) != nil
+            line.range(of: #"^\s*(- |\d+\. )|^ {3,}\S"#, options: .regularExpression) != nil
         }
     }
 #endif
