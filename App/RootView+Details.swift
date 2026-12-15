@@ -230,10 +230,6 @@ extension RootView {
             }
         )
         .remoteControl(inherited: model.inheritedRemoteControl(of: task))
-        .runTarget(
-            RunTarget(
-                effective: effective, contexts: model.snapshot.contextsByID, hostNames: model.hostNames)
-        )
         .scrollContentBackground(.hidden)
         .background(palette.elevated)
         .id(task.id)

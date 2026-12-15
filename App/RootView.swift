@@ -342,7 +342,7 @@ extension RootView {
                 "How hosts pick up work", systemImage: "desktopcomputer",
                 description: Text(
                     """
-                    A Mac starts a task by itself only when the task is marked “Run on its host” \
+                    A Mac starts a task by itself only when it was started from the iPhone with “Start on …” \
                     and its context names that Mac and allows running. Everything else you start yourself.
                     """
                 )

@@ -14,9 +14,7 @@ public struct TaskDetailView<ContextSection: View>: View {
     let contextSection: ContextSection
     /// What the task inherits for Remote Control (nil hides the setting).
     var remoteControlInherited: InheritedValue<Bool>?
-    /// Which Mac picks the task up when it is marked to run (nil hides the line).
-    var runTarget: RunTarget?
-    /// Starting the task's session on its Mac, in place of the toggle (the iPhone; nil shows the toggle).
+    /// Starting the task's session on its Mac (the iPhone; nil hides the section).
     var runControl: RunControl?
 
     @State var title = ""

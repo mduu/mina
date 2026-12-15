@@ -87,7 +87,6 @@ extension TaskDetailView {
     @ViewBuilder var detailsSection: some View {
         Section("Details") {
             Toggle("Flagged", isOn: Binding(get: { task.flagged }, set: { value in change { $0.flagged = value } }))
-            if runControl == nil { runToggle }
             if let remoteControlInherited {
                 InheritedBoolPicker(
                     "Remote Control", value: task.remoteControl, inherited: remoteControlInherited,

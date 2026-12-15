@@ -4192,17 +4192,6 @@
         }
       }
     },
-    "Run on its host": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf seinem Host ausführen"
-          }
-        }
-      }
-    },
     "Run the automation now, outside the schedule": {
       "extractionState": "manual",
       "localizations": {
@@ -4876,17 +4865,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Kontext hat keine gültige ID oder keinen gültigen Namen."
-          }
-        }
-      }
-    },
-    "The host named by the task's context starts a session for it by itself, if that context allows running": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der im Kontext der Aufgabe genannte Host startet von selbst eine Session dafür, wenn dieser Kontext das Ausführen erlaubt"
           }
         }
       }

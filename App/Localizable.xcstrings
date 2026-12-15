@@ -781,13 +781,13 @@
         }
       }
     },
-    "A Mac starts a task by itself only when the task is marked “Run on its host” and its context names that Mac and allows running. Everything else you start yourself.": {
+    "A Mac starts a task by itself only when it was started from the iPhone with “Start on …” and its context names that Mac and allows running. Everything else you start yourself.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Mac startet eine Aufgabe nur dann von selbst, wenn sie mit „Auf ihrem Host ausführen“ markiert ist und ihr Kontext diesen Mac nennt und das Ausführen erlaubt. Alles andere startest du selbst."
+            "value": "Ein Mac startet eine Aufgabe nur dann von selbst, wenn sie auf dem iPhone mit „Auf … starten“ gestartet wurde und ihr Kontext diesen Mac nennt und das Ausführen erlaubt. Alles andere startest du selbst."
           }
         }
       }
@@ -6097,17 +6097,6 @@
         }
       }
     },
-    "Run on its host": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf seinem Host ausführen"
-          }
-        }
-      }
-    },
     "Run the automation now, outside the schedule": {
       "extractionState": "manual",
       "localizations": {
@@ -7243,17 +7232,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Hintergrunddienst fehlt in diesem Build; Mina führt Automationen aus, solange es geöffnet ist."
-          }
-        }
-      }
-    },
-    "The host named by the task's context starts a session for it by itself, if that context allows running": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der im Kontext der Aufgabe genannte Host startet von selbst eine Session dafür, wenn dieser Kontext das Ausführen erlaubt"
           }
         }
       }
