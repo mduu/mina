@@ -280,11 +280,17 @@ extension AppModel {
         perform { try await $0.deleteAutomation(automation.id) }
     }
 
-    /// Sets how long each Mac keeps its automation runs, and applies it now.
+    /// Sets how long each Mac keeps its automation runs; once written, this Mac tidies up with the new period.
     func setRunRetention(_ days: Int) {
-        runsPrunedOn = nil
-        perform { try await $0.setRunRetention(days: days) }
-        scheduleAutomations()
+        perform { store in
+            try await store.setRunRetention(days: days)
+            let current = await store.current
+            await MainActor.run {
+                self.snapshot = current
+                self.runsPrunedOn = nil
+                self.scheduleAutomations()
+            }
+        }
     }
 
     /// Deletes this Mac's runs older than `run-retention-days`, at most once a day.

@@ -341,7 +341,7 @@ A session started outside Mina and linked to the task (`/mina-start`, `/mina-lin
 - **Retention** *(planned; the setting is read but nothing is deleted yet)*: done tasks are deleted automatically once they have been done for longer than the retention period (`done-retention-months` in `mina.md`, set in Mina's settings, **default 4 months**; `0` turns it off). Done tasks are rarely of interest after a few months; this keeps the container small.
   - A Mac running Mina deletes them at launch and once a day. Deleting is idempotent, so two Macs doing it at once do no harm; the iOS app does not delete.
   - Never deleted automatically: a task an automation runs, a task with a running session, and meeting minutes (they have their own `minutes-retention-months`, default `0` = keep; §4.2).
-  - Automation runs (`hosts/<id>/runs/`) follow the same period; each host deletes its own.
+  - Automation runs (`hosts/<id>/runs/`) have their own period, `run-retention-days` (§3), and are deleted already: each host deletes its own, never a running one and never an automation's latest; with an unreadable `mina.md` nothing is deleted.
 - Until then, done tasks stay in their list folder.
 - Each host removes its own status and run files of deleted tasks; worktrees follow the cleanup rules in [`architecture.md`](architecture.md) §5.3. Deleting a list or context asks what happens to its tasks.
 

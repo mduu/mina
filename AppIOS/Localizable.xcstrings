@@ -645,6 +645,17 @@
         }
       }
     },
+    "A title is needed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es braucht einen Titel."
+          }
+        }
+      }
+    },
     "Accept": {
       "extractionState": "manual",
       "localizations": {
@@ -4491,17 +4502,6 @@
         }
       }
     },
-    "Shows on Today as the briefing": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erscheint in „Heute“ als Briefing"
-          }
-        }
-      }
-    },
     "Shows the sessions and runs, those waiting for you first.": {
       "extractionState": "manual",
       "localizations": {
@@ -4891,13 +4891,13 @@
         }
       }
     },
-    "The latest result of this automation shows on top of Today": {
+    "The item is no longer there.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das neueste Ergebnis dieser Automation erscheint oben in „Heute“"
+            "value": "Der Eintrag ist nicht mehr da."
           }
         }
       }
@@ -5737,6 +5737,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "iCloud"
+          }
+        }
+      }
+    },
+    "mina.md can't be read, so Mina doesn't change it. Fix the file, then try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mina.md lässt sich nicht lesen, deshalb ändert Mina die Datei nicht. Korrigiere sie und versuche es noch einmal."
           }
         }
       }

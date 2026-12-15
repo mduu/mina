@@ -81,8 +81,9 @@ extension ContainerStore {
     /// Reads only automations and runs: the helper's cheap check every minute, without reading every task.
     public func loadAutomationsOnly() throws -> Snapshot {
         var next = Snapshot()
-        if fileSystem.exists(layout.settingsFile), let settings = read(layout.settingsFile, into: &next) {
-            next.runRetentionDays = Self.runRetention(in: settings)
+        if fileSystem.exists(layout.settingsFile) {
+            // Unreadable settings: keep every run rather than delete by a default the user may have changed.
+            next.runRetentionDays = read(layout.settingsFile, into: &next).map { Self.runRetention(in: $0) } ?? 0
         }
         try loadAutomations(into: &next)
         return next
@@ -155,7 +156,9 @@ extension ContainerStore {
     /// Deletes runs of this host (only this host writes, and so deletes, its runs).
     public func deleteRuns(_ ids: [String], hostID: String) throws {
         for id in ids {
-            try fileSystem.remove(layout.hostFolder(hostID).appending(path: "runs/\(id).md"))
+            // The app and the helper may both tidy up: one already gone is no error.
+            let file = layout.hostFolder(hostID).appending(path: "runs/\(id).md")
+            if fileSystem.exists(file) { try fileSystem.remove(file) }
         }
         snapshot.runs.removeAll { $0.host == hostID && ids.contains($0.id) }
     }
@@ -184,7 +187,7 @@ extension ContainerStore {
 extension ContainerStore {
     /// Sets how long each host keeps its automation runs (`0`: keep them).
     public func setRunRetention(days: Int) throws {
-        var settings = documents[layout.settingsFile] ?? MarkdownDocument()
+        var settings = try settingsToWrite()
         settings.set("run-retention-days", int: max(0, days))
         try write(settings, to: layout.settingsFile)
         snapshot.runRetentionDays = max(0, days)

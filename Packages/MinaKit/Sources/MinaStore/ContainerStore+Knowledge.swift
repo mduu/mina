@@ -101,7 +101,7 @@ extension ContainerStore {
     /// Sets `remote-control` in `mina.md`: whether sessions start with Remote Control unless a group, list or task
     /// says otherwise.
     public func setRemoteControl(_ on: Bool?) throws {
-        var settings = documents[layout.settingsFile] ?? MarkdownDocument()
+        var settings = try settingsToWrite()
         settings.set("remote-control", bool: on)
         try write(settings, to: layout.settingsFile)
         snapshot.remoteControl = on
@@ -109,7 +109,7 @@ extension ContainerStore {
 
     /// Sets the personal contexts in `mina.md` (every list and task inherits them).
     public func setPersonalContexts(_ ids: [ItemID]) throws {
-        var settings = documents[layout.settingsFile] ?? MarkdownDocument()
+        var settings = try settingsToWrite()
         settings.set("contexts", strings: ids.map(\.rawValue))
         try write(settings, to: layout.settingsFile)
         snapshot.personalContexts = ids

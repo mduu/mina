@@ -240,3 +240,41 @@ struct MeetingNoteTests {
         #expect(minutes.body.contains("- [x] Release plan"))
     }
 }
+
+struct RunRetentionStoreTests {
+    @Test func unreadableSettingsKeepEveryRunAndAreNotOverwritten() async throws {
+        let container = TemporaryContainer()
+        try container.write("---\ntheme: [unclosed\n---\n", to: "mina.md")
+        let snapshot = try await container.store.load()
+        #expect(snapshot.runRetentionDays == 0)
+        #expect(try await container.store.loadAutomationsOnly().runRetentionDays == 0)
+        await #expect(throws: ContainerStore.StoreError.unreadableSettings) {
+            try await container.store.setRunRetention(days: 7)
+        }
+        #expect(try container.read("mina.md").contains("[unclosed"))
+    }
+
+    @Test func theRetentionIsReadAndWritten() async throws {
+        let container = TemporaryContainer()
+        try container.write("---\nformat: 1\nrun-retention-days: 7\n---\n", to: "mina.md")
+        #expect(try await container.store.load().runRetentionDays == 7)
+        try await container.store.setRunRetention(days: 90)
+        #expect(try container.read("mina.md").contains("run-retention-days: 90"))
+        #expect(try container.read("mina.md").contains("format: 1"))
+    }
+
+    @Test func deletingRunsRemovesOnlyThisHostsFiles() async throws {
+        let container = TemporaryContainer()
+        let run = "---\nautomation: r5j8d2nw\nstarted: 2026-11-01T07:30:00+01:00\nstate: done\n---\nOld\n"
+        try container.write(run, to: "hosts/mine/runs/2026-11-01-0730-r5j8d2nw.md")
+        try container.write(run, to: "hosts/theirs/runs/2026-11-01-0730-r5j8d2nw.md")
+        _ = try await container.store.load()
+        try await container.store.deleteRuns(["2026-11-01-0730-r5j8d2nw"], hostID: "mine")
+        let fm = FileManager.default
+        #expect(
+            !fm.fileExists(atPath: container.root.appending(path: "hosts/mine/runs/2026-11-01-0730-r5j8d2nw.md").path))
+        #expect(
+            fm.fileExists(atPath: container.root.appending(path: "hosts/theirs/runs/2026-11-01-0730-r5j8d2nw.md").path))
+        #expect(await container.store.current.runs.map(\.host) == ["theirs"])
+    }
+}

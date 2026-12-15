@@ -18,11 +18,6 @@ public actor ContainerStore {
         self.fileSystem = fileSystem
     }
 
-    public enum StoreError: Error, Equatable {
-        case notFound(ItemID)
-        case invalidTitle
-    }
-
     /// The last snapshot built by `load()` or a write.
     public var current: Snapshot { snapshot }
 
@@ -46,11 +41,16 @@ public actor ContainerStore {
     public func load() throws -> Snapshot {
         var next = Snapshot()
         documents = [:]
-        if fileSystem.exists(layout.settingsFile), let settings = read(layout.settingsFile, into: &next) {
-            next.theme = settings.string("theme")
-            next.personalContexts = settings.strings("contexts").compactMap(ItemID.init)
-            next.remoteControl = settings.bool("remote-control")
-            next.runRetentionDays = Self.runRetention(in: settings)
+        if fileSystem.exists(layout.settingsFile) {
+            if let settings = read(layout.settingsFile, into: &next) {
+                next.theme = settings.string("theme")
+                next.personalContexts = settings.strings("contexts").compactMap(ItemID.init)
+                next.remoteControl = settings.bool("remote-control")
+                next.runRetentionDays = Self.runRetention(in: settings)
+            } else {
+                // Unreadable settings: keep every run rather than delete by a default the user may have changed.
+                next.runRetentionDays = 0
+            }
         }
         try loadContextsAndKnowledge(into: &next)
         try loadStatuses(into: &next)
@@ -270,14 +270,6 @@ public actor ContainerStore {
         snapshot.lists = snapshot.lists.map { $0.id == list.id ? list : $0 }
     }
     // MARK: Settings
-
-    /// Sets the theme in `mina.md`; the iOS app follows it (`specs/ux_design.md` §3.1).
-    public func setTheme(_ theme: String) throws {
-        var settings = documents[layout.settingsFile] ?? MarkdownDocument()
-        settings.set("theme", theme)
-        try write(settings, to: layout.settingsFile)
-        snapshot.theme = theme
-    }
 
     // MARK: Helpers
 

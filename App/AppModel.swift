@@ -319,6 +319,6 @@ final class AppModel {
 
     func report(_ error: Error) {
         logger.error("Store error: \(String(describing: error), privacy: .private)")
-        errorMessage = String(describing: error)
+        errorMessage = error.localizedDescription
     }
 }

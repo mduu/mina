@@ -153,6 +153,11 @@ struct SettingsView: View {
                 Text("3 months").tag(90)
                 Text("1 year").tag(365)
                 Text("Forever").tag(0)
+                // A value set by hand in mina.md shows as it is.
+                let days = model.snapshot.runRetentionDays
+                if ![7, 30, 90, 365, 0].contains(days) {
+                    Text("\(days) days").tag(days)
+                }
             }
             .help("Each Mac deletes its older automation runs; the latest run of every automation stays")
         }
