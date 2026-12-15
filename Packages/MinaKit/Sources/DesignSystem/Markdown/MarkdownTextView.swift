@@ -82,6 +82,37 @@
             return checkboxes.first { NSLocationInRange(index, $0) }
         }
 
+        // MARK: Pasting
+
+        /// Formatted text (an e-mail from Outlook, a web page) comes in as Markdown, not as plain text that loses
+        /// its lists, links and emphasis.
+        override func paste(_ sender: Any?) {
+            guard let markdown = Self.markdown(from: .general) else { return super.paste(sender) }
+            insertText(markdown, replacementRange: selectedRange())
+        }
+
+        static func markdown(from pasteboard: NSPasteboard) -> String? {
+            let options: [NSAttributedString.DocumentReadingOptionKey: Any]
+            let data: Data
+            if let html = pasteboard.data(forType: .html) {
+                data = html
+                options = [
+                    .documentType: NSAttributedString.DocumentType.html,
+                    .characterEncoding: String.Encoding.utf8.rawValue,
+                ]
+            } else if let rtf = pasteboard.data(forType: .rtf) {
+                data = rtf
+                options = [.documentType: NSAttributedString.DocumentType.rtf]
+            } else {
+                return nil
+            }
+            guard let text = try? NSAttributedString(data: data, options: options, documentAttributes: nil) else {
+                return nil
+            }
+            let markdown = RichTextMarkdown.markdown(from: text)
+            return markdown.isEmpty ? nil : markdown
+        }
+
         // MARK: Lists and shortcuts
 
         override func insertNewline(_ sender: Any?) {

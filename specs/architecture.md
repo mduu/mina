@@ -127,7 +127,7 @@ Every presentational view has a SwiftUI preview with fixture data.
 - **Host-local state** stays in `~/Library/Application Support/Mina/` and never in iCloud: worktree registry, session registry and hook event logs, run logs, launch snapshot.
 
 - **Data root:** the iCloud container by default; a configurable folder for development and tests (`~/Library/Application Support/Mina/dev`) with the same layout, so the app is fully usable before the container is set up.
-- **Notes editor** (tasks, knowledge, meeting notes): a text editor that shows Markdown styled in place — headings, bold, links, checklists that can be ticked — while the text stays plain Markdown (TextKit 2). No WYSIWYG, no separate preview mode.
+- **Notes editor** (tasks, knowledge, meeting notes): a text editor that shows Markdown styled in place — headings, bold, links, checklists that can be ticked — while the text stays plain Markdown (TextKit 2). No WYSIWYG, no separate preview mode. Formatted text pasted from another app (an e-mail in Outlook, a web page: HTML or RTF on the pasteboard) comes in as Markdown: bold, italic, strikethrough, links, bulleted and numbered lists (also nested, also Word-style lists from Outlook) and headings by size; the rest as plain text (on the Mac; the iPhone pastes plain text).
 
 ## 5. Agents and sessions
 
