@@ -10,37 +10,39 @@ extension TaskDetailView {
     // MARK: Sections
 
     @ViewBuilder var headerSection: some View {
-        Section {
-            HStack(alignment: .firstTextBaseline) {
-                Button {
-                    change { $0 = $0.isDone ? reopened($0) : $0.completing(at: Date()) }
-                } label: {
-                    Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle").font(.title2)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(task.isDone ? Color.accentColor : .secondary)
-                .help(task.isDone ? "Mark as not done" : "Mark as done")
-                TextField("Title", text: $title, prompt: Text("Title"), axis: .vertical)
-                    .labelsHidden()
-                    .font(.title2.weight(.semibold))
-                    .textFieldStyle(.plain)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .onSubmit(commitTitle)
+        Section { headerContent }
+    }
+
+    @ViewBuilder var headerContent: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Button {
+                change { $0 = $0.isDone ? reopened($0) : $0.completing(at: Date()) }
+            } label: {
+                Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle").font(.title2)
             }
-            if !task.steps.isEmpty {
-                ForEach(task.steps, id: \.line) { step in
-                    Toggle(
-                        isOn: Binding(
-                            get: { step.isDone },
-                            set: { value in change { $0.body = Step.setting(value, line: step.line, in: $0.body) } }
-                        )
-                    ) {
-                        Text(step.text).strikethrough(step.isDone).foregroundStyle(
-                            step.isDone ? .secondary : .primary)
-                    }
-                    .checkboxToggle()
+            .buttonStyle(.plain)
+            .foregroundStyle(task.isDone ? Color.accentColor : .secondary)
+            .help(task.isDone ? "Mark as not done" : "Mark as done")
+            TextField("Title", text: $title, prompt: Text("Title"), axis: .vertical)
+                .labelsHidden()
+                .font(.title2.weight(.semibold))
+                .textFieldStyle(.plain)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onSubmit(commitTitle)
+        }
+        if !task.steps.isEmpty {
+            ForEach(task.steps, id: \.line) { step in
+                Toggle(
+                    isOn: Binding(
+                        get: { step.isDone },
+                        set: { value in change { $0.body = Step.setting(value, line: step.line, in: $0.body) } }
+                    )
+                ) {
+                    Text(step.text).strikethrough(step.isDone).foregroundStyle(
+                        step.isDone ? .secondary : .primary)
                 }
+                .checkboxToggle()
             }
         }
     }
@@ -53,15 +55,17 @@ extension TaskDetailView {
 
     /// The notes grow with their text: long notes are read at once, the form scrolls as a whole.
     func notesSection(minHeight: CGFloat) -> some View {
-        Section("Notes") {
-            MarkdownEditor(text: $notes, grows: true, minHeight: minHeight)
-                .onChange(of: notes) { _, value in
-                    if value != task.body { change { $0.body = value } }
-                }
-            Text(String(localized: "Markdown. Lines like “- [ ] step” are steps; click the box to tick one."))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
+        Section("Notes") { notesContent(minHeight: minHeight) }
+    }
+
+    @ViewBuilder func notesContent(minHeight: CGFloat) -> some View {
+        MarkdownEditor(text: $notes, grows: true, minHeight: minHeight)
+            .onChange(of: notes) { _, value in
+                if value != task.body { change { $0.body = value } }
+            }
+        Text(String(localized: "Markdown. Lines like “- [ ] step” are steps; click the box to tick one."))
+            .font(.caption)
+            .foregroundStyle(.secondary)
     }
 
     @ViewBuilder var whenSection: some View {

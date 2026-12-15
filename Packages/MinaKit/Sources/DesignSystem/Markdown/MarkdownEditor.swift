@@ -32,6 +32,12 @@
             container.containerSize = NSSize(width: max(width - inset.width * 2, 1), height: .greatestFiniteMagnitude)
             layoutManager.ensureLayout(for: container)
             let used = layoutManager.usedRect(for: container).height + inset.height * 2 + fontSize
+            // Measuring sets the container to the proposed width; a layout pass may propose a narrower one than it
+            // finally places, and the container would keep wrapping at that width until the frame changes again.
+            if textView.frame.width > 0 {
+                container.containerSize = NSSize(
+                    width: max(textView.frame.width - inset.width * 2, 1), height: .greatestFiniteMagnitude)
+            }
             return CGSize(width: width, height: max(minHeight ?? 0, ceil(used)))
         }
 

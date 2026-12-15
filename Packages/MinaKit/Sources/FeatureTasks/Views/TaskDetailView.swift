@@ -49,12 +49,7 @@ public struct TaskDetailView<ContextSection: View>: View {
             if isWide {
                 // Wide: the notes get the left column to themselves, the fields the right one.
                 HStack(alignment: .top, spacing: 0) {
-                    Form {
-                        headerSection
-                        runSection
-                        notesSection(minHeight: 320)
-                    }
-                    .formStyle(.grouped)
+                    wideNotesColumn
                     Divider()
                     Form {
                         whenSection
