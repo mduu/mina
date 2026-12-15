@@ -147,6 +147,17 @@
         }
       }
     },
+    "%@ of %@ free": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ von %2$@ frei"
+          }
+        }
+      }
+    },
     "%@ on %@": {
       "comment": "A session state on a Mac, e.g. Running on Studio",
       "extractionState": "manual",
@@ -814,6 +825,17 @@
         }
       }
     },
+    "A few sentences on what matters most, written by Claude Code on a Mac its context allows, shown in the briefing with the AI accent. It uses your Claude usage once a day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein paar Sätze zum Wichtigsten, geschrieben von Claude Code auf einem Mac, den sein Kontext erlaubt, und im Briefing mit dem KI-Akzent gezeigt. Braucht einmal am Tag etwas von deinem Claude-Kontingent."
+          }
+        }
+      }
+    },
     "A note by the user (%@).": {
       "extractionState": "manual",
       "localizations": {
@@ -836,13 +858,13 @@
         }
       }
     },
-    "A task with the briefing prompt and an automation every weekday at 7:45; its result shows on Today": {
+    "A session waits for your answer": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Aufgabe mit dem Briefing-Prompt und eine Automation an jedem Werktag um 7:45; ihr Ergebnis erscheint unter „Heute“"
+            "value": "Eine Session wartet auf deine Antwort"
           }
         }
       }
@@ -1053,6 +1075,17 @@
         }
       }
     },
+    "Add a note from Claude every weekday morning": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden Werktagmorgen eine Notiz von Claude"
+          }
+        }
+      }
+    },
     "Add a page to %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1192,6 +1225,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ganztägig · Meeting öffnen"
+          }
+        }
+      }
+    },
+    "All done for today": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für heute alles erledigt"
           }
         }
       }
@@ -1450,6 +1494,17 @@
         }
       }
     },
+    "Big tasks due this week, to start early": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grosse Tasks dieser Woche, früh anzufangen"
+          }
+        }
+      }
+    },
     "Briefing": {
       "extractionState": "manual",
       "localizations": {
@@ -1703,6 +1758,17 @@
         }
       }
     },
+    "Claude writes today's note now": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude schreibt die heutige Notiz jetzt"
+          }
+        }
+      }
+    },
     "Close": {
       "extractionState": "manual",
       "localizations": {
@@ -1732,6 +1798,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zuklappen"
+          }
+        }
+      }
+    },
+    "Coming up": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demnächst"
           }
         }
       }
@@ -1923,17 +2000,6 @@
         }
       }
     },
-    "Create Daily Briefing": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tägliches Briefing erstellen"
-          }
-        }
-      }
-    },
     "Create a context (for example “Me”: your role, tools and tone) under Contexts; it can then apply to everything.": {
       "extractionState": "manual",
       "localizations": {
@@ -1997,6 +2063,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Täglich"
+          }
+        }
+      }
+    },
+    "Daily briefing note": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiz zum Tagesbriefing"
           }
         }
       }
@@ -2299,6 +2376,17 @@
         }
       }
     },
+    "Done today": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute erledigt"
+          }
+        }
+      }
+    },
     "Download": {
       "extractionState": "manual",
       "localizations": {
@@ -2372,6 +2460,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fällig"
+          }
+        }
+      }
+    },
+    "Due %@ · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fällig %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Due at %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fällig um %@"
           }
         }
       }
@@ -2884,6 +2994,17 @@
         }
       }
     },
+    "Give them a list or a date": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib ihnen eine Liste oder ein Datum"
+          }
+        }
+      }
+    },
     "Gold": {
       "comment": "Theme name",
       "extractionState": "manual",
@@ -2892,6 +3013,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gold"
+          }
+        }
+      }
+    },
+    "Good afternoon": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guten Tag"
+          }
+        }
+      }
+    },
+    "Good evening": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guten Abend"
+          }
+        }
+      }
+    },
+    "Good morning": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guten Morgen"
           }
         }
       }
@@ -2929,13 +3083,13 @@
         }
       }
     },
-    "Hide the briefing until the next one; it stays in the Automations and when no task is selected": {
+    "Hide the briefing for today; it stays where the detail is when no task is selected": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Briefing bis zum nächsten ausblenden; es bleibt in den Automations und erscheint, wenn kein Task gewählt ist"
+            "value": "Briefing für heute ausblenden; es bleibt in der Detailspalte, wenn kein Task ausgewählt ist"
           }
         }
       }
@@ -3068,6 +3222,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eingang"
+          }
+        }
+      }
+    },
+    "Inbox: %lld to sort": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inbox: %lld einzuordnen"
           }
         }
       }
@@ -3681,6 +3846,17 @@
         }
       }
     },
+    "Meetings left today": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meetings, die heute noch kommen"
+          }
+        }
+      }
+    },
     "Memory": {
       "extractionState": "manual",
       "localizations": {
@@ -3842,6 +4018,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mina zeigt deine Meetings neben deinen Aufgaben und verknüpft Notizen damit. Mina liest deine Kalender nur."
+          }
+        }
+      }
+    },
+    "Mina writes the briefing itself from your tasks, meetings and sessions, and keeps it up to date with every change. These settings are for this Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mina schreibt das Briefing selbst aus deinen Tasks, Meetings und Sessions und hält es bei jeder Änderung aktuell. Diese Einstellungen gelten für diesen Mac."
           }
         }
       }
@@ -4207,6 +4394,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neues Thema"
+          }
+        }
+      }
+    },
+    "Next": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes"
           }
         }
       }
@@ -4630,6 +4828,17 @@
         }
       }
     },
+    "Note from Claude": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiz von Claude"
+          }
+        }
+      }
+    },
     "Note not found": {
       "extractionState": "manual",
       "localizations": {
@@ -4670,6 +4879,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nichts gefunden."
+          }
+        }
+      }
+    },
+    "Nothing is due. Enjoy the free time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts ist fällig. Geniess die freie Zeit."
           }
         }
       }
@@ -4951,6 +5171,17 @@
         }
       }
     },
+    "Open on Today": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offen in Today"
+          }
+        }
+      }
+    },
     "Open source": {
       "extractionState": "manual",
       "localizations": {
@@ -4962,13 +5193,35 @@
         }
       }
     },
-    "Open the automation whose result shows on Today": {
+    "Open steps: %lld": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Automation öffnen, deren Ergebnis unter Heute erscheint"
+            "value": "Offene Schritte: %lld"
+          }
+        }
+      }
+    },
+    "Open the Inbox": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inbox öffnen"
+          }
+        }
+      }
+    },
+    "Open the meeting": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meeting öffnen"
           }
         }
       }
@@ -5017,6 +5270,17 @@
         }
       }
     },
+    "Open the task": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task öffnen"
+          }
+        }
+      }
+    },
     "Open the task whose session proposed this": {
       "extractionState": "manual",
       "localizations": {
@@ -5046,6 +5310,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diesen Pull Request zum Reviewen in Sylvra öffnen"
+          }
+        }
+      }
+    },
+    "Opens the note's automation with its runs, contexts and schedule": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet die Automation der Notiz mit ihren Läufen, Kontexten und dem Zeitplan"
+          }
+        }
+      }
+    },
+    "Opens the task": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet den Task"
           }
         }
       }
@@ -5090,6 +5376,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Überfällig"
+          }
+        }
+      }
+    },
+    "Overdue since %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überfällig seit %@"
           }
         }
       }
@@ -5868,6 +6165,17 @@
         }
       }
     },
+    "Save Prompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prompt sichern"
+          }
+        }
+      }
+    },
     "Scheduled": {
       "extractionState": "manual",
       "localizations": {
@@ -6033,17 +6341,6 @@
         }
       }
     },
-    "Show Daily Briefing": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tagesbriefing anzeigen"
-          }
-        }
-      }
-    },
     "Show Monday to Friday, or the whole week": {
       "extractionState": "manual",
       "localizations": {
@@ -6051,6 +6348,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Montag bis Freitag oder die ganze Woche anzeigen"
+          }
+        }
+      }
+    },
+    "Show Runs": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läufe zeigen"
           }
         }
       }
@@ -6066,6 +6374,17 @@
         }
       }
     },
+    "Show all (%lld more)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles zeigen (%lld weitere)"
+          }
+        }
+      }
+    },
     "Show fewer": {
       "extractionState": "manual",
       "localizations": {
@@ -6077,13 +6396,13 @@
         }
       }
     },
-    "Show only the first lines": {
+    "Show less": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur die ersten Zeilen zeigen"
+            "value": "Weniger zeigen"
           }
         }
       }
@@ -6106,6 +6425,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Automation mit diesem Lauf zeigen"
+          }
+        }
+      }
+    },
+    "Show the briefing on Today": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Briefing in Today zeigen"
           }
         }
       }
@@ -6326,6 +6656,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Session mit Remote Control starten"
+          }
+        }
+      }
+    },
+    "Start early": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Früh anfangen"
           }
         }
       }
@@ -7347,6 +7688,17 @@
         }
       }
     },
+    "Ticked off today: %lld. Enjoy the rest of the day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute abgehakt: %lld. Geniess den Rest des Tages."
+          }
+        }
+      }
+    },
     "Time": {
       "extractionState": "manual",
       "localizations": {
@@ -7761,6 +8113,17 @@
         }
       }
     },
+    "What comes up in the next days, when today has room": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was in den nächsten Tagen ansteht, wenn heute Platz ist"
+          }
+        }
+      }
+    },
     "What should the agent do each time? For example: Check the alerts channel …": {
       "extractionState": "manual",
       "localizations": {
@@ -7871,6 +8234,17 @@
         }
       }
     },
+    "Write It Now": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt schreiben"
+          }
+        }
+      }
+    },
     "Write a Note": {
       "extractionState": "manual",
       "localizations": {
@@ -7889,6 +8263,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notiz für dieses Meeting schreiben"
+          }
+        }
+      }
+    },
+    "Written by Claude at %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von Claude geschrieben um %@"
           }
         }
       }
@@ -8333,6 +8718,30 @@
         }
       }
     },
+    "today": {
+      "comment": "Briefing: a day, in a sentence (due today)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "heute"
+          }
+        }
+      }
+    },
+    "tomorrow": {
+      "comment": "Briefing: a day, in a sentence (due tomorrow)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "morgen"
+          }
+        }
+      }
+    },
     "unexpected answer": {
       "extractionState": "manual",
       "localizations": {
@@ -8340,6 +8749,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "unerwartete Antwort"
+          }
+        }
+      }
+    },
+    "yesterday": {
+      "comment": "Briefing: a day, in a sentence (was due yesterday)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gestern"
           }
         }
       }

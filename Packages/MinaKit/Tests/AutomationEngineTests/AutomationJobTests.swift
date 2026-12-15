@@ -188,10 +188,11 @@ struct AutomationJobTests {
         #expect(stored?.task == nil)
     }
 
-    /// Regression: the briefing ended with an account of the run ("Result: I wrote the briefing …").
-    @Test func aBriefingIsToldToWriteOnlyTheBriefing() {
+    /// Regression: the briefing ended with an account of the run ("Result: I wrote the briefing …"). Now it writes
+    /// only a short note: Mina lists the meetings and tasks itself.
+    @Test func aBriefingIsToldToWriteOnlyTheNote() {
         let briefing = AutomationJob.note(hasTask: false, briefing: true)
-        #expect(briefing.contains("write only the briefing"))
+        #expect(briefing.contains("write only the note, at most three sentences"))
         #expect(!briefing.contains("short result for review"))
         #expect(AutomationJob.note(hasTask: false).contains("short result for review"))
     }

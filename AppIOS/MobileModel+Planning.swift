@@ -1,3 +1,4 @@
+import FeaturePlanning
 import Foundation
 import MinaCore
 import MinaStore
@@ -64,5 +65,19 @@ extension MobileModel {
     /// Today's newest result of the briefing automation.
     var briefingRun: AutomationRun? {
         snapshot.briefingRun(on: Date())
+    }
+
+    /// The briefing Mina works out itself, the same as on the Mac.
+    var dayBriefing: DayBriefing {
+        DayBriefingBuilder(
+            snapshot: snapshot, events: calendarAccess == .granted ? todayEvents : [], freeMinutes: freeMinutesToday
+        ).build()
+    }
+
+    /// Today's AI note, if the note automation wrote one.
+    var briefingNote: DayBriefingView.Note? {
+        guard let run = briefingRun else { return nil }
+        let text = run.result.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : DayBriefingView.Note(text: text, written: run.finished ?? run.started)
     }
 }

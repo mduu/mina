@@ -39,8 +39,9 @@ public struct AutomationJob: Sendable {
         let ask = hasTask ? "ask_user if you must ask" : "and put any question for me into your answer"
         let end =
             briefing
-            ? "Your answer is shown as the briefing itself: write only the briefing, with any question for me as one "
-                + "of its points, and no summary of what you did."
+            ? "Your answer is shown as a short note in Mina's briefing, which lists the meetings and tasks itself: "
+                + "write only the note, at most three sentences, with any question for me in it, and no summary of "
+                + "what you did."
             : "End with a short result for review."
         return """
             This is an automation run without a terminal: nobody can answer you here. Use Mina's tools: \

@@ -11,7 +11,7 @@ Mina is a native macOS app for **tasks with structure**, **knowledge that agents
 Mina is **not a project management tool** and needs no server: everything is plain Markdown in your iCloud Drive that you, your editor and your agents can read and write.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mina-today-dark.png"><img src="docs/readme/mina-today.png" alt="Mina's Today: the AI briefing on top, the day's meetings and the tasks that are due, and a task whose pull request can be reviewed in Sylvra" width="100%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mina-today-dark.png"><img src="docs/readme/mina-today.png" alt="Mina's Today: the meetings, the briefing on top of the tasks that are due, and the full briefing with what to do first, what to start early and a note from Claude" width="100%"></picture>
 </p>
 
 **Why "Mina"?** A short, warm name for a personal assistant: an old German short form of Wilhelmina (*the protector*), and in Japanese 皆 (*mina*) means *all, everyone*: everything in one place. Sylvra and Mina come from the same workshop.
@@ -31,7 +31,8 @@ Mina is **not a project management tool** and needs no server: everything is pla
 </p>
 
 ### 2. Planning the day and the week
-- **Today in columns**: your meetings from the calendar beside the tasks that are due or overdue; resize the columns as you like. The **AI briefing** of the day sits on top: expand it to read it all, or hide it once read.
+- **Today in columns**: your meetings from the calendar beside the tasks that are due or overdue; resize the columns as you like.
+- **The briefing** on top of Today, written by Mina itself and up to date with every change: the day in figures, the next meeting, what to do first (with an icon for each kind of task, and a click to open it), big tasks due this week to start early, what comes up in the next days when today has room, and what waits in the Inbox to be sorted. When everything is done, it says so. Optionally, Claude adds a short note each morning.
 - **Planned against free time**: the estimates of today's tasks against the time between your meetings, with a warning when the day is overbooked.
 - **Week calendar**: meetings and tasks of the work week or the full week; drag a task onto a day or a time to plan it.
 - **Meetings in detail**: time, place, video link, who is invited and who has accepted, the invitation's text.
@@ -40,7 +41,8 @@ Mina is **not a project management tool** and needs no server: everything is pla
 - **Notifications** for reminders, starts, due dates and meetings, with *Done* and *Snooze*.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/closeup-today-columns-dark.png"><img src="docs/readme/closeup-today-columns.png" alt="Today: the AI briefing on top, meetings beside the tasks with planned against free time" width="75%"></picture><br><br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/closeup-today-columns-dark.png"><img src="docs/readme/closeup-today-columns.png" alt="The briefing: the day in figures, the next meeting, what to do first, what to start early, the Inbox and a note from Claude" width="48%"></picture>
+  <img src="docs/readme/closeup-all-done.png" alt="The briefing when everything on Today is done: a seal, what was ticked off, and what to start early or comes up next" width="48%"><br><br>
   <img src="docs/readme/mina-week.png" alt="The week calendar with meetings and tasks, and the details of a meeting" width="90%"><br><br>
   <img src="docs/readme/closeup-meeting.png" alt="A meeting's details: time, room, video link, attendees and their answers, the agenda" width="45%">
   <img src="docs/readme/closeup-meeting-notes.png" alt="Preparing a meeting: talking points as checkboxes, and a session started with the meeting's notes" width="45%">
@@ -75,7 +77,7 @@ Mina is **not a project management tool** and needs no server: everything is pla
 - **A prompt on a schedule**: weekdays at 7:30, every 30 minutes during working hours, or any cron expression. The automation holds its prompt and its contexts; a context sets the Mac it runs on, the tools and the time limit.
 - **Runs in the background**, also with the window closed, through a small helper; every run is visible in the menu bar and can be stopped.
 - **Results for review**: new results are counted in the sidebar and listed in *Needs you* until you have read them; continue a run as a session when it needs more.
-- **The AI briefing** is an automation like any other: it reads your Today, the calendar and your sessions and writes the briefing on top of Today.
+- **The note from Claude** in the briefing is an automation too: set up in the settings, it reads your Today and the calendar each morning and adds a few sentences on what matters most.
 
 <p align="center">
   <img src="docs/readme/mina-automations.png" alt="An automation with its prompt, its contexts and the Mac it runs on, and its schedule" width="90%">
@@ -97,7 +99,7 @@ Mina is **not a project management tool** and needs no server: everything is pla
 
 ### 8. On the iPhone
 - **Capture in a second**: a capture bar on every screen, dictation with the microphone, and Siri: *"Add a task in Mina"*, *"Open my meeting note in Mina"*, in English and German.
-- **Today on the go**: planned against free time, the briefing, today's meetings with their details and notes, and the tasks of the day.
+- **Today on the go**: the same briefing as on the Mac, today's meetings with their details and notes, and the tasks of the day.
 - **Edit tasks, lists and knowledge**, with the same contexts as on the Mac.
 - **Runs on your Macs**: which sessions wait for you (with Claude's question), which are running, which are done; start a task's session on its Mac, or open it in the Claude app to answer.
 - **Reminders** planned on the iPhone itself, with *Done* and *Snooze*.

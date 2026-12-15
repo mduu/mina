@@ -15,6 +15,7 @@ struct SettingsView: View {
             form { general }.tabItem { Label("General", systemImage: "gearshape") }
             form { sessions }.tabItem { Label("Sessions", systemImage: "terminal") }
             form { automations }.tabItem { Label("Automations", systemImage: "clock.arrow.2.circlepath") }
+            BriefingSettingsView(model: model).tabItem { Label("Briefing", systemImage: "sun.max") }
             ScrollView {
                 CalendarSettingsView(
                     calendars: model.calendars, groups: model.snapshot.groups, mine: model.activeCalendarIDs,
@@ -154,20 +155,6 @@ struct SettingsView: View {
                 Text("Forever").tag(0)
             }
             .help("Each Mac deletes its older automation runs; the latest run of every automation stays")
-        }
-        Section("Briefing") {
-            if let briefing = model.snapshot.automations.first(where: \.briefing) {
-                Button("Show Daily Briefing") {
-                    model.selection = .automations
-                    model.selectedAutomationID = briefing.id
-                }
-                .help("Open the automation whose result shows on Today")
-            } else {
-                Button("Create Daily Briefing") { model.createBriefing() }
-                    .help(
-                        "A task with the briefing prompt and an automation every weekday at 7:45; its result shows on Today"
-                    )
-            }
         }
     }
 }

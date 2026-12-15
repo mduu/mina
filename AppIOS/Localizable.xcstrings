@@ -103,6 +103,17 @@
         }
       }
     },
+    "%@ of %@ free": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ von %2$@ frei"
+          }
+        }
+      }
+    },
     "%@ on %@": {
       "comment": "A session state on a Mac, e.g. Running on Studio",
       "extractionState": "manual",
@@ -623,6 +634,17 @@
         }
       }
     },
+    "A session waits for your answer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Session wartet auf deine Antwort"
+          }
+        }
+      }
+    },
     "Accept": {
       "extractionState": "manual",
       "localizations": {
@@ -931,6 +953,17 @@
         }
       }
     },
+    "All done for today": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für heute alles erledigt"
+          }
+        }
+      }
+    },
     "Allow Calendar Access": {
       "extractionState": "manual",
       "localizations": {
@@ -1141,17 +1174,6 @@
         }
       }
     },
-    "Briefing": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Briefing"
-          }
-        }
-      }
-    },
     "Cancel": {
       "extractionState": "manual",
       "localizations": {
@@ -1192,6 +1214,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zuklappen"
+          }
+        }
+      }
+    },
+    "Coming up": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demnächst"
           }
         }
       }
@@ -1616,6 +1649,17 @@
         }
       }
     },
+    "Done today": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute erledigt"
+          }
+        }
+      }
+    },
     "Drag a list here": {
       "extractionState": "manual",
       "localizations": {
@@ -1667,6 +1711,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fällig"
+          }
+        }
+      }
+    },
+    "Due %@ · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fällig %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Due at %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fällig um %@"
           }
         }
       }
@@ -1893,6 +1959,28 @@
         }
       }
     },
+    "From Claude": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von Claude"
+          }
+        }
+      }
+    },
+    "Give them a list or a date": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib ihnen eine Liste oder ein Datum"
+          }
+        }
+      }
+    },
     "Gold": {
       "comment": "Theme name",
       "extractionState": "manual",
@@ -1901,6 +1989,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gold"
+          }
+        }
+      }
+    },
+    "Good afternoon": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guten Tag"
+          }
+        }
+      }
+    },
+    "Good evening": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guten Abend"
+          }
+        }
+      }
+    },
+    "Good morning": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guten Morgen"
           }
         }
       }
@@ -1949,13 +2070,13 @@
         }
       }
     },
-    "Hide the briefing until the next one; it stays in the Automations and when no task is selected": {
+    "Hide the briefing for today; it stays where the detail is when no task is selected": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Briefing bis zum nächsten ausblenden; es bleibt in den Automations und erscheint, wenn kein Task gewählt ist"
+            "value": "Briefing für heute ausblenden; es bleibt in der Detailspalte, wenn kein Task ausgewählt ist"
           }
         }
       }
@@ -2033,6 +2154,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eingang"
+          }
+        }
+      }
+    },
+    "Inbox: %lld to sort": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inbox: %lld einzuordnen"
           }
         }
       }
@@ -2514,6 +2646,17 @@
         }
       }
     },
+    "Meetings left today": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meetings, die heute noch kommen"
+          }
+        }
+      }
+    },
     "Meetings need calendar access: allow it in Settings": {
       "extractionState": "manual",
       "localizations": {
@@ -2891,6 +3034,17 @@
         }
       }
     },
+    "Next": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes"
+          }
+        }
+      }
+    },
     "Next Week": {
       "extractionState": "manual",
       "localizations": {
@@ -3211,6 +3365,17 @@
         }
       }
     },
+    "Nothing is due. Enjoy the free time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts ist fällig. Geniess die freie Zeit."
+          }
+        }
+      }
+    },
     "Nothing ran yet": {
       "extractionState": "manual",
       "localizations": {
@@ -3421,6 +3586,39 @@
         }
       }
     },
+    "Open on Today": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offen in Today"
+          }
+        }
+      }
+    },
+    "Open steps: %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offene Schritte: %lld"
+          }
+        }
+      }
+    },
+    "Open the Inbox": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inbox öffnen"
+          }
+        }
+      }
+    },
     "Open the Note": {
       "extractionState": "manual",
       "localizations": {
@@ -3432,6 +3630,17 @@
         }
       }
     },
+    "Open the meeting": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meeting öffnen"
+          }
+        }
+      }
+    },
     "Open the note of this meeting": {
       "extractionState": "manual",
       "localizations": {
@@ -3439,6 +3648,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notiz dieses Meetings öffnen"
+          }
+        }
+      }
+    },
+    "Open the task": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task öffnen"
           }
         }
       }
@@ -3461,6 +3681,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Öffnet die Notiz des laufenden Meetings oder des nächsten heute; legt sie zuerst an, wenn es keine gibt."
+          }
+        }
+      }
+    },
+    "Opens the task": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet den Task"
           }
         }
       }
@@ -3505,6 +3736,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Überfällig"
+          }
+        }
+      }
+    },
+    "Overdue since %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überfällig seit %@"
           }
         }
       }
@@ -4161,6 +4403,17 @@
         }
       }
     },
+    "Show all (%lld more)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles zeigen (%lld weitere)"
+          }
+        }
+      }
+    },
     "Show fewer": {
       "extractionState": "manual",
       "localizations": {
@@ -4172,13 +4425,13 @@
         }
       }
     },
-    "Show only the first lines": {
+    "Show less": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur die ersten Zeilen zeigen"
+            "value": "Weniger zeigen"
           }
         }
       }
@@ -4227,17 +4480,6 @@
         }
       }
     },
-    "Shows less": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeigt weniger"
-          }
-        }
-      }
-    },
     "Shows on Today as the briefing": {
       "extractionState": "manual",
       "localizations": {
@@ -4256,17 +4498,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zeigt die Sessions und Läufe, die auf dich wartenden zuerst."
-          }
-        }
-      }
-    },
-    "Shows the whole briefing": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeigt das ganze Briefing"
           }
         }
       }
@@ -4322,6 +4553,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beginn"
+          }
+        }
+      }
+    },
+    "Start early": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Früh anfangen"
           }
         }
       }
@@ -4903,6 +5145,17 @@
         }
       }
     },
+    "Ticked off today: %lld. Enjoy the rest of the day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute abgehakt: %lld. Geniess den Rest des Tages."
+          }
+        }
+      }
+    },
     "Time": {
       "extractionState": "manual",
       "localizations": {
@@ -5294,6 +5547,17 @@
         }
       }
     },
+    "Written by Claude at %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von Claude geschrieben um %@"
+          }
+        }
+      }
+    },
     "Yearly": {
       "extractionState": "manual",
       "localizations": {
@@ -5564,6 +5828,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "hier festgelegt"
+          }
+        }
+      }
+    },
+    "today": {
+      "comment": "Briefing: a day, in a sentence (due today)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "heute"
+          }
+        }
+      }
+    },
+    "tomorrow": {
+      "comment": "Briefing: a day, in a sentence (due tomorrow)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "morgen"
+          }
+        }
+      }
+    },
+    "yesterday": {
+      "comment": "Briefing: a day, in a sentence (was due yesterday)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gestern"
           }
         }
       }

@@ -56,6 +56,7 @@ extension AppModel {
         automationTimer?.cancel()
         guard let host, let store else { return }
         adoptTaskAutomations()
+        adoptBriefingAutomation()
         // Runs left in "running" by a crash would block their automation for good (the helper ends them too, but it
         // may be off). Each is tried once per launch, so a write that keeps failing cannot loop.
         // A run of this app whose agent just ended is not stale: its job is about to write the result.
@@ -298,30 +299,11 @@ extension AppModel {
         }
     }
 
-    /// The daily briefing template (specs/projectidea.md §5.9): a weekday automation with the prompt.
-    func createBriefing() {
-        perform { store in
-            let automation = try await store.addAutomation(
-                title: "Daily briefing",
-                prompt: """
-                    Write my briefing for today in at most 12 lines: use plan_read (today, and on Mondays the week). \
-                    What matters most, what should start now to be ready in time, which meetings have no note yet, \
-                    and whether the planned work fits the free time. Plain Markdown, no greeting.
-
-                    """,
-                schedule: Schedule(days: [1, 2, 3, 4, 5], at: (7, 45)), briefing: true)
-            await MainActor.run {
-                self.selection = .automations
-                self.selectedAutomationID = automation.id
-                self.scheduleAutomations()
-            }
-        }
-    }
-
     /// Rows of the automations list.
     var automationRows: [AutomationRow] {
         let unread = Dictionary(grouping: reviews.unread(in: snapshot), by: \.automation).mapValues(\.count)
-        return snapshot.automations.map { automation in
+        // The briefing's note is set up in the settings, beside the briefing it belongs to.
+        return snapshot.automations.filter { !$0.briefing }.map { automation in
             let last = runs(of: automation.id).first
             return AutomationRow(
                 id: automation.id, title: automation.title, schedule: automation.schedule.summary,

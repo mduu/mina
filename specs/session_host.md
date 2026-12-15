@@ -51,7 +51,7 @@ How Mina runs interactive Claude Code sessions and automation runs, what the use
 
 Mina itself uses no tokens; only sessions, automation runs and the AI briefing do. When the plan's usage limit (or the API credit) runs out:
 
-- **Everything without an agent keeps working**: tasks, lists, dates, reminders, notifications, calendar, meeting notes, knowledge, contexts, the iOS app. *Today* shows its columns without the AI briefing (it shows when the last one was written).
+- **Everything without an agent keeps working**: tasks, lists, dates, reminders, notifications, calendar, meeting notes, knowledge, contexts, the iOS app. *Today* shows its columns and Mina's own briefing, without the note from Claude.
 - **An interactive session** stops at Claude Code's limit message in its terminal and keeps its state; it is marked *limit reached* (not *failed*), with the reset time if Claude Code names one. It can be resumed after the reset with one click (`claude --resume`).
 - **An automation run** that hits the limit ends as *limit reached*, does not count as a failure (no *Inbox* entry after two of them), and is retried once after the reset time, or at the next schedule if that comes first.
 - **No new runs** start on that host while the limit is known to be reached; tasks marked to run wait in a queue and the menu bar says *Claude limit reached until 15:00*. Starting a session by hand is still possible (Claude Code may refuse it).

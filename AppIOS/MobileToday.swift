@@ -4,7 +4,7 @@ import FeatureTasks
 import MinaCore
 import SwiftUI
 
-/// Today on iOS: planned against free time, the AI briefing, today's meetings (a tap opens the meeting: its details
+/// Today on iOS: the briefing (with planned against free time and the AI note), today's meetings (a tap opens the meeting: its details
 /// and note) and the tasks of the day.
 struct MobileToday: View {
     let model: MobileModel
@@ -12,6 +12,7 @@ struct MobileToday: View {
     let openMeeting: @MainActor (String) -> Void
     let openTask: @MainActor @Sendable (ItemID) -> Void
     @Environment(\.minaPalette) private var palette
+    @State private var briefingExpanded = false
 
     var body: some View {
         MobileTaskList(
@@ -19,12 +20,9 @@ struct MobileToday: View {
             sections: TaskSectionBuilder(snapshot: model.snapshot).today(), addTo: nil
         ) {
             VStack(alignment: .leading, spacing: 14) {
-                CapacityHeader(planned: model.plannedToday, freeMinutes: model.freeMinutesToday)
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(palette.elevated, in: .capsule)
-                if let run = model.briefingRun {
-                    BriefingCard(run: run).transition(.opacity)
-                }
+                DayBriefingView(
+                    briefing: model.dayBriefing, note: model.briefingNote, isExpanded: $briefingExpanded,
+                    onOpenTask: { openTask($0) }, onOpenMeeting: { openMeeting($0) })
                 meetings
             }
             .padding(.horizontal, 4)
@@ -72,35 +70,6 @@ struct MobileToday: View {
     private var colors: [String: Color] {
         Dictionary(
             model.calendars.map { ($0.id, Color(hex: $0.colorHex) ?? .gray) }, uniquingKeysWith: { first, _ in first })
-    }
-}
-
-/// The AI briefing: the agent's text with the AI accent, four lines until tapped.
-struct BriefingCard: View {
-    let run: AutomationRun
-    @State private var expanded = false
-    @Environment(\.minaPalette) private var palette
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Label("Briefing", systemImage: "sparkles").font(.footnote.weight(.semibold))
-                Spacer()
-                Text(run.started, format: .dateTime.hour().minute()).font(.footnote).monospacedDigit()
-            }
-            .foregroundStyle(palette.text2)
-            AgentText.text(run.result)
-                .font(.callout)
-                .foregroundStyle(palette.text)
-                .lineLimit(expanded ? nil : 4)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(14)
-        .background(palette.elevated, in: .rect(cornerRadius: 12, style: .continuous))
-        .aiAccent()
-        .contentShape(.rect)
-        .onTapGesture { withAnimation(.snappy) { expanded.toggle() } }
-        .accessibilityHint(expanded ? "Shows less" : "Shows the whole briefing")
     }
 }
 

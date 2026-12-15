@@ -143,6 +143,8 @@ task("lists/platform/upgrade-ci-c5g8j2kr.md",
       "order": "a"})
 
 # Private
+task("lists/household/electricity-bill-b7e2k9pq.md",
+     {"id": "b7e2k9pq", "title": "Pay the electricity bill", "due": day(0), "done": ago(90), "order": "z"})
 task("lists/household/car-service-d4f6h8jc.md",
      {"id": "d4f6h8jc", "title": "Book the car service", "due": day(2), "order": "a"})
 task("lists/household/tax-return-x2t5r8vh.md",
@@ -199,7 +201,7 @@ trigger:
 enabled: true
 briefing: true
 ---
-Write my briefing for today: meetings, what is due, what needs me, and the open pull requests of the team.
+Write a short note for my day, at most three sentences: what matters most today and why, and what I should start now to be ready in time.
 """)
 raw("automations/pr-digest-p8d3g6vn.md", """
 ---
@@ -273,14 +275,8 @@ started: {moment(0, 7, 30)}
 finished: {moment(0, 7, 32)}
 state: done
 ---
-**Good morning.** Four meetings today, the architecture review at 14:00 is the big one.
-
-- **Needs you:** the refund retry cap asks how to alert on the third failure.
-- **Due today:** the refund retries, the review answer (13:00) and the plants.
-- **Overdue:** the provider timeouts from Friday — a session is on it.
-- **Pull requests:** the v3 contracts are ready for your look.
-
-About 4½ hours of planned work against 4 hours of free time: move the onboarding to tomorrow afternoon.
+The **architecture review** at 14:00 is the big one: answer its questions before 13:00. The day is overbooked by \
+about two hours, so move the onboarding pairing to tomorrow afternoon, and start the v3 contracts tomorrow to have them ready by Friday.
 """)
 raw(f"{host}/proposals/k4p7m2xa.md", f"""
 ---

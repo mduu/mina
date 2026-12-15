@@ -159,15 +159,20 @@ extension RootView {
             // Planned effort against free time, above the tasks it sums; nothing to say without estimates.
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 0) {
-                    if let run = model.briefingRun, briefingReadRun != run.id {
-                        BriefingBanner(run: run, isExpanded: $briefingExpanded) {
-                            briefingReadRun = run.id
-                            briefingExpanded = false
-                        }
-                        .background(palette.elevated, ignoresSafeAreaEdges: [])
-                        Divider()
-                    }
-                    if plannedToday.minutes > 0 {
+                    if showsBriefingBand {
+                        DayBriefingView(
+                            briefing: model.dayBriefing, note: model.briefingNote, isExpanded: $briefingExpanded,
+                            onOpenTask: { model.openBriefingTask($0) },
+                            onOpenMeeting: { model.openBriefingMeeting($0) },
+                            onOpenInbox: { model.selection = .inbox },
+                            onHide: {
+                                briefingHiddenOn = BriefingSettings.dayKey(Date())
+                                briefingExpanded = false
+                            }
+                        )
+                        .padding(12)
+                        .background(palette.surface, ignoresSafeAreaEdges: [])
+                    } else if plannedToday.minutes > 0 {
                         CapacityHeader(planned: plannedToday, freeMinutes: model.freeMinutesToday)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 20)
@@ -180,15 +185,20 @@ extension RootView {
         }
     }
 
+    /// The band shows unless it is turned off or was hidden today.
+    var showsBriefingBand: Bool {
+        showsBriefing && briefingHiddenOn != BriefingSettings.dayKey(Date())
+    }
+
     /// The briefing in full, where the detail would be when nothing is selected on *Today*.
-    func briefingDetail(_ run: AutomationRun) -> some View {
+    var briefingDetail: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Briefing").font(.headline)
-                RunResultView(run: run)
-            }
+            DayBriefingView(
+                briefing: model.dayBriefing, note: model.briefingNote, style: .full,
+                onOpenTask: { model.openBriefingTask($0) }, onOpenMeeting: { model.openBriefingMeeting($0) },
+                onOpenInbox: { model.selection = .inbox }
+            )
             .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(palette.elevated)
     }

@@ -17,8 +17,10 @@ struct RootView: View {
     @Environment(\.minaPalette) var palette
     /// Widths of Today's side columns, dragged by the user (ColumnSplitter).
     @AppStorage("today.meetingsWidth") var meetingsWidth = 280.0
-    /// The briefing run marked as read on this Mac: its band on *Today* stays away until the next one.
-    @AppStorage("today.briefingReadRun") var briefingReadRun = ""
+    /// The day (`yyyy-MM-dd`) the briefing band was hidden on this Mac: it comes back the next day.
+    @AppStorage("today.briefingHiddenOn") var briefingHiddenOn = ""
+    /// Whether *Today* shows the briefing (Settings).
+    @AppStorage(BriefingSettings.shownKey) var showsBriefing = true
     @State var briefingExpanded = false
     /// The week calendar shows Monday to Friday only.
     @AppStorage("week.workWeek") var showsWorkWeek = false
@@ -257,8 +259,8 @@ struct RootView: View {
                     SessionPane(model: model, task: task)
                 }
             }
-        } else if model.selection == .today, let run = model.briefingRun {
-            briefingDetail(run)
+        } else if model.selection == .today, showsBriefing {
+            briefingDetail
         } else {
             ContentUnavailableView(
                 "No task selected", systemImage: "square.dashed", description: Text("Select a task to see its details.")
