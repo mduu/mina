@@ -58,7 +58,7 @@ One `NavigationSplitView` with sidebar, list and detail, like Reminders or Mail.
 - A task's start and due show as chips: start in the secondary colour, due in the warning colour when it is today, in the error colour when it is overdue.
 - **Meeting note window**: a small floating window with the note of one meeting (title, time, Markdown with checklists), above other windows and over full-screen apps such as a video call; it remembers its position and size. Opened from the menu bar (current and next meeting), a global shortcut (*note of the current or next meeting*), *Today*, or by itself when a meeting starts (setting). Typing into it is saved after a short pause (0.6 s). A checklist item becomes a task with ⌘⏎ … or a context-menu entry.
 - **Notes for a meeting** are captured as fast as a task: quick capture accepts *note for…* and offers the next meetings; the text is appended to that meeting's note.
-- Setting dates by keyboard and natural language in quick capture and the detail (*tomorrow*, *fri 14:00*, *in 2 weeks*); a date picker as fallback.
+- Setting dates by keyboard and natural language in quick capture and the detail (*tomorrow*, *fri 14:00*, *in 2 weeks*); a date picker as fallback: in the detail, *Add* (and the calendar button beside a set date) opens a calendar with *Today*, *Tomorrow* and *Next Week* beside it; one click on a day sets it (a set time of day stays).
 
 ### 2.2 Terminal
 

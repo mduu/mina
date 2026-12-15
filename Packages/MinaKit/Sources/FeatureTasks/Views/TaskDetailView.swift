@@ -181,6 +181,15 @@ public struct TaskDetailView<ContextSection: View>: View {
                         displayedComponents: value.hasTime ? [.date, .hourAndMinute] : [.date]
                     )
                     .labelsHidden()
+                    DateChoiceButton(
+                        selected: value.date(),
+                        onPick: { day in
+                            set(value.hasTime ? .moment(DatePick.day(day, at: value.date())) : .day(of: day))
+                        },
+                        label: { Image(systemName: "calendar") }
+                    )
+                    .buttonStyle(.borderless)
+                    .help("Pick the day in a calendar")
                     Toggle(
                         "Time",
                         isOn: Binding(
@@ -199,11 +208,15 @@ public struct TaskDetailView<ContextSection: View>: View {
                     .buttonStyle(.plain).foregroundStyle(.secondary).help(removeHelp)
                 }
             } else {
-                Menu("Add") {
-                    Button("Today") { set(.day(of: Date())) }
-                    Button("Tomorrow") { set(.day(of: Date().addingTimeInterval(86_400))) }
-                    Button("Next Week") { set(.day(of: Date().addingTimeInterval(7 * 86_400))) }
-                }
+                DateChoiceButton(
+                    selected: nil, onPick: { set(.day(of: $0)) },
+                    label: {
+                        HStack(spacing: 4) {
+                            Text("Add")
+                            Image(systemName: "calendar")
+                        }
+                    }
+                )
                 .fixedSize()
                 .help(addHelp)
             }

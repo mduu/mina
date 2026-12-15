@@ -5468,6 +5468,17 @@
         }
       }
     },
+    "Pick the day in a calendar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag im Kalender wählen"
+          }
+        }
+      }
+    },
     "Preparing the worktree…": {
       "extractionState": "manual",
       "localizations": {

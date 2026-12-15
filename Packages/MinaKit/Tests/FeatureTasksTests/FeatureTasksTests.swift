@@ -19,3 +19,17 @@ struct DueFormatTests {
         #expect(!DueFormat.isOverdue(.day(year: 2026, month: 12, day: 12), now: now, calendar: calendar))
     }
 }
+
+struct DatePickTests {
+    @Test func aDayPickedInTheCalendarKeepsTheTimeOfDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Zurich"))
+        let time = try #require(
+            calendar.date(from: DateComponents(year: 2026, month: 12, day: 15, hour: 14, minute: 30)))
+        let day = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 22)))
+        let picked = DatePick.day(day, at: time, calendar: calendar)
+        #expect(
+            calendar.dateComponents([.day, .hour, .minute], from: picked)
+                == DateComponents(day: 22, hour: 14, minute: 30))
+    }
+}
