@@ -164,10 +164,11 @@ public struct DayBriefingBuilder {
                 if rules.isOverdue(task), let due {
                     return Ranked(rank: 0, date: due, item: item(task, .overdue(due: due)))
                 }
-                if let value = task.due, value.hasTime, let due {
-                    return Ranked(rank: 1, date: due, item: item(task, .dueAt(due)))
+                // Started with a due date on a later day: not due today, only flagged ones are named.
+                if let value = task.due, let due, rules.calendar.isDate(due, inSameDayAs: rules.now) {
+                    if value.hasTime { return Ranked(rank: 1, date: due, item: item(task, .dueAt(due))) }
+                    return Ranked(rank: task.flagged ? 2 : 3, date: due, item: item(task, .dueToday))
                 }
-                if let due { return Ranked(rank: task.flagged ? 2 : 3, date: due, item: item(task, .dueToday)) }
                 if task.flagged { return Ranked(rank: 4, date: rules.now, item: item(task, .flagged)) }
                 return nil
             }

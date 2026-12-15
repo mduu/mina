@@ -4,8 +4,7 @@ import FeatureTasks
 import MinaCore
 import SwiftUI
 
-/// Today on iOS: the briefing (with planned against free time and the AI note), today's meetings (a tap opens the meeting: its details
-/// and note) and the tasks of the day.
+/// Today on iOS: the briefing, today's meetings (a tap opens the meeting) and the tasks of the day.
 struct MobileToday: View {
     let model: MobileModel
     /// Opens a meeting by its `CalendarEvent.id`.

@@ -38,11 +38,6 @@ extension MobileModel {
         calendarAccess == .granted ? DayCapacity().freeMinutes(on: Date(), events: todayEvents, now: Date()) : nil
     }
 
-    var plannedToday: Effort {
-        let rules = PlanningRules()
-        return rules.plannedEffort(snapshot.allTasks.filter(rules.isInToday))
-    }
-
     /// The note linked to this occurrence: its own note, or the open note of its series.
     func meetingNote(for event: CalendarEvent) -> TaskItem? {
         snapshot.meetingNote(for: event)
@@ -69,15 +64,10 @@ extension MobileModel {
 
     /// The briefing Mina works out itself, the same as on the Mac.
     var dayBriefing: DayBriefing {
-        DayBriefingBuilder(
-            snapshot: snapshot, events: calendarAccess == .granted ? todayEvents : [], freeMinutes: freeMinutesToday
-        ).build()
+        DayBriefingBuilder.today(
+            snapshot: snapshot, events: calendarAccess == .granted ? todayEvents : [], freeMinutes: freeMinutesToday)
     }
 
     /// Today's AI note, if the note automation wrote one.
-    var briefingNote: DayBriefingView.Note? {
-        guard let run = briefingRun else { return nil }
-        let text = run.result.trimmingCharacters(in: .whitespacesAndNewlines)
-        return text.isEmpty ? nil : DayBriefingView.Note(text: text, written: run.finished ?? run.started)
-    }
+    var briefingNote: DayBriefingView.Note? { DayBriefingView.Note(run: briefingRun) }
 }

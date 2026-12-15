@@ -112,8 +112,6 @@ public struct AutomationDetailView<ContextSection: View>: View {
 
     private var runSection: some View {
         Section("Run") {
-            Toggle("Shows on Today as the briefing", isOn: binding(\.briefing))
-                .help("The latest result of this automation shows on top of Today")
             HStack {
                 TimelineView(.everyMinute) { context in
                     Text(

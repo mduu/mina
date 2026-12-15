@@ -180,3 +180,14 @@ struct PullRequestLinkTests {
         #expect(issue == nil)
     }
 }
+
+struct BriefingNoteTests {
+    @Test func onlyTheUnchangedOldTemplateIsRecognised() {
+        let old = BriefingNote.legacyPrompt
+        #expect(BriefingNote.isLegacyTemplate(old + "\n"))
+        #expect(BriefingNote.isLegacyTemplate("Daily briefing\n\n" + old))
+        #expect(!BriefingNote.isLegacyTemplate(old + "\nAlso name the open pull requests."))
+        #expect(!BriefingNote.isLegacyTemplate("Daily briefing\nMine\n\n" + old))
+        #expect(!BriefingNote.isLegacyTemplate(BriefingNote.prompt))
+    }
+}

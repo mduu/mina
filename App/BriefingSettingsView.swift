@@ -1,3 +1,4 @@
+import DesignSystem
 import FeaturePlanning
 import MinaCore
 import SwiftUI
@@ -10,6 +11,7 @@ struct BriefingSettingsView: View {
     @AppStorage(BriefingSettings.startEarlyKey) private var startEarly = true
     @AppStorage(BriefingSettings.upcomingKey) private var upcoming = true
     @State private var prompt = ""
+    @Environment(\.minaPalette) private var palette
 
     var body: some View {
         Form {
@@ -31,8 +33,11 @@ struct BriefingSettingsView: View {
             note
         }
         .formStyle(.grouped)
-        .onAppear { prompt = model.briefingAutomation?.prompt ?? AppModel.briefingNotePrompt }
-        .onDisappear { model.setBriefingNote(prompt: prompt) }
+        .onAppear { prompt = model.briefingAutomation?.prompt ?? BriefingNote.prompt }
+        // Changed elsewhere (its automation, another Mac): show it, unless there are unsaved edits here.
+        .onChange(of: model.briefingAutomation?.prompt) { old, new in
+            if let new, prompt == old ?? BriefingNote.prompt { prompt = new }
+        }
     }
 
     @ViewBuilder private var note: some View {
@@ -42,6 +47,14 @@ struct BriefingSettingsView: View {
                 "Add a note from Claude every weekday morning",
                 isOn: Binding(get: { automation?.enabled ?? false }, set: { model.setBriefingNote(on: $0) }))
             if let automation, automation.enabled {
+                if model.hostLine(model.snapshot.effectiveContexts(of: automation)).host == nil {
+                    Label(
+                        "No Mac writes the note yet: its contexts must name a Mac and allow running. Show Runs to add one.",
+                        systemImage: "exclamationmark.triangle"
+                    )
+                    .font(.callout)
+                    .foregroundStyle(palette.warning)
+                }
                 if let minutes = model.briefingNoteMinutes {
                     DatePicker(
                         "At",

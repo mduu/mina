@@ -6,19 +6,12 @@ import MinaCore
 /// note of the morning is the result of the one automation marked `briefing`, set up in the settings.
 extension AppModel {
     var dayBriefing: DayBriefing {
-        var builder = DayBriefingBuilder(
+        DayBriefingBuilder.today(
             snapshot: snapshot, events: calendarAccess == .granted ? todayEvents : [], freeMinutes: freeMinutesToday)
-        builder.includesStartEarly = BriefingSettings.isOn(BriefingSettings.startEarlyKey)
-        builder.includesUpcoming = BriefingSettings.isOn(BriefingSettings.upcomingKey)
-        return builder.build()
     }
 
     /// Today's AI note, if the note automation wrote one.
-    var briefingNote: DayBriefingView.Note? {
-        guard let run = briefingRun else { return nil }
-        let text = run.result.trimmingCharacters(in: .whitespacesAndNewlines)
-        return text.isEmpty ? nil : DayBriefingView.Note(text: text, written: run.finished ?? run.started)
-    }
+    var briefingNote: DayBriefingView.Note? { DayBriefingView.Note(run: briefingRun) }
 
     /// The automation that writes the AI note.
     var briefingAutomation: Automation? { snapshot.automations.first(where: \.briefing) }
@@ -40,13 +33,6 @@ extension AppModel {
 
     // MARK: The AI note
 
-    static let briefingNotePrompt = """
-        Write a short note for my day, at most three sentences: what matters most today and why, what I should start \
-        now to be ready in time, and anything unusual in the calendar. Use plan_read. Mina already lists the meetings \
-        and tasks: don't repeat them as a list. Plain text, no greeting.
-
-        """
-
     /// Turns the AI note on (creating its automation the first time: weekdays at 7:30) or off.
     func setBriefingNote(on: Bool) {
         if var automation = briefingAutomation {
@@ -55,7 +41,7 @@ extension AppModel {
         } else if on {
             perform { store in
                 _ = try await store.addAutomation(
-                    title: String(localized: "Daily briefing note"), prompt: Self.briefingNotePrompt,
+                    title: String(localized: "Daily briefing note"), prompt: BriefingNote.prompt,
                     schedule: Schedule(days: [1, 2, 3, 4, 5], at: (7, 30)), briefing: true)
                 await MainActor.run { self.scheduleAutomations() }
             }
@@ -81,10 +67,8 @@ extension AppModel {
     /// The briefing automation of before: its prompt asked for the whole briefing, which Mina now writes itself.
     /// A prompt still the old template becomes the note's; one the user changed stays.
     func adoptBriefingAutomation() {
-        guard var automation = briefingAutomation,
-            automation.prompt.hasPrefix("Write my briefing for today in at most 12 lines")
-        else { return }
-        automation.prompt = Self.briefingNotePrompt
+        guard var automation = briefingAutomation, BriefingNote.isLegacyTemplate(automation.prompt) else { return }
+        automation.prompt = BriefingNote.prompt
         update(automation)
     }
 }

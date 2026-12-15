@@ -59,6 +59,17 @@ struct DayBriefingTests {
         #expect(full.upcoming.isEmpty)
     }
 
+    @Test func aStartedTaskDueLaterIsNotDueToday() {
+        let later = TaskItem(title: "Prepare the talk", start: day(12), due: .moment(date(18, 14)))
+        let flagged = TaskItem(title: "Flagged", start: day(12), due: day(19), flagged: true)
+        let briefing = DayBriefingBuilder(
+            snapshot: snapshot([later, flagged]), events: [], freeMinutes: nil, rules: rules
+        )
+        .build()
+        #expect(briefing.focus.map(\.title) == ["Flagged"])
+        #expect(briefing.focus.first?.reason == .flagged)
+    }
+
     @Test func undatedInboxTasksWaitToBeSorted() {
         let idea = TaskItem(title: "An idea")
         let dated = TaskItem(title: "Dated", due: day(20))
