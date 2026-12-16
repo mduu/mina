@@ -9,6 +9,7 @@ import SwiftUI
 struct SettingsView: View {
     let model: AppModel
     @State private var claude = ClaudeConnectionModel()
+    @AppStorage(AppearanceSetting.storageKey) private var appearance = AppearanceSetting.auto
 
     var body: some View {
         TabView {
@@ -41,6 +42,11 @@ struct SettingsView: View {
                 ForEach(MinaTheme.allCases) { theme in Text(theme.displayName).tag(theme) }
             }
             .pickerStyle(.radioGroup)
+            Picker("Appearance", selection: $appearance) {
+                ForEach(AppearanceSetting.allCases) { setting in Text(setting.title).tag(setting) }
+            }
+            .pickerStyle(.segmented)
+            .onChange(of: appearance) { AppearanceSetting.apply(appearance) }
         }
         Section("Quick capture") {
             Text("⌃⌥Space from anywhere, or the menu bar item.").foregroundStyle(.secondary)
