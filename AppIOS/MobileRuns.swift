@@ -46,7 +46,7 @@ struct MobileRunsList: View {
                     description: Text("Sessions and automation runs on your Macs show up here."))
             }
         }
-        .navigationTitle("Runs")
+        .navigationTitle("Sessions")
         .refreshable { await model.reload() }
     }
 

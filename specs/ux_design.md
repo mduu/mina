@@ -35,6 +35,7 @@ One `NavigationSplitView` with sidebar, list and detail, like Reminders or Mail.
 
 - At most one optional inspector on the right. One toolbar per window. No nested panels, no tool strips, no tab groups.
 - The session terminal lives in the task's detail and can be detached into its own window.
+- **On the iPhone** a tab bar has *Tasks* (the date, the tiles for Today, Scheduled and Inbox, the lists by group, *New List* left and *New Group* right on one line), *Knowledge* and *Sessions* (what runs on the Macs, its badge counting what waits for you); each tab keeps its own navigation, and a notification or Siri opens the tab it belongs to.
 - **On the iPhone** the task detail has a *Session* section instead of the terminal: *Start on <Mac>* marks the task to run, and the Mac its context names starts it; the section then shows that it waits, the state that Mac wrote, or why no Mac can start it (no host, running not allowed).
 - **On the iPhone** the capture bar has a microphone while it is empty: dictating fills the field, adding stays a tap. Siri and Shortcuts offer *Add Task*, *Open Meeting Note*, *Open Today* and *Show What Needs Me*.
 - **Quick capture:** a global shortcut and a menu bar item, like Reminders' quick entry. A menu beside the field picks the list (the Inbox by default), so the task lands with its list's context; `@` and the start of a list's name does the same while typing (`Buy paint @house`), also in the task fields of the lists and on the iPhone.

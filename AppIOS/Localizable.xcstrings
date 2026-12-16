@@ -418,47 +418,6 @@
         }
       }
     },
-    "%lld need you": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld braucht dich"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld brauchen dich"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld needs you"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld need you"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld new": {
       "extractionState": "manual",
       "localizations": {
@@ -477,29 +436,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld von %lld Schritten"
-          }
-        }
-      }
-    },
-    "%lld running": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld läuft"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld laufen"
-                }
-              }
-            }
           }
         }
       }
@@ -2790,18 +2726,6 @@
         }
       }
     },
-    "More": {
-      "comment": "Home section with Knowledge and Runs",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mehr"
-          }
-        }
-      }
-    },
     "More is planned than there is free time between your meetings": {
       "extractionState": "manual",
       "localizations": {
@@ -4292,17 +4216,6 @@
         }
       }
     },
-    "Runs on your Macs": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Läufe auf deinen Macs"
-          }
-        }
-      }
-    },
     "Sat": {
       "comment": "Short weekday",
       "extractionState": "manual",
@@ -4344,6 +4257,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Session"
+          }
+        }
+      }
+    },
+    "Sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions"
           }
         }
       }
@@ -4820,6 +4744,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aufgabe %@"
+          }
+        }
+      }
+    },
+    "Tasks": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgaben"
           }
         }
       }

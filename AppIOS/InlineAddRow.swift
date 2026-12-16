@@ -69,3 +69,52 @@ struct InlineAddRow: View {
         _adding = State(initialValue: startsAdding)
     }
 }
+
+/// "New List" on the left and "New Group" on the right, on one line: a tap turns the line into the field for it.
+struct AddListOrGroupRow: View {
+    let onAddList: (String) -> Void
+    let onAddGroup: (String) -> Void
+    @State private var adding: Kind?
+    @Environment(\.minaPalette) private var palette
+
+    private enum Kind { case list, group }
+
+    var body: some View {
+        switch adding {
+        case .list:
+            InlineAddRow(
+                label: String(localized: "New List"), placeholder: String(localized: "List name"), startsAdding: true,
+                onEnd: { adding = nil }, onAdd: onAddList)
+        case .group:
+            InlineAddRow(
+                label: String(localized: "New Group"), placeholder: String(localized: "Group name"),
+                startsAdding: true, onEnd: { adding = nil }, onAdd: onAddGroup)
+        case nil:
+            HStack {
+                button(String(localized: "New List"), .list)
+                Spacer(minLength: 16)
+                button(String(localized: "New Group"), .group)
+            }
+        }
+    }
+
+    private func button(_ title: String, _ kind: Kind) -> some View {
+        Button {
+            adding = kind
+        } label: {
+            Label(title, systemImage: "plus").font(.body).foregroundStyle(palette.sbDot1)
+                .padding(.vertical, 10).padding(.horizontal, 4)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+#Preview {
+    VStack {
+        AddListOrGroupRow(onAddList: { _ in }, onAddGroup: { _ in })
+        InlineAddRow(label: "New List", placeholder: "List name") { _ in }
+    }
+    .padding()
+    .background(MinaTheme.default.palette(for: .dark).sidebar)
+}

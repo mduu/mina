@@ -92,6 +92,7 @@ Decisions made while building without the product owner present. Revisit when co
 - Work content may go into the personal iCloud; local contexts are not a priority.
 - No *Run on its host* toggle on the Mac (decided on 2026-12-15): switched on there, the Mac started a session at once, which surprised. On the Mac a session is started with *Start Session*; marking a task to run (`run: true`) stays the iPhone's *Start on <Mac>*, or an edit of the file.
 - Worktree cleanup (decided with the product owner on 2026-12-16, as in Sylvra, plus at once when a task is ticked off): worktree folders are named like their branch (`mina-<slug>-<id>`) so they read as Mina's; no `worktrees.json` registry (the folder's date is *last used*); *merged* is read from git alone (upstream gone, or the branch's work already in the default branch), not from GitHub, so Mina needs no GitHub access for it; unused for 14 days; each worktree notes its data folder so a development instance never cleans up the real one's. See `architecture.md` §5.3.
+- iOS tab bar (asked for by the product owner on 2026-12-16): *Tasks*, *Knowledge*, *Sessions*; the home's *More* section went away with it. Sessions keeps the capture bar out (nothing to add a task to there); Knowledge keeps it, adding to the Inbox as before. See `ux_design.md` §2.
 - Development uses a configurable data folder until the iCloud container is set up with Xcode's automatic signing.
 
 ## Decisions by the product owner (2026-12-12, second interview)
