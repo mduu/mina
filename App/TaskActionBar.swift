@@ -16,11 +16,13 @@ struct TaskActionBar: View {
 
     var body: some View {
         let record = model.sessions.latest(of: task.id)
-        let link = PullRequestLink.first(
-            in: [task.source?.url, model.snapshot.statuses[task.id]?.pullRequest, task.title, task.body])
+        // A pull request named by the task itself makes it a review: its actions come first. One a session opened
+        // stays behind the session's.
+        let review = PullRequestLink.first(in: [task.source?.url, task.title, task.body])
+        let link = review ?? PullRequestLink.first(in: [model.snapshot.statuses[task.id]?.pullRequest])
         // A running session shows its state and controls above its terminal; the bar keeps the pull request.
         if !isRunning(record) || link != nil {
-            bar(record, link: link)
+            bar(record, link: link, reviewFirst: review != nil)
         }
     }
 
@@ -29,16 +31,27 @@ struct TaskActionBar: View {
         return record.state.isActive && model.terminals.isRunning(record.id)
     }
 
-    private func bar(_ record: SessionRecord?, link: PullRequestLink?) -> some View {
+    private func bar(_ record: SessionRecord?, link: PullRequestLink?, reviewFirst: Bool) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 10) {
-                session(record)
-                Spacer(minLength: 8)
-                if let link { pullRequest(link) }
+                if let link, reviewFirst {
+                    pullRequest(link, prominent: true)
+                    Spacer(minLength: 8)
+                    session(record, prominent: false)
+                } else {
+                    session(record, prominent: true)
+                    Spacer(minLength: 8)
+                    if let link { pullRequest(link, prominent: false) }
+                }
             }
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 10) { session(record) }
-                if let link { HStack(spacing: 10) { pullRequest(link) } }
+                if let link, reviewFirst {
+                    HStack(spacing: 10) { pullRequest(link, prominent: true) }
+                    HStack(spacing: 10) { session(record, prominent: false) }
+                } else {
+                    HStack(spacing: 10) { session(record, prominent: true) }
+                    if let link { HStack(spacing: 10) { pullRequest(link, prominent: false) } }
+                }
             }
         }
         .padding(.horizontal, 16)
@@ -56,14 +69,14 @@ struct TaskActionBar: View {
 
     // MARK: The session
 
-    @ViewBuilder private func session(_ record: SessionRecord?) -> some View {
+    @ViewBuilder private func session(_ record: SessionRecord?, prominent: Bool) -> some View {
         if isRunning(record) {
             EmptyView()
         } else if model.startingSessions.contains(task.id) {
             ProgressView().controlSize(.small)
             Text("Preparing the worktree…").font(.callout).foregroundStyle(palette.text2)
         } else {
-            start(record)
+            start(record, prominent: prominent)
             if let linked = model.linkedSession(of: task) {
                 Button("Resume in Mina") { model.resumeLinkedSession(linked, taskID: task.id) }
                     .help("Continue the linked session in Mina's terminal (close it in the other terminal first)")
@@ -73,17 +86,17 @@ struct TaskActionBar: View {
         }
     }
 
-    private func start(_ record: SessionRecord?) -> some View {
+    private func start(_ record: SessionRecord?, prominent: Bool) -> some View {
         let remote = model.snapshot.remoteControl(of: task)
         return HStack(spacing: 4) {
             Button {
                 model.startSession(for: task)
             } label: {
                 Label(remote.value ? "Start Session with Remote Control" : "Start Session", systemImage: "play.fill")
-                    .font(.body.weight(.semibold))
-                    .padding(.horizontal, 4)
+                    .font(prominent ? .body.weight(.semibold) : .body)
+                    .padding(.horizontal, prominent ? 4 : 0)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(ProminenceStyle(prominent: prominent))
             .controlSize(.large)
             .help(
                 remote.value
@@ -121,7 +134,8 @@ struct TaskActionBar: View {
 
     // MARK: The pull request
 
-    @ViewBuilder private func pullRequest(_ link: PullRequestLink) -> some View {
+    /// The prominent button is *Review in Sylvra*, or *Open on GitHub* without Sylvra.
+    @ViewBuilder private func pullRequest(_ link: PullRequestLink, prominent: Bool) -> some View {
         Label("\(link.repository) #\(link.number)", systemImage: "arrow.triangle.pull")
             .font(.callout)
             .foregroundStyle(palette.text2)
@@ -132,7 +146,9 @@ struct TaskActionBar: View {
                     [link.url], withApplicationAt: sylvra, configuration: NSWorkspace.OpenConfiguration())
             } label: {
                 Label("Review in Sylvra", systemImage: "eye")
+                    .font(prominent ? .body.weight(.semibold) : .body)
             }
+            .buttonStyle(ProminenceStyle(prominent: prominent))
             .controlSize(.large)
             .help("Open this pull request in Sylvra to review it")
         }
@@ -140,13 +156,28 @@ struct TaskActionBar: View {
             NSWorkspace.shared.open(link.url)
         } label: {
             Label("Open on GitHub", systemImage: "safari")
+                .font(prominent && Sylvra.app == nil ? .body.weight(.semibold) : .body)
         }
+        .buttonStyle(ProminenceStyle(prominent: prominent && Sylvra.app == nil))
         .controlSize(.large)
         .help("Open the pull request in the browser")
     }
 
     private var externalTerminal: ExternalTerminal {
         externalApp.isEmpty ? .terminal : .named(externalApp)
+    }
+}
+
+/// The bar's one prominent button; the others bordered.
+private struct ProminenceStyle: PrimitiveButtonStyle {
+    let prominent: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        if prominent {
+            Button(configuration).buttonStyle(.borderedProminent)
+        } else {
+            Button(configuration).buttonStyle(.bordered)
+        }
     }
 }
 
