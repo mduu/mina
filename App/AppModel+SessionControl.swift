@@ -37,6 +37,7 @@ extension AppModel {
         stopSession(record)
         Task {
             do {
+                try await ensureWorktree(record.directory)
                 try await ExternalTerminalLauncher().run(
                     executable: claude, arguments: ["--resume", agentID], in: record.directory,
                     bundleIdentifier: terminal.bundleIdentifier)
@@ -63,6 +64,7 @@ extension AppModel {
         let terminal = TerminalPreferences.externalTerminal(in: .standard)
         Task {
             do {
+                try await ensureWorktree(linked.directory)
                 try await ExternalTerminalLauncher().run(
                     executable: claude, arguments: ["--resume", linked.session], in: linked.directory,
                     bundleIdentifier: terminal.bundleIdentifier)

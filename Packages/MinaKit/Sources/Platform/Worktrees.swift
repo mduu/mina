@@ -9,15 +9,19 @@
         public var clones: URL
         /// GitHub `owner/repo` → a local clone on this Mac (settings of the device).
         public var cloneMap: [String: String]
+        /// The data folder whose tasks the worktrees belong to: every instance shares the worktrees folder, so each
+        /// worktree notes it, and only that instance cleans it up.
+        public var dataRoot: URL?
 
         public init(
             storage: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
                 .appending(path: "Mina", directoryHint: .isDirectory),
-            cloneMap: [String: String] = [:]
+            cloneMap: [String: String] = [:], dataRoot: URL? = nil
         ) {
             worktrees = storage.appending(path: "worktrees", directoryHint: .isDirectory)
             clones = storage.appending(path: "clones", directoryHint: .isDirectory)
             self.cloneMap = cloneMap
+            self.dataRoot = dataRoot
         }
 
         public enum WorktreeError: Error, Equatable {
@@ -62,44 +66,84 @@
             return ItemID(String(last))
         }
 
-        /// Returns the task's worktree, making it (and cloning the repository) if needed. Runs git off the main actor.
-        public func prepare(_ repository: RepositoryRef, taskID: ItemID, title: String) async throws -> URL {
+        /// Returns the task's worktree, making it (and cloning the repository) if needed. Pass `folder` to resume a
+        /// session whose worktree was cleaned up: Claude Code keeps conversations per folder.
+        public func prepare(_ repository: RepositoryRef, taskID: ItemID, title: String, at folder: URL? = nil)
+            async throws -> URL
+        {
             guard let source = source(of: repository) else { throw WorktreeError.noSource(repository.displayName) }
-            let folder = folder(for: repository, taskID: taskID, title: title)
+            let folder = folder ?? self.folder(for: repository, taskID: taskID, title: title)
             let manager = FileManager.default
-            if manager.fileExists(atPath: folder.appending(path: ".git").path) {
-                Self.markUsed(folder)
-                return folder
-            }
-            if !manager.fileExists(atPath: source.appending(path: ".git").path) {
-                guard let github = repository.github else { throw WorktreeError.noSource(source.path) }
-                try manager.createDirectory(at: source.deletingLastPathComponent(), withIntermediateDirectories: true)
+            if !manager.fileExists(atPath: folder.appending(path: ".git").path) {
+                if !manager.fileExists(atPath: source.appending(path: ".git").path) {
+                    guard let github = repository.github else { throw WorktreeError.noSource(source.path) }
+                    try manager.createDirectory(
+                        at: source.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try await Self.git(
+                        ["clone", "--quiet", "https://github.com/\(github).git", source.path],
+                        in: source.deletingLastPathComponent())
+                }
+                try manager.createDirectory(at: folder.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try await Self.git(
-                    ["clone", "--quiet", "https://github.com/\(github).git", source.path],
-                    in: source.deletingLastPathComponent())
+                    await addArguments(folder: folder, taskID: taskID, title: title, in: source), in: source)
             }
-            try manager.createDirectory(at: folder.deletingLastPathComponent(), withIntermediateDirectories: true)
-            let branch = Self.branch(taskID: taskID, title: title)
-            let arguments: [String]
-            if await Self.exists("refs/heads/\(branch)", in: source) {
-                arguments = ["worktree", "add", folder.path, branch]
-            } else if await Self.exists("refs/remotes/origin/\(branch)", in: source) {
-                // Its worktree was cleaned up once its work was pushed: carry on from there.
-                arguments = ["worktree", "add", "-b", branch, folder.path, "origin/\(branch)"]
-            } else {
-                arguments = ["worktree", "add", "-b", branch, folder.path, "HEAD"]
-            }
-            try await Self.git(arguments, in: source)
+            Self.markUsed(folder)
+            if let dataRoot { Self.setDataRoot(dataRoot, of: folder) }
             return folder
         }
 
-        private static func exists(_ ref: String, in repository: URL) async -> Bool {
-            (try? await git(["rev-parse", "--verify", "--quiet", ref], in: repository)) != nil
+        /// `git worktree add` on the task's branch, found by its ID (the title may have changed): a local one, else
+        /// one on `origin` (its worktree was cleaned up once its work was pushed), else a new one.
+        private func addArguments(folder: URL, taskID: ItemID, title: String, in source: URL) async -> [String] {
+            let refs =
+                (try? await Self.git(
+                    ["for-each-ref", "--format=%(refname)", "refs/heads/mina/", "refs/remotes/origin/mina/"],
+                    in: source))?
+                .split(separator: "\n").map(String.init).filter { $0.hasSuffix("-\(taskID.rawValue)") } ?? []
+            if let local = refs.first(where: { $0.hasPrefix("refs/heads/") }) {
+                let branch = String(local.dropFirst("refs/heads/".count))
+                // A branch is checked out in one worktree only: a session resumed in an older folder of the task gets
+                // its state, detached.
+                // A worktree folder deleted by hand would still count as checking the branch out.
+                _ = try? await Self.git(["worktree", "prune"], in: source)
+                let list = (try? await Self.git(["worktree", "list", "--porcelain"], in: source)) ?? ""
+                if list.contains("branch \(local)\n") || list.hasSuffix("branch \(local)") {
+                    return ["worktree", "add", "--detach", folder.path, branch]
+                }
+                return ["worktree", "add", folder.path, branch]
+            }
+            if let remote = refs.first {
+                let branch = String(remote.dropFirst("refs/remotes/origin/".count))
+                return ["worktree", "add", "-b", branch, folder.path, "origin/\(branch)"]
+            }
+            return ["worktree", "add", "-b", Self.branch(taskID: taskID, title: title), folder.path, "HEAD"]
         }
 
         /// Its folder's date tells the cleanup when a worktree was last used (`WorktreeCleaner`).
-        static func markUsed(_ folder: URL) {
+        public static func markUsed(_ folder: URL) {
             try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: folder.path)
+        }
+
+        /// The worktree's own folder in its clone's `.git` (`gitdir:` in its `.git` file): Mina's notes about it live
+        /// there, outside the checkout, so they never show as changes.
+        static func gitDir(ofWorktree folder: URL) -> URL? {
+            guard let text = try? String(contentsOf: folder.appending(path: ".git"), encoding: .utf8),
+                let range = text.range(of: "gitdir: ")
+            else { return nil }
+            let path = text[range.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+            return URL(filePath: path, directoryHint: .isDirectory)
+        }
+
+        static func dataRoot(of folder: URL) -> String? {
+            guard let file = gitDir(ofWorktree: folder)?.appending(path: "mina-data-root"),
+                let text = try? String(contentsOf: file, encoding: .utf8)
+            else { return nil }
+            return text.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
+        static func setDataRoot(_ root: URL, of folder: URL) {
+            guard let file = gitDir(ofWorktree: folder)?.appending(path: "mina-data-root") else { return }
+            try? Data(root.standardizedFileURL.path.utf8).write(to: file, options: .atomic)
         }
 
         /// Whether a worktree has uncommitted changes (it is then never removed automatically).

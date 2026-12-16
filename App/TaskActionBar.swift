@@ -17,9 +17,10 @@ struct TaskActionBar: View {
     var body: some View {
         let record = model.sessions.latest(of: task.id)
         // A pull request named by the task itself makes it a review: its actions come first. One a session opened
-        // stays behind the session's.
-        let review = PullRequestLink.first(in: [task.source?.url, task.title, task.body])
-        let link = review ?? PullRequestLink.first(in: [model.snapshot.statuses[task.id]?.pullRequest])
+        // stays behind the session's, and wins over a link that is only mentioned in the notes.
+        let opened = PullRequestLink.first(in: [model.snapshot.statuses[task.id]?.pullRequest])
+        let review = PullRequestLink.first(in: [task.source?.url, task.title] + (opened == nil ? [task.body] : []))
+        let link = review ?? opened
         // A running session shows its state and controls above its terminal; the bar keeps the pull request.
         if !isRunning(record) || link != nil {
             bar(record, link: link, reviewFirst: review != nil)

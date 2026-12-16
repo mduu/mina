@@ -5932,13 +5932,13 @@
         }
       }
     },
-    "Remove the worktree and its branch “mina/…” (nothing is lost)": {
+    "Remove the worktree and its branch “mina/…”: every commit is elsewhere": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Worktree und seinen Branch «mina/…» entfernen (nichts geht verloren)"
+            "value": "Worktree und seinen Branch «mina/…» entfernen: Jeder Commit ist anderswo vorhanden"
           }
         }
       }
@@ -5972,17 +5972,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Entfernt: %lld"
-          }
-        }
-      }
-    },
-    "Removed: %lld, kept with work in them: %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entfernt: %lld, behalten mit Arbeit darin: %lld"
           }
         }
       }
@@ -6451,13 +6440,13 @@
         }
       }
     },
-    "Sessions and runs work in worktrees of their own, on a branch “mina/…”. Mina removes one when its task is done, its branch was merged, or it was not used for 14 days, never while it has uncommitted changes or unpushed commits.": {
+    "Sessions and runs work in worktrees of their own, on a branch “mina/…”. Mina removes one when its task is done, its branch was merged, or it was not used for 14 days, never while it is in use or has uncommitted changes or unpushed commits. Files git ignores, such as build output, go with it.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sessions und Läufe arbeiten in eigenen Worktrees, auf einem Branch «mina/…». Mina entfernt einen, wenn sein Task erledigt, sein Branch gemergt oder er 14 Tage nicht benutzt wurde – nie, solange er uncommittete Änderungen oder ungepushte Commits hat."
+            "value": "Sessions und Läufe arbeiten in eigenen Worktrees, auf einem Branch «mina/…». Mina entfernt einen, wenn sein Task erledigt, sein Branch gemergt oder er 14 Tage nicht benutzt wurde – nie, solange er in Gebrauch ist oder uncommittete Änderungen oder ungepushte Commits hat. Dateien, die git ignoriert (etwa Build-Ausgaben), gehen mit."
           }
         }
       }
@@ -7676,6 +7665,28 @@
         }
       }
     },
+    "The worktree has work that is nowhere else: commit and push it, or remove it in git.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Worktree enthält Arbeit, die es sonst nirgends gibt: Committe und pushe sie oder entferne ihn in git."
+          }
+        }
+      }
+    },
+    "The worktree is in use: a session, run or terminal works in it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Worktree ist in Gebrauch: Eine Session, ein Lauf oder ein Terminal arbeitet darin."
+          }
+        }
+      }
+    },
     "Theme": {
       "extractionState": "manual",
       "localizations": {
@@ -8586,6 +8597,17 @@
         }
       }
     },
+    "could not be removed: %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nicht entfernbar: %lld"
+          }
+        }
+      }
+    },
     "couldn't copy the new version (%@)": {
       "extractionState": "manual",
       "localizations": {
@@ -8777,6 +8799,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "gerade eben"
+          }
+        }
+      }
+    },
+    "kept with work in them: %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "behalten mit Arbeit darin: %lld"
           }
         }
       }

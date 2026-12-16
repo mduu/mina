@@ -117,7 +117,7 @@ extension AppModel {
         let mcp = mcpHost.flatMap { host in mcpURL.map { (host: host, url: $0) } }
         let job = AutomationJob(
             store: store, hostID: host.id, claude: claude, extraArguments: Self.extraClaudeArguments,
-            runner: automationRunner, mcp: mcp)
+            runner: automationRunner, worktrees: ManagedWorktrees(dataRoot: dataRoot?.url), mcp: mcp)
         Task {
             let run = await job.run(automation) { _ in
                 let current = await store.current

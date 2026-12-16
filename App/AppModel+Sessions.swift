@@ -37,17 +37,15 @@ extension AppModel {
             self?.startingSessions.remove(task.id)
             finished(started)
         }
-        let effective = snapshot.effectiveContexts(of: task)
-        let contexts = effective.compactMap { snapshot.context($0.id) }
-        let repository =
-            contexts.lazy.compactMap(\.workingRepository).first ?? contexts.lazy.flatMap(\.repositories).first
+        let contexts = snapshot.effectiveContexts(of: task).compactMap { snapshot.context($0.id) }
+        let repository = workingRepository(for: task)
         let prompt = openingPrompt(for: task, contexts: contexts, extra: extraPrompt)
         Task {
             do {
                 var directory = FileManager.default.homeDirectoryForCurrentUser
                 var worktree: URL?
                 if let repository {
-                    let folder = try await WorktreeManager().prepare(repository, taskID: task.id, title: task.title)
+                    let folder = try await worktreeManager.prepare(repository, taskID: task.id, title: task.title)
                     await Self.trust(folder)
                     directory = folder
                     worktree = folder
@@ -104,6 +102,7 @@ extension AppModel {
         Task {
             let access = await mcpAccess(for: taskID)
             do {
+                try await ensureWorktree(directory)
                 let request = SessionHub.Request(
                     taskID: taskID, directory: directory, worktree: worktree, prompt: "", claude: claude,
                     extraArguments: (access?.arguments ?? []) + Self.extraClaudeArguments, resume: agentID)

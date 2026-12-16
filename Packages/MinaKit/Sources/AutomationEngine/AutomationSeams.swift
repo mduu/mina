@@ -17,10 +17,15 @@ public protocol WorktreePreparing: Sendable {
 
 /// The real worktree: Mina's managed worktree of the repository, marked as trusted.
 public struct ManagedWorktrees: WorktreePreparing {
-    public init() {}
+    /// The data folder the runs' tasks live in, noted in each worktree for its cleanup.
+    public var dataRoot: URL?
+
+    public init(dataRoot: URL? = nil) {
+        self.dataRoot = dataRoot
+    }
 
     public func prepare(_ repository: RepositoryRef, taskID: ItemID, title: String) async throws -> URL {
-        let folder = try await WorktreeManager().prepare(repository, taskID: taskID, title: title)
+        let folder = try await WorktreeManager(dataRoot: dataRoot).prepare(repository, taskID: taskID, title: title)
         do {
             try ClaudeTrust().trust(folder)
         } catch {

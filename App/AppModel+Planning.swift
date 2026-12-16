@@ -179,7 +179,10 @@ extension AppModel {
         switch action {
         case .done:
             // Done, not a toggle: the task may already be done on another device.
-            if !task.isDone { perform { try await $0.setDone(taskID, true) } }
+            if !task.isDone {
+                perform { try await $0.setDone(taskID, true) }
+                Task { await cleanUpWorktrees(only: taskID, done: taskID) }
+            }
         case .snooze:
             var snoozed = task
             snoozed.reminders.append(.at(.moment(Date().addingTimeInterval(3600))))

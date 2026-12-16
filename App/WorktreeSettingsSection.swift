@@ -17,8 +17,8 @@ struct WorktreeSettingsSection: View {
             Text(
                 """
                 Sessions and runs work in worktrees of their own, on a branch “mina/…”. Mina removes one when its \
-                task is done, its branch was merged, or it was not used for 14 days, never while it has \
-                uncommitted changes or unpushed commits.
+                task is done, its branch was merged, or it was not used for 14 days, never while it is in use or \
+                has uncommitted changes or unpushed commits. Files git ignores, such as build output, go with it.
                 """
             )
             .font(.caption).foregroundStyle(.secondary)
@@ -37,13 +37,7 @@ struct WorktreeSettingsSection: View {
             HStack {
                 Button("Clean Up Now") {
                     run {
-                        let report = await model.cleanUpWorktrees()
-                        outcome =
-                            report.kept.isEmpty
-                            ? String(localized: "Removed: \(report.removed.count)")
-                            : String(
-                                localized:
-                                    "Removed: \(report.removed.count), kept with work in them: \(report.kept.count)")
+                        outcome = Self.outcome(of: await model.cleanUpWorktrees())
                     }
                 }
                 .disabled(working)
@@ -51,20 +45,36 @@ struct WorktreeSettingsSection: View {
                 if let outcome { Text(outcome).font(.caption).foregroundStyle(.secondary) }
             }
         }
-        .task { rows = await model.worktreeRows() }
+        .task { await load() }
+    }
+
+    private static func outcome(of report: WorktreeCleaner.Report) -> String {
+        var parts = [String(localized: "Removed: \(report.removed.count)")]
+        if !report.kept.isEmpty { parts.append(String(localized: "kept with work in them: \(report.kept.count)")) }
+        if !report.failed.isEmpty { parts.append(String(localized: "could not be removed: \(report.failed.count)")) }
+        return parts.joined(separator: ", ")
+    }
+
+    /// The rows at once, their sizes after (they walk every file).
+    private func load() async {
+        let listed = await model.worktreeRows()
+        rows = listed
+        for row in listed {
+            let size = await model.worktreeSize(row.entry)
+            if let index = rows?.firstIndex(where: { $0.id == row.id }) { rows?[index].size = size }
+        }
     }
 
     private func run(_ action: @escaping @MainActor () async -> Void) {
         working = true
         Task {
             await action()
-            rows = await model.worktreeRows()
             working = false
+            await load()
         }
     }
 }
 
-/// One worktree: what it is for, where it stands, and its actions.
 private struct WorktreeRowView: View {
     let row: WorktreeRow
     let working: Bool
@@ -96,7 +106,7 @@ private struct WorktreeRowView: View {
 
     private var details: String {
         let used = row.entry.lastUsed.formatted(.relative(presentation: .named))
-        let size = ByteCountFormatter.string(fromByteCount: row.size, countStyle: .file)
+        let size = row.size.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) }
         return [row.entry.repository, row.health.branch, used, size].compactMap(\.self).joined(separator: " · ")
     }
 
@@ -112,7 +122,7 @@ private struct WorktreeRowView: View {
         if !row.health.isSafe {
             return String(localized: "It has work that is nowhere else: commit and push it, or remove it in git")
         }
-        return String(localized: "Remove the worktree and its branch “mina/…” (nothing is lost)")
+        return String(localized: "Remove the worktree and its branch “mina/…”: every commit is elsewhere")
     }
 }
 
@@ -124,7 +134,7 @@ private struct WorktreeRowView: View {
         WorktreeRowView(
             row: WorktreeRow(
                 entry: entry, owner: "Fix the login",
-                health: .init(branch: "mina/fix-login-7k3m9pqa", hasChanges: true, unpushedCommits: 0, merged: false),
+                health: .init(branch: "mina/fix-login-7k3m9pqa", hasChanges: true, unpushedCommits: 0),
                 size: 12_000_000, inUse: false),
             working: false, onReveal: {}, onRemove: {})
     }

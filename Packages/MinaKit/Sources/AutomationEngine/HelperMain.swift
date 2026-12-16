@@ -61,7 +61,10 @@ public enum HelperMain {
             defer { stop.cancel() }
             let job = AutomationJob(
                 store: store, hostID: host.id, claude: claude, extraArguments: configuration.claudeArguments,
-                runner: runner, mcp: mcp)
+                runner: runner,
+                worktrees: ManagedWorktrees(
+                    dataRoot: URL(filePath: configuration.dataRoot, directoryHint: .isDirectory)),
+                mcp: mcp)
             for automation in runnable {
                 guard let run = await job.run(automation) else { continue }
                 await notify(automation: automation, run: run, store: store)
