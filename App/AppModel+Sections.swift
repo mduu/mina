@@ -31,6 +31,8 @@ extension AppModel {
                 try await store.setDone(task.id, !task.isDone)
                 snapshot = await store.current
                 rescheduleNotifications()
+                // A task ticked off takes its worktree with it, unless there is work in it.
+                if !task.isDone { await cleanUpWorktrees(only: task.id) }
                 if !task.isDone, selectedTaskID == task.id, showsTaskSections,
                     !TaskSection.keepsInSight(task.id, in: sections())
                 {

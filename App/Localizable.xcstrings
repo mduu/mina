@@ -858,6 +858,17 @@
         }
       }
     },
+    "A session or run works in it": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Session oder ein Lauf arbeitet darin"
+          }
+        }
+      }
+    },
     "A session waits for your answer": {
       "extractionState": "manual",
       "localizations": {
@@ -1791,6 +1802,17 @@
         }
       }
     },
+    "Clean Up Now": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt aufräumen"
+          }
+        }
+      }
+    },
     "Close": {
       "extractionState": "manual",
       "localizations": {
@@ -1831,6 +1853,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Demnächst"
+          }
+        }
+      }
+    },
+    "Commits not pushed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commits nicht gepusht"
           }
         }
       }
@@ -3226,6 +3259,17 @@
         }
       }
     },
+    "In use": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Gebrauch"
+          }
+        }
+      }
+    },
     "Inbox": {
       "extractionState": "manual",
       "localizations": {
@@ -3289,6 +3333,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Installation fehlgeschlagen: %@"
+          }
+        }
+      }
+    },
+    "It has work that is nowhere else: commit and push it, or remove it in git": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er enthält Arbeit, die es sonst nirgends gibt: committe und pushe sie oder entferne ihn in git"
           }
         }
       }
@@ -4817,6 +4872,17 @@
         }
       }
     },
+    "No worktrees on this Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Worktrees auf diesem Mac."
+          }
+        }
+      }
+    },
     "None": {
       "extractionState": "manual",
       "localizations": {
@@ -5800,6 +5866,17 @@
         }
       }
     },
+    "Remove Worktree": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worktree entfernen"
+          }
+        }
+      }
+    },
     "Remove the document": {
       "extractionState": "manual",
       "localizations": {
@@ -5855,6 +5932,28 @@
         }
       }
     },
+    "Remove the worktree and its branch “mina/…” (nothing is lost)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worktree und seinen Branch «mina/…» entfernen (nichts geht verloren)"
+          }
+        }
+      }
+    },
+    "Remove the worktrees that are due now": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die fälligen Worktrees jetzt entfernen"
+          }
+        }
+      }
+    },
     "Remove this time": {
       "extractionState": "manual",
       "localizations": {
@@ -5862,6 +5961,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diese Uhrzeit entfernen"
+          }
+        }
+      }
+    },
+    "Removed: %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt: %lld"
+          }
+        }
+      }
+    },
+    "Removed: %lld, kept with work in them: %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt: %lld, behalten mit Arbeit darin: %lld"
           }
         }
       }
@@ -6330,6 +6451,17 @@
         }
       }
     },
+    "Sessions and runs work in worktrees of their own, on a branch “mina/…”. Mina removes one when its task is done, its branch was merged, or it was not used for 14 days, never while it has uncommitted changes or unpushed commits.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions und Läufe arbeiten in eigenen Worktrees, auf einem Branch «mina/…». Mina entfernt einen, wenn sein Task erledigt, sein Branch gemergt oder er 14 Tage nicht benutzt wurde – nie, solange er uncommittete Änderungen oder ungepushte Commits hat."
+          }
+        }
+      }
+    },
     "Sessions of this context read the topics you add here.": {
       "extractionState": "manual",
       "localizations": {
@@ -6447,6 +6579,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weniger anzeigen"
+          }
+        }
+      }
+    },
+    "Show in Finder": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Finder zeigen"
           }
         }
       }
@@ -7900,6 +8043,17 @@
         }
       }
     },
+    "Uncommitted changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uncommittete Änderungen"
+          }
+        }
+      }
+    },
     "Unknown": {
       "comment": "The source of a memory entry is not known",
       "extractionState": "manual",
@@ -8263,6 +8417,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Funktioniert mit Git und Claude Code, separat installiert."
+          }
+        }
+      }
+    },
+    "Worktrees": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worktrees"
           }
         }
       }

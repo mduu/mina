@@ -73,6 +73,7 @@ extension AppModel {
             return
         }
         pruneRunsOncePerDay(now: now, store: store, hostID: host.id)
+        cleanUpWorktreesOncePerDay(now: now)
         guard !helperIsOn else { return }
         let mine = AutomationEligibility.runnable(snapshot.automations, snapshot: snapshot, hostID: host.id)
         let running = Set(snapshot.runs.filter { $0.state == .running }.map(\.automation)).union(runningAutomations)

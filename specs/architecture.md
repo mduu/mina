@@ -159,10 +159,10 @@ protocol AgentProvider: Sendable {
 
 ### 5.3 Worktrees (as in Sylvra)
 
-- One worktree per task that changes code: `~/Library/Application Support/Mina/worktrees/<owner>/<repo>/<task-id>`, on a branch `mina/<task-slug>`.
+- One worktree per task that changes code: `~/Library/Application Support/Mina/worktrees/<owner>-<repo>/mina-<task-slug>-<task-id>`, on a branch `mina/<task-slug>-<task-id>`: both read as Mina's, also in `git worktree list` of the user's clone. A folder is found by its ID (also one named only `<task-id>`, from before), so a renamed task keeps its worktree.
 - **Owning clone**: the user's own clone if a locator finds one (configured folders such as `~/Dev`, a few levels deep, whose `origin` is the repository); otherwise a blobless cache clone in Application Support.
-- **Registry** (`worktrees.json`): path, task, clone, created, last used. Unknown worktrees on disk are adopted; entries without a folder are dropped.
-- **Cleanup**: when the task is done and its pull request merged or closed, or after a period unused. Never automatically: worktrees with uncommitted changes or unpushed commits, or with a running session. Only paths inside Mina's storage folder are ever deleted.
+- **No registry**: the folders are the inventory. Mina sets a worktree folder's date each time it hands it to a session or run; that is its *last used*. Its clone comes from its `.git` file.
+- **Cleanup** (`WorktreeCleaner`): a worktree is due when its task is ticked off (at once) or done or deleted (at launch and once a day), when its branch was merged (its upstream is gone, as after a merged pull request whose branch was deleted; no network call), or after 14 days unused. Never removed: worktrees with uncommitted changes or commits that are on no other branch and no remote (unless merged), or with a running session or run. Removal is `git worktree remove` in the clone, then `git branch -D` of its `mina/…` branch (nothing is lost: every commit is elsewhere). A task started again whose branch exists only on `origin` continues from there. *Settings → Sessions → Worktrees* lists them with size and state, to show in Finder or remove one by hand, and *Clean Up Now*. Only paths inside Mina's storage folder are ever deleted.
 - Git calls from the app and from agents can collide on the index lock: background git calls use `--no-optional-locks`, and every git call has a timeout.
 
 ### 5.4 Terminal

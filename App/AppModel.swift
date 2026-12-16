@@ -63,6 +63,7 @@ final class AppModel {
     @ObservationIgnored var staleRunsTried: Set<String> = []
     /// The day this Mac last deleted its expired automation runs (once a day is enough).
     @ObservationIgnored var runsPrunedOn: Date?
+    @ObservationIgnored var worktreesCleanedOn: Date?
     @ObservationIgnored var adoptedAutomations: Set<ItemID> = []
     /// The note automation is being created (Settings › Briefing).
     @ObservationIgnored var creatingBriefingNote = false

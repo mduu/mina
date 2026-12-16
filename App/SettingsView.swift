@@ -103,6 +103,7 @@ struct SettingsView: View {
                 .font(.caption).foregroundStyle(.secondary)
         }
         claudeSection
+        WorktreeSettingsSection(model: model)
     }
 
     /// Mina's tools and skills in sessions started outside Mina.
