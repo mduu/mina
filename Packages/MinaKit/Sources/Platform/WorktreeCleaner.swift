@@ -211,7 +211,6 @@
             // Without `--force`: git checks once more for changes saved since, and for a lock. Files it ignores don't
             // hold it back.
             try await WorktreeManager.git(["worktree", "remove", entry.folder.path], in: clone)
-            _ = try? await git(["worktree", "prune"], in: clone)
             if let branch = health.branch, branch.hasPrefix("mina/") {
                 _ = try? await git(["branch", "-D", branch], in: clone)
             }

@@ -4165,6 +4165,17 @@
         }
       }
     },
+    "Mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modus"
+          }
+        }
+      }
+    },
     "Mon": {
       "comment": "Short weekday",
       "extractionState": "manual",

@@ -226,6 +226,31 @@ struct WorktreeCleanerTests {
         let head = try await WorktreeManager.git(["rev-parse", "--abbrev-ref", "HEAD"], in: old)
         #expect(head.trimmingCharacters(in: .whitespacesAndNewlines) == "HEAD")
     }
+
+    @Test func aWorktreeDeletedByHandIsMadeAgainOnItsBranch() async throws {
+        let fixture = try await Fixture()
+        defer { fixture.remove() }
+        let folder = try await fixture.worktreeWithWork(task)
+        try FileManager.default.removeItem(at: folder)
+        let again = try await fixture.manager.prepare(fixture.ref, taskID: task, title: "Fix")
+        let head = try await WorktreeManager.git(["rev-parse", "--abbrev-ref", "HEAD"], in: again)
+        #expect(head.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("mina/"))
+        #expect(FileManager.default.fileExists(atPath: again.appending(path: "work.txt").path))
+    }
+
+    @Test func theUsersOwnWorktreesStayRegistered() async throws {
+        let fixture = try await Fixture()
+        defer { fixture.remove() }
+        // A worktree of the user's on a disk not mounted now: its folder is missing.
+        let own = fixture.root.appending(path: "own", directoryHint: .isDirectory)
+        try await WorktreeManager.git(["worktree", "add", "--quiet", "-b", "own", own.path], in: fixture.repository)
+        try FileManager.default.removeItem(at: own)
+        _ = try await fixture.manager.prepare(fixture.ref, taskID: task, title: "Fix")
+        #expect(await fixture.cleanUp(.done).removed.count == 1)
+        _ = try await fixture.manager.prepare(fixture.ref, taskID: task, title: "Fix")
+        let list = try await WorktreeManager.git(["worktree", "list", "--porcelain"], in: fixture.repository)
+        #expect(list.contains("branch refs/heads/own"))
+    }
 }
 
 /// `lsof` as a test needs it: its output, or a failure.

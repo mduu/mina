@@ -42,7 +42,7 @@ struct SettingsView: View {
                 ForEach(MinaTheme.allCases) { theme in Text(theme.displayName).tag(theme) }
             }
             .pickerStyle(.radioGroup)
-            Picker("Appearance", selection: $appearance) {
+            Picker("Mode", selection: $appearance) {
                 ForEach(AppearanceSetting.allCases) { setting in Text(setting.title).tag(setting) }
             }
             .pickerStyle(.segmented)

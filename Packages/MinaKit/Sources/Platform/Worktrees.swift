@@ -84,6 +84,8 @@
                         in: source.deletingLastPathComponent())
                 }
                 try manager.createDirectory(at: folder.deletingLastPathComponent(), withIntermediateDirectories: true)
+                // Still registered if it was deleted by hand; git refuses without `--force` if it holds anything.
+                _ = try? await Self.git(["worktree", "remove", folder.path], in: source)
                 try await Self.git(
                     await addArguments(folder: folder, taskID: taskID, title: title, in: source), in: source)
             }
@@ -102,21 +104,50 @@
                 .split(separator: "\n").map(String.init).filter { $0.hasSuffix("-\(taskID.rawValue)") } ?? []
             if let local = refs.first(where: { $0.hasPrefix("refs/heads/") }) {
                 let branch = String(local.dropFirst("refs/heads/".count))
+                guard let holder = await checkout(of: local, in: source) else {
+                    return ["worktree", "add", folder.path, branch]
+                }
+                // Mina's own worktree deleted by hand would still hold the branch: only that one is unregistered, not
+                // `git worktree prune`, which would also drop the user's worktrees on a disk not mounted now.
+                if !FileManager.default.fileExists(atPath: holder.path), isInStorage(holder),
+                    (try? await Self.git(["worktree", "remove", holder.path], in: source)) != nil
+                {
+                    return ["worktree", "add", folder.path, branch]
+                }
                 // A branch is checked out in one worktree only: a session resumed in an older folder of the task gets
                 // its state, detached.
-                // A worktree folder deleted by hand would still count as checking the branch out.
-                _ = try? await Self.git(["worktree", "prune"], in: source)
-                let list = (try? await Self.git(["worktree", "list", "--porcelain"], in: source)) ?? ""
-                if list.contains("branch \(local)\n") || list.hasSuffix("branch \(local)") {
-                    return ["worktree", "add", "--detach", folder.path, branch]
-                }
-                return ["worktree", "add", folder.path, branch]
+                return ["worktree", "add", "--detach", folder.path, branch]
             }
             if let remote = refs.first {
                 let branch = String(remote.dropFirst("refs/remotes/origin/".count))
                 return ["worktree", "add", "-b", branch, folder.path, "origin/\(branch)"]
             }
             return ["worktree", "add", "-b", Self.branch(taskID: taskID, title: title), folder.path, "HEAD"]
+        }
+
+        /// Whether a folder lies in Mina's worktrees, also when git names it by its real path (`/private/var/…`).
+        private func isInStorage(_ folder: URL) -> Bool {
+            let storage = [worktrees.standardizedFileURL.path, Self.realPath(worktrees)].map { $0 + "/" }
+            return storage.contains { folder.standardizedFileURL.path.hasPrefix($0) }
+        }
+
+        private static func realPath(_ url: URL) -> String {
+            guard let resolved = realpath(url.path, nil) else { return url.path }
+            defer { free(resolved) }
+            return String(cString: resolved)
+        }
+
+        /// The worktree that has `ref` (`refs/heads/…`) checked out, if any.
+        private func checkout(of ref: String, in source: URL) async -> URL? {
+            let list = (try? await Self.git(["worktree", "list", "--porcelain"], in: source)) ?? ""
+            for block in list.components(separatedBy: "\n\n") {
+                let lines = block.split(separator: "\n").map(String.init)
+                guard lines.contains("branch \(ref)"),
+                    let path = lines.first(where: { $0.hasPrefix("worktree ") })?.dropFirst("worktree ".count)
+                else { continue }
+                return URL(filePath: String(path), directoryHint: .isDirectory)
+            }
+            return nil
         }
 
         /// Its folder's date tells the cleanup when a worktree was last used (`WorktreeCleaner`).
