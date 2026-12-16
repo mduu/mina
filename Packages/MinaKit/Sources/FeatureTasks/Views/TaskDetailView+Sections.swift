@@ -39,7 +39,7 @@ extension TaskDetailView {
                         set: { value in change { $0.body = Step.setting(value, line: step.line, in: $0.body) } }
                     )
                 ) {
-                    Text(step.text).strikethrough(step.isDone).foregroundStyle(
+                    Text(inlineMarkdown: step.text).strikethrough(step.isDone).foregroundStyle(
                         step.isDone ? .secondary : .primary)
                 }
                 .checkboxToggle()

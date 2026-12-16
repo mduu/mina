@@ -96,7 +96,7 @@ public struct MeetingNoteEditor: View {
                         get: { step.isDone },
                         set: { value in text = Step.setting(value, line: step.line, in: text) })
                 ) {
-                    Text(step.text).strikethrough(step.isDone)
+                    Text(inlineMarkdown: step.text).strikethrough(step.isDone)
                         .foregroundStyle(step.isDone ? palette.text2 : palette.text)
                 }
                 .checkboxToggle()
@@ -143,7 +143,7 @@ public enum MeetingPoints {
     MeetingNoteEditor(
         note: TaskItem(
             title: "Weekly sync", meeting: MeetingLink(event: "a", at: Date(), title: "Weekly sync", series: true),
-            body: "- [ ] Release plan\n- [ ] Hiring"),
+            body: "- [ ] **Release** plan\n- [ ] Hiring"),
         onChange: { _ in }, onFinish: {}
     )
     .frame(width: 360, height: 300)
