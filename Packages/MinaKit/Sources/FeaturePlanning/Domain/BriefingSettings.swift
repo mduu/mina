@@ -10,6 +10,8 @@ public enum BriefingSettings {
     public static let startEarlyKey = "briefing.startEarly"
     /// Whether it names what comes up in the next days when today has room (default on).
     public static let upcomingKey = "briefing.upcoming"
+    /// Whether the note from Claude is written again when today's meetings change (default on).
+    public static let rewriteOnMeetingChangeKey = "briefing.rewriteOnMeetingChange"
 
     /// `2026-12-15`: the day the band was hidden, so it comes back the next day.
     public static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {

@@ -3818,6 +3818,17 @@
         }
       }
     },
+    "Read the calendar again, with the latest changes from its servers (⌘R)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender neu lesen, mit den neusten Änderungen von seinen Servern (⌘R)"
+          }
+        }
+      }
+    },
     "Recorded by a session. Sessions of contexts with this topic can read it.": {
       "extractionState": "manual",
       "localizations": {
@@ -3836,6 +3847,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auf ein Dokument auf dem Host dieses Kontexts verweisen; es wird nie kopiert"
+          }
+        }
+      }
+    },
+    "Refresh Calendar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender aktualisieren"
           }
         }
       }

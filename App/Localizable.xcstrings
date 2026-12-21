@@ -825,13 +825,13 @@
         }
       }
     },
-    "A few sentences on what matters most, written by Claude Code on a Mac its context allows, shown in the briefing with the AI accent. It uses your Claude usage once a day.": {
+    "A few sentences on what matters most, written by Claude Code on a Mac its context allows, shown in the briefing with the AI accent. It uses your Claude usage once a day, and again each time today's meetings change, if that is on.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein paar Sätze zum Wichtigsten, geschrieben von Claude Code auf einem Mac, den sein Kontext erlaubt, und im Briefing mit dem KI-Akzent gezeigt. Braucht einmal am Tag etwas von deinem Claude-Kontingent."
+            "value": "Ein paar Sätze zum Wichtigsten, geschrieben von Claude Code auf einem Mac, den sein Kontext erlaubt, und im Briefing mit dem KI-Akzent gezeigt. Das braucht einmal am Tag Claude-Nutzung, und jedes Mal, wenn sich die heutigen Meetings ändern, falls das eingeschaltet ist."
           }
         }
       }
@@ -5788,6 +5788,17 @@
         }
       }
     },
+    "Read the calendar again, with the latest changes from its servers (⌘R)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender neu lesen, mit den neusten Änderungen von seinen Servern (⌘R)"
+          }
+        }
+      }
+    },
     "Recorded by a session. Sessions of contexts with this topic can read it.": {
       "extractionState": "manual",
       "localizations": {
@@ -5806,6 +5817,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auf ein Dokument auf dem Host dieses Kontexts verweisen; es wird nie kopiert"
+          }
+        }
+      }
+    },
+    "Refresh Calendar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender aktualisieren"
           }
         }
       }
@@ -8399,6 +8421,17 @@
         }
       }
     },
+    "When a meeting later today is added, moved, declined or cancelled, Claude writes the note again": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommt heute später ein Meeting dazu, wird es verschoben, abgelehnt oder abgesagt, schreibt Claude die Notiz neu"
+          }
+        }
+      }
+    },
     "When an agent learns something worth keeping, it proposes it here for you to accept.": {
       "extractionState": "manual",
       "localizations": {
@@ -8538,6 +8571,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notiz für dieses Meeting schreiben"
+          }
+        }
+      }
+    },
+    "Write it again when today's meetings change": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu schreiben, wenn sich die heutigen Meetings ändern"
           }
         }
       }

@@ -55,6 +55,15 @@ final class AppModel {
     @ObservationIgnored let scheduler: any NotificationScheduling
     @ObservationIgnored let meetingNoteWindow = MeetingNoteWindow()
     @ObservationIgnored var calendarTask: Task<Void, Never>?
+    /// Reading the calendar again by hand (*Refresh Calendar*): its button shows progress meanwhile.
+    var isRefreshingCalendar = false
+    /// Activation, wake and day change: each asks the calendar's servers for changes.
+    @ObservationIgnored var calendarTriggers: [Task<Void, Never>] = []
+    @ObservationIgnored var lastCalendarSourcesRefresh: Date?
+    /// The meetings were read once: later reads compare against them (the note from Claude).
+    @ObservationIgnored var calendarRead = false
+    /// The note from Claude, written again a little after today's meetings changed.
+    @ObservationIgnored var briefingRewriteTask: Task<Void, Never>?
     /// `--select-meeting=<external id>` (screenshots): selected once the calendar is read.
     @ObservationIgnored var pendingMeetingSelection: String?
     @ObservationIgnored var pendingUpdates: [ItemID: Task<Void, Never>] = [:]

@@ -10,6 +10,7 @@ struct BriefingSettingsView: View {
     @AppStorage(BriefingSettings.shownKey) private var shown = true
     @AppStorage(BriefingSettings.startEarlyKey) private var startEarly = true
     @AppStorage(BriefingSettings.upcomingKey) private var upcoming = true
+    @AppStorage(BriefingSettings.rewriteOnMeetingChangeKey) private var rewriteOnMeetingChange = true
     @State private var prompt = ""
     @Environment(\.minaPalette) private var palette
 
@@ -65,6 +66,10 @@ struct BriefingSettingsView: View {
                 } else {
                     LabeledContent("At", value: automation.schedule.summary)
                 }
+                Toggle("Write it again when today's meetings change", isOn: $rewriteOnMeetingChange)
+                    .help(
+                        "When a meeting later today is added, moved, declined or cancelled, Claude writes the note again"
+                    )
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Prompt").font(.caption).foregroundStyle(.secondary)
                     TextEditor(text: $prompt)
@@ -93,7 +98,8 @@ struct BriefingSettingsView: View {
             Text(
                 """
                 A few sentences on what matters most, written by Claude Code on a Mac its context allows, shown in \
-                the briefing with the AI accent. It uses your Claude usage once a day.
+                the briefing with the AI accent. It uses your Claude usage once a day, and again each time today's \
+                meetings change, if that is on.
                 """
             )
             .font(.caption).foregroundStyle(.secondary)

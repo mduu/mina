@@ -53,6 +53,15 @@ extension RootView {
             .labelStyle(.iconOnly)
             .buttonStyle(.bordered)
             .fixedSize()
+            Button {
+                model.syncCalendar()
+            } label: {
+                Label("Refresh Calendar", systemImage: "arrow.clockwise")
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.bordered)
+            .disabled(model.isRefreshingCalendar || model.calendarAccess != .granted)
+            .help("Read the calendar again, with the latest changes from its servers (⌘R)")
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)

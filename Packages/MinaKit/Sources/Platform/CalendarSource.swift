@@ -21,6 +21,9 @@ public protocol CalendarSource: Sendable {
     func events(from: Date, to: Date, calendarIDs: Set<String>) async -> [CalendarEvent]
     /// Yields whenever the calendar database changed (no polling); reconcile by reading again.
     func changes() -> AsyncStream<Void>
+    /// Asks the accounts (Exchange, Google, CalDAV …) to fetch changes from their servers; what arrives comes as a
+    /// change (`changes()`).
+    func refreshSources() async
 }
 
 /// The calendar through EventKit, with one long-lived `EKEventStore`.
@@ -54,6 +57,11 @@ public actor EventKitCalendarSource: CalendarSource {
         guard !calendars.isEmpty else { return [] }
         let predicate = store.predicateForEvents(withStart: from, end: to, calendars: calendars)
         return store.events(matching: predicate).compactMap(Self.event)
+    }
+
+    public func refreshSources() {
+        guard authorizationStatus() == .granted else { return }
+        store.refreshSourcesIfNecessary()
     }
 
     public nonisolated func changes() -> AsyncStream<Void> {
@@ -157,6 +165,7 @@ public final class FakeCalendarSource: CalendarSource {
         var calendars: [CalendarInfo]
         var events: [CalendarEvent]
         var continuations: [UUID: AsyncStream<Void>.Continuation] = [:]
+        var refreshes = 0
     }
 
     private let state: Mutex<State>
@@ -198,6 +207,11 @@ public final class FakeCalendarSource: CalendarSource {
         }
         return stream
     }
+
+    public func refreshSources() async { state.withLock { $0.refreshes += 1 } }
+
+    /// How often `refreshSources()` was called.
+    public var refreshCount: Int { state.withLock { $0.refreshes } }
 
     /// Replaces the contents and tells the observers.
     public func update(calendars: [CalendarInfo]? = nil, events: [CalendarEvent]? = nil) {

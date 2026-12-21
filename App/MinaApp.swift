@@ -36,6 +36,11 @@ struct MinaApp: App {
                 Button("New Quick Session in External Terminal") { model.startQuickSession(external: true) }
                     .keyboardShortcut("n", modifiers: [.command, .option, .shift])
             }
+            CommandGroup(after: .toolbar) {
+                Button("Refresh Calendar") { model.syncCalendar() }
+                    .keyboardShortcut("r", modifiers: .command)
+                    .disabled(model.calendarAccess != .granted)
+            }
             AboutCommands()
             UpdateCommands(model: updates)
         }

@@ -10,24 +10,42 @@ public struct MeetingTimelineView: View {
     let notes: Set<String>
     let now: Date
     let onOpenNote: (CalendarEvent) -> Void
+    let refresh: Refresh?
+
+    /// The button that reads the calendar again, with whether a read is under way.
+    public struct Refresh {
+        let isRefreshing: Bool
+        let action: () -> Void
+
+        public init(isRefreshing: Bool, action: @escaping () -> Void) {
+            self.isRefreshing = isRefreshing
+            self.action = action
+        }
+    }
 
     @Environment(\.minaPalette) private var palette
 
     /// - Parameter notes: ids (`CalendarEvent.id`) of the occurrences that have a note.
     public init(
         events: [CalendarEvent], calendarColors: [String: Color], notes: Set<String>, now: Date = Date(),
-        onOpenNote: @escaping (CalendarEvent) -> Void
+        refresh: Refresh? = nil, onOpenNote: @escaping (CalendarEvent) -> Void
     ) {
         self.events = events
         self.calendarColors = calendarColors
         self.notes = notes
         self.now = now
         self.onOpenNote = onOpenNote
+        self.refresh = refresh
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Meetings").font(.headline).padding(.bottom, 8)
+            HStack(spacing: 6) {
+                Text("Meetings").font(.headline)
+                Spacer(minLength: 0)
+                if let refresh { refreshButton(refresh) }
+            }
+            .padding(.bottom, 8)
             if events.isEmpty {
                 Text("No meetings today.").foregroundStyle(palette.text2).font(.callout)
             }
@@ -43,6 +61,24 @@ public struct MeetingTimelineView: View {
         }
         // Leading, full width: in a scroll view a narrow stack would sit centred.
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func refreshButton(_ refresh: Refresh) -> some View {
+        Button(action: refresh.action) {
+            Group {
+                if refresh.isRefreshing {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: "arrow.clockwise")
+                }
+            }
+            .frame(width: 22, height: 22)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.borderless)
+        .disabled(refresh.isRefreshing)
+        .help("Read the calendar again, with the latest changes from its servers (⌘R)")
+        .accessibilityLabel("Refresh Calendar")
     }
 
     private func row(_ event: CalendarEvent) -> some View {
@@ -104,7 +140,8 @@ public struct MeetingTimelineView: View {
                 externalID: "b", title: "Architecture review", start: start.addingTimeInterval(16_200),
                 end: start.addingTimeInterval(19_800), calendarID: "work"),
         ],
-        calendarColors: ["work": .orange], notes: ["a@\(Int(start.timeIntervalSince1970))"], onOpenNote: { _ in }
+        calendarColors: ["work": .orange], notes: ["a@\(Int(start.timeIntervalSince1970))"],
+        refresh: .init(isRefreshing: false, action: {}), onOpenNote: { _ in }
     )
     .padding()
     .frame(width: 300)

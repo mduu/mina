@@ -1,4 +1,6 @@
+import AppKit
 import FeatureLists
+import FeaturePlanning
 import Foundation
 import MinaCore
 import Platform
@@ -18,6 +20,7 @@ extension AppModel {
             guard let self else { return }
             for await _ in calendarSource.changes() { await self.refreshCalendar() }
         }
+        watchCalendarTriggers()
         (scheduler as? UserNotificationScheduler)?.onAction = { [weak self] action, taskID in
             self?.handleNotification(action, taskID: taskID)
         }
@@ -34,10 +37,89 @@ extension AppModel {
         calendars = await calendarSource.calendars()
         let start = Calendar.current.startOfDay(for: Date())
         let end = Calendar.current.date(byAdding: .day, value: 21, to: start) ?? start
+        let previous = events
         events = await calendarSource.events(from: start, to: end, calendarIDs: activeCalendarIDs)
             .sorted { $0.start < $1.start }
+        if calendarRead { meetingsRead(previous: previous) }
+        calendarRead = calendarAccess == .granted
         await refreshWeek()
         rescheduleNotifications()
+    }
+
+    /// *Refresh Calendar*: asks the calendar's servers for changes and reads the calendar again.
+    func syncCalendar() {
+        guard calendarAccess == .granted, !isRefreshingCalendar else { return }
+        isRefreshingCalendar = true
+        Task {
+            // Long enough to see that something happened, also when the read is instant.
+            async let shown: Void? = try? Task.sleep(for: .milliseconds(600))
+            await refreshCalendarSources(throttled: false)
+            _ = await shown
+            isRefreshingCalendar = false
+        }
+    }
+
+    /// Accounts such as Exchange fetch changes on their own schedule; asking them makes a deleted meeting go now.
+    /// What they fetch later arrives as a change of the calendar database.
+    func refreshCalendarSources(throttled: Bool) async {
+        guard calendarAccess == .granted else { return }
+        let now = Date()
+        if throttled, let last = lastCalendarSourcesRefresh, now.timeIntervalSince(last) < 60 { return }
+        lastCalendarSourcesRefresh = now
+        await calendarSource.refreshSources()
+        await refreshCalendar()
+    }
+
+    /// Events instead of polling: Mina becomes active, the Mac wakes, a new day begins.
+    private func watchCalendarTriggers() {
+        calendarTriggers.forEach { $0.cancel() }
+        let triggers = [
+            CalendarTrigger(center: .default, name: NSApplication.didBecomeActiveNotification, throttled: true),
+            CalendarTrigger(center: NSWorkspace.shared.notificationCenter, name: NSWorkspace.didWakeNotification),
+            CalendarTrigger(center: .default, name: .NSCalendarDayChanged),
+        ]
+        calendarTriggers = triggers.map { trigger in
+            Task { [weak self] in
+                for await _ in trigger.center.notifications(named: trigger.name) {
+                    await self?.refreshCalendarSources(throttled: trigger.throttled)
+                }
+            }
+        }
+    }
+
+    // MARK: The note from Claude after a calendar change
+
+    /// Today's meetings changed: the note from Claude is written again a little later, so that a few changes in a row
+    /// give one run.
+    private func meetingsRead(previous: [CalendarEvent]) {
+        guard BriefingNoteTrigger.meetingsChanged(from: previous, to: events, now: Date()) else { return }
+        briefingRewriteTask?.cancel()
+        briefingRewriteTask = Task { [weak self] in
+            try? await Task.sleep(for: BriefingNoteTrigger.delay)
+            guard !Task.isCancelled else { return }
+            self?.rewriteBriefingNoteIfDue()
+        }
+    }
+
+    private func rewriteBriefingNoteIfDue() {
+        guard let automation = briefingAutomation else { return }
+        // A run under way may have read the calendar before the change: try again after it.
+        if isRunning(automation.id) {
+            briefingRewriteTask = Task { [weak self] in
+                try? await Task.sleep(for: BriefingNoteTrigger.delay)
+                guard !Task.isCancelled else { return }
+                self?.rewriteBriefingNoteIfDue()
+            }
+            return
+        }
+        let enabled =
+            UserDefaults.standard.object(forKey: BriefingSettings.rewriteOnMeetingChangeKey) as? Bool ?? true
+        let written = briefingRun.map { $0.finished ?? $0.started }
+        guard
+            BriefingNoteTrigger.shouldRewrite(
+                enabled: enabled, automationEnabled: automation.enabled, noteWritten: written, now: Date())
+        else { return }
+        runAutomation(automation, byHand: false)
     }
 
     static func loadMyCalendarIDs() -> Set<String> {
@@ -195,4 +277,11 @@ extension AppModel {
             }
         }
     }
+}
+
+/// A system event after which Mina asks the calendar's servers for changes; `throttled`: at most once a minute.
+private struct CalendarTrigger {
+    let center: NotificationCenter
+    let name: Notification.Name
+    var throttled = false
 }
