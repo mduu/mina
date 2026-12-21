@@ -10,12 +10,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 TEAM_ID="UYT5K989XD"
-# The notary credentials are per Apple ID and team, not per app: Sylvra's profile works too (fallback below).
-PROFILE="${NOTARY_PROFILE:-mina-notary}"
-if ! xcrun notarytool history --keychain-profile "$PROFILE" >/dev/null 2>&1 \
-  && xcrun notarytool history --keychain-profile sylvra-notary >/dev/null 2>&1; then
-  PROFILE="sylvra-notary"
-fi
+# The notary credentials are per Apple ID and team, not per app: Sylvra's profile works too. Each profile is tried
+# when notarizing (not checked up front: a check that fails once, for example offline, picked the wrong one).
+PROFILES=("${NOTARY_PROFILE:-mina-notary}" sylvra-notary)
 OUT=".build/release"
 ARCHIVE="$OUT/Mina.xcarchive"
 
@@ -70,7 +67,21 @@ if [[ "${SKIP_NOTARIZE:-0}" == "1" ]]; then
   echo "⚠️  Not notarized (SKIP_NOTARIZE=1). On other Macs: right-click Mina → Open the first time."
 else
   echo "▸ Notarizing (a few minutes)…"
-  xcrun notarytool submit "$DMG" --keychain-profile "$PROFILE" --wait
+  NOTARIZED=0
+  for PROFILE in "${PROFILES[@]}"; do
+    LOG=$(xcrun notarytool submit "$DMG" --keychain-profile "$PROFILE" --wait 2>&1) || true
+    echo "$LOG"
+    if grep -q "No Keychain password item found" <<<"$LOG"; then
+      echo "▸ No notary profile $PROFILE, trying the next one…"
+      continue
+    fi
+    grep -q "status: Accepted" <<<"$LOG" && NOTARIZED=1
+    break
+  done
+  [[ "$NOTARIZED" == "1" ]] || {
+    echo "Notarization failed (profiles tried: ${PROFILES[*]})." >&2
+    exit 1
+  }
   xcrun stapler staple "$DMG"
   spctl --assess --type open --context context:primary-signature -v "$DMG"
 fi
