@@ -4,13 +4,29 @@
 #
 #   scripts/release.sh && scripts/publish.sh            # build, then publish
 #   scripts/publish.sh --draft                          # create a draft release to review on GitHub first
+#   scripts/publish.sh --notes <file>                   # what changed for users (Markdown), instead of the commits
 #
 # Download link for others: https://github.com/mduu/mina/releases/latest
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DRAFT=()
-[[ "${1:-}" == "--draft" ]] && DRAFT=(--draft)
+CHANGES=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --draft) DRAFT=(--draft) ;;
+    --notes)
+      CHANGES="${2:?--notes needs a file}"
+      shift
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      exit 1
+      ;;
+  esac
+  shift
+done
+[[ -z "$CHANGES" || -s "$CHANGES" ]] || { echo "$CHANGES is missing or empty." >&2; exit 1; }
 
 DMG=$(ls .build/release/Mina-*.dmg 2>/dev/null | head -1 || true)
 [[ -n "$DMG" ]] || { echo "No DMG in .build/release — run scripts/release.sh first." >&2; exit 1; }
@@ -40,7 +56,11 @@ trap 'rm -f "$NOTES"' EXIT
   echo "Download **Mina-$VERSION.dmg**, open it and drag Mina into Applications."
   echo "The AI features need [Claude Code](https://docs.claude.com/en/docs/claude-code)."
   echo
-  if [[ -n "$PREVIOUS" ]]; then
+  if [[ -n "$CHANGES" ]]; then
+    echo "## What's new${PREVIOUS:+ since $PREVIOUS}"
+    echo
+    cat "$CHANGES"
+  elif [[ -n "$PREVIOUS" ]]; then
     echo "## Changes since $PREVIOUS"
     echo
     git log --no-merges --format='- %s' "$RANGE" | grep -v -E '^- (Bump (version|build number)|README:)' || true
@@ -53,3 +73,7 @@ trap 'rm -f "$NOTES"' EXIT
 gh release create "$TAG" "$DMG" --target "$(git rev-parse HEAD)" --title "Mina $VERSION" --notes-file "$NOTES" \
   ${DRAFT[@]+"${DRAFT[@]}"}
 echo "✅ https://github.com/mduu/mina/releases/tag/$TAG"
+# The notes as GitHub stores them, to check them at once.
+echo
+echo "----- Release notes on GitHub -----"
+gh release view "$TAG" --json body --jq .body
