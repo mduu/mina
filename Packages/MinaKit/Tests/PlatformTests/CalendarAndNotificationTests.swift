@@ -160,3 +160,66 @@ struct FakeNotificationSchedulerTests {
         #expect(scheduler.calls.authorizationRequests == 1)
     }
 }
+
+/// Regression: the iPhone app crashed when a notification action launched it in the background, because the system's
+/// completion handler was called off the main thread.
+@MainActor
+struct NotificationResponseRouterTests {
+    final class Recorder: @unchecked Sendable {
+        var actions: [(NotificationAction, ItemID?)] = []
+        var completedOnMain: [Bool] = []
+    }
+
+    func receive(
+        _ router: NotificationResponseRouter, _ action: NotificationAction?, _ taskID: ItemID?, _ recorder: Recorder
+    ) async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            // From a background thread, as the system may call the delegate.
+            DispatchQueue.global().async {
+                router.receive(action, taskID: taskID) {
+                    recorder.completedOnMain.append(Thread.isMainThread)
+                    continuation.resume()
+                }
+            }
+        }
+    }
+
+    @Test func finishesEveryResponseOnTheMainThread() async {
+        let router = NotificationResponseRouter()
+        let recorder = Recorder()
+        router.handler = { action, taskID in recorder.actions.append((action, taskID)) }
+        let id = ItemID("7k3m9pqa")
+        await receive(router, .done, id, recorder)
+        await receive(router, nil, id, recorder)
+        #expect(recorder.completedOnMain == [true, true])
+        #expect(recorder.actions.map(\.0) == [.done])
+        #expect(recorder.actions.map(\.1) == [id])
+    }
+
+    @Test func keepsResponsesUntilThereIsAHandler() async {
+        let router = NotificationResponseRouter()
+        let recorder = Recorder()
+        await receive(router, .snooze, nil, recorder)
+        #expect(recorder.completedOnMain == [true])
+        #expect(recorder.actions.isEmpty)
+        router.handler = { action, taskID in recorder.actions.append((action, taskID)) }
+        await Task.yield()
+        for _ in 0..<10 where recorder.actions.isEmpty { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(recorder.actions.map(\.0) == [.snooze])
+        await receive(router, .open, nil, recorder)
+        #expect(recorder.actions.map(\.0) == [.snooze, .open])
+    }
+}
+
+struct NotificationDelegateTests {
+    /// The system finds the delegate methods by their Objective-C selectors: a signature that only nearly matches would
+    /// never be called.
+    @Test func implementsTheSelectorsTheSystemCalls() {
+        let didReceive = #selector(
+            UNUserNotificationCenterDelegate.userNotificationCenter(_:didReceive:withCompletionHandler:))
+        let willPresent = #selector(
+            UNUserNotificationCenterDelegate.userNotificationCenter(_:willPresent:withCompletionHandler:))
+        #expect(UserNotificationScheduler.instancesRespond(to: didReceive))
+        #expect(UserNotificationScheduler.instancesRespond(to: willPresent))
+    }
+}

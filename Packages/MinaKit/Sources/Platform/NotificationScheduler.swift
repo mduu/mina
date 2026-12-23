@@ -62,24 +62,13 @@ public final class UserNotificationScheduler: NSObject, NotificationScheduling, 
 
     private let center: UNUserNotificationCenter
     private let calendar: Calendar
-    private let handler = Mutex<(@MainActor @Sendable (NotificationAction, ItemID?) -> Void)?>(nil)
-    /// Responses that arrived before `onAction` was set (the app launched from a notification); handed over once it is.
-    private let early = Mutex<[(NotificationAction, ItemID?)]>([])
+    private let router = NotificationResponseRouter()
     private let logger = Logger(subsystem: "com.marcduerst.mina", category: "notifications")
 
     /// Called on the main actor when the user picks an action or opens a notification.
     public var onAction: (@MainActor @Sendable (_ action: NotificationAction, _ taskID: ItemID?) -> Void)? {
-        get { handler.withLock { $0 } }
-        set {
-            handler.withLock { $0 = newValue }
-            guard let newValue else { return }
-            let waiting = early.withLock { pending in
-                defer { pending = [] }
-                return pending
-            }
-            guard !waiting.isEmpty else { return }
-            Task { @MainActor in waiting.forEach { newValue($0.0, $0.1) } }
-        }
+        get { router.handler }
+        set { router.handler = newValue }
     }
 
     public func setActionHandler(_ handler: @escaping @MainActor @Sendable (NotificationAction, ItemID?) -> Void) {
@@ -192,22 +181,67 @@ public final class UserNotificationScheduler: NSObject, NotificationScheduling, 
 
     // MARK: UNUserNotificationCenterDelegate
 
+    // The completion-handler forms, not the `async` ones: an `async` delegate method calls the system's completion
+    // handler from the thread its task ends on, and UIKit ends the app when that is not the main thread (a response
+    // that launches the iPhone app in the background).
+
     public func userNotificationCenter(
-        _ center: UNUserNotificationCenter, willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping @Sendable (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .sound])
     }
 
-    public func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse)
-        async
-    {
-        guard let action = Self.action(for: response.actionIdentifier) else { return }
+    public func userNotificationCenter(
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping @Sendable () -> Void
+    ) {
         let taskID = (response.notification.request.content.userInfo[Self.taskIDKey] as? String).flatMap(ItemID.init)
-        guard let handler = onAction else {
-            early.withLock { $0.append((action, taskID)) }
-            return
+        router.receive(Self.action(for: response.actionIdentifier), taskID: taskID, completion: completionHandler)
+    }
+}
+
+/// Hands the user's responses to the action handler on the main actor, keeping those that arrive before there is one
+/// (the app launched from a notification), and finishes each response on the main thread.
+final class NotificationResponseRouter: Sendable {
+    typealias Handler = @MainActor @Sendable (NotificationAction, ItemID?) -> Void
+
+    private struct State {
+        var handler: Handler?
+        var early: [(NotificationAction, ItemID?)] = []
+    }
+
+    /// One lock for both: a response and a new handler at once must neither lose nor repeat the response.
+    private let state = Mutex(State())
+
+    var handler: Handler? {
+        get { state.withLock { $0.handler } }
+        set {
+            let waiting = state.withLock { state in
+                state.handler = newValue
+                guard newValue != nil else { return [(NotificationAction, ItemID?)]() }
+                defer { state.early = [] }
+                return state.early
+            }
+            guard let newValue, !waiting.isEmpty else { return }
+            Task { @MainActor in waiting.forEach { newValue($0.0, $0.1) } }
         }
-        await MainActor.run { handler(action, taskID) }
+    }
+
+    /// `action` nil: a response Mina has no action for (it still has to be finished).
+    func receive(
+        _ action: NotificationAction?, taskID: ItemID?, completion: @escaping @Sendable () -> Void
+    ) {
+        Task { @MainActor in
+            if let action {
+                let handler = state.withLock { state -> Handler? in
+                    if state.handler == nil { state.early.append((action, taskID)) }
+                    return state.handler
+                }
+                handler?(action, taskID)
+            }
+            completion()
+        }
     }
 }
 
