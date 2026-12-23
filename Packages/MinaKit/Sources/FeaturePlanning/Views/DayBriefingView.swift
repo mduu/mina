@@ -48,6 +48,12 @@ public struct DayBriefingView: View {
 
     private var showsAll: Bool { style == .full || isExpanded }
 
+    /// What to do first. The band sits on top of *Today*'s tasks, which list every other item already: it names only
+    /// the sessions waiting for an answer, with their question. The full briefing stands alone and names everything.
+    private var focus: [DayBriefing.Item] {
+        style == .band ? briefing.waiting : briefing.focus
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: style == .full ? 16 : 10) {
             header
@@ -57,7 +63,7 @@ public struct DayBriefingView: View {
                 AllDoneView(doneToday: briefing.doneToday, large: style == .full)
             }
             part(
-                nil, symbol: nil, items: showsAll ? briefing.focus : Array(briefing.focus.prefix(2)))
+                nil, symbol: nil, items: showsAll ? focus : Array(focus.prefix(2)))
             if showsAll {
                 part(String(localized: "Start early"), symbol: "hourglass", items: briefing.startEarly)
                 part(String(localized: "Coming up"), symbol: "calendar", items: briefing.upcoming)
@@ -82,7 +88,7 @@ public struct DayBriefingView: View {
     }
 
     private var hiddenCount: Int {
-        max(0, briefing.focus.count - 2) + briefing.startEarly.count + briefing.upcoming.count
+        max(0, focus.count - 2) + briefing.startEarly.count + briefing.upcoming.count
     }
 
     private var header: some View {

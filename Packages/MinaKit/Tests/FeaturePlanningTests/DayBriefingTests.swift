@@ -42,6 +42,18 @@ struct DayBriefingTests {
         #expect(briefing.greeting == .morning)
     }
 
+    /// Regression: the band above *Today* named the tasks due today, which the list below it shows too.
+    @Test func theBandNamesOnlyWaitingSessionsBesideTheTasks() {
+        let asking = TaskItem(title: "Cap retries", due: day(16))
+        let plain = TaskItem(title: "Water the plants", due: day(15))
+        var snapshot = snapshot([plain, asking])
+        snapshot.statuses[asking.id] = HostStatus(
+            taskID: asking.id, hostID: "mac", state: .needsYou, updated: date(15, 7), question: "Alert whom?")
+        let briefing = DayBriefingBuilder(snapshot: snapshot, events: [], freeMinutes: nil, rules: rules).build()
+        #expect(briefing.focus.map(\.title) == ["Cap retries", "Water the plants"])
+        #expect(briefing.waiting.map(\.title) == ["Cap retries"])
+    }
+
     @Test func bigTasksDueThisWeekAreToStartEarlyAndTheNextDaysComeUpWhenTheDayHasRoom() {
         let big = TaskItem(title: "Write the proposal", due: day(18), estimate: Effort(minutes: 240))
         let steps = TaskItem(title: "Move", due: day(20), body: "- [ ] Pack\n- [ ] Clean\n- [ ] Hand over\n")

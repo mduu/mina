@@ -64,6 +64,15 @@ public struct DayBriefing: Equatable, Sendable {
     /// Open tasks in the Inbox without a date: nothing plans them yet, they wait to be sorted.
     public var inboxToSort = 0
 
+    /// The sessions of `focus` that wait for an answer: what the band above *Today*'s tasks names, since the tasks
+    /// below it list the rest of `focus` already.
+    public var waiting: [Item] {
+        focus.filter {
+            if case .needsYou = $0.reason { return true }
+            return false
+        }
+    }
+
     /// Nothing open on *Today* and no session waiting for an answer.
     public var isAllDone: Bool { openCount == 0 && focus.isEmpty }
     public var isOverbooked: Bool { freeMinutes.map { planned.minutes > $0 } ?? false }
