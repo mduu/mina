@@ -11,11 +11,17 @@ public struct CommandScope: Sendable, Equatable {
     /// session can link itself to a task.
     public var agentSessionID: String?
     public var directory: String?
+    /// Whether the caller may read all of Mina (tasks, lists, contexts, knowledge, automations) and tick off any task.
+    /// Sessions Mina started for a task see only that task and its context; a caller that started without a task (a
+    /// session outside Mina, an automation without a task) is someone asking about Mina itself. Linking such a session
+    /// to a task later keeps it.
+    public var readsAll: Bool
 
     public init(
         taskID: ItemID?, hostID: String, automationID: ItemID? = nil, agentSessionID: String? = nil,
-        directory: String? = nil
+        directory: String? = nil, readsAll: Bool? = nil
     ) {
+        self.readsAll = readsAll ?? (taskID == nil)
         self.taskID = taskID
         self.hostID = hostID
         self.automationID = automationID
@@ -70,12 +76,12 @@ public struct CommandTable: Sendable {
         CommandDescriptor(
             name: "context_index",
             description:
-                "The index of this task's context: contexts, repositories, notes, knowledge topics with their page index, documents. Read this first; then read only what you need.",
+                "The index of this task's context: contexts, repositories, notes, knowledge topics with their page index, documents. Read this first; then read only what you need. A session without a task gets all contexts and topics.",
             inputSchema: Schema.object([:])),
         CommandDescriptor(
             name: "context_read",
             description:
-                "Read one item of the context: a context's notes (kind 'context', name), a knowledge page (kind 'page', topic, page) or memory entry (kind 'memory', topic, page).",
+                "Read one item of the context: a context's notes (kind 'context', name), a knowledge page (kind 'page', topic, page) or memory entry (kind 'memory', topic, page). A session without a task may read any context and topic.",
             inputSchema: Schema.object(
                 [
                     "kind": ("string", "context, page or memory"), "name": ("string", "Context name"),
@@ -88,11 +94,13 @@ public struct CommandTable: Sendable {
             inputSchema: Schema.object(["query": ("string", "Words to search for")], required: ["query"])),
         CommandDescriptor(
             name: "mina_overview",
-            description: "Mina's lists and contexts by name, to pick a list or context for task_start or task_add.",
+            description:
+                "Mina's lists (with their number of open tasks) and contexts by name, to pick a list or context for task_start or task_add; for a session without a task also the knowledge topics and automations.",
             inputSchema: Schema.object([:])),
         CommandDescriptor(
             name: "task_find",
-            description: "Find open tasks by words of their title; returns id, title and list.",
+            description:
+                "Find open tasks by words of their title; returns id, title, list and dates. A meeting note is marked as such: it is not a to-do, and the note of a past meeting needs nothing.",
             inputSchema: Schema.object(["query": ("string", "Words of the title")], required: ["query"])),
         CommandDescriptor(
             name: "session_link",
@@ -151,8 +159,46 @@ public struct CommandTable: Sendable {
         CommandDescriptor(
             name: "plan_read",
             description:
-                "The tasks of today or this week with their dates and estimates, plus the meetings of that period.",
-            inputSchema: Schema.object(["range": ("string", "today or week")])),
+                "The open tasks of today or this week (overdue ones included) with their dates and estimates, the tasks done in that period, and its meetings with their notes. Or any period: from a day, for some days. Meeting notes are not tasks: they show with their meeting.",
+            inputSchema: Schema.object(
+                [
+                    "range": ("string", "today or week"),
+                    "from": ("string", "First day, YYYY-MM-DD (instead of range)"),
+                    "days": ("string", "Number of days from 'from', 1 to 31"),
+                ])),
+        CommandDescriptor(
+            name: "task_read",
+            description:
+                "Read a task: its dates, list, contexts, meeting, notes and steps, and what its session proposed. Without task: this session's task. A session Mina started for a task reads only that task.",
+            inputSchema: Schema.object(["task": ("string", "Task id or words of its title")])),
+        CommandDescriptor(
+            name: "task_list",
+            description:
+                "List tasks, for a session without a task: by list, context or words of title and notes. state: open (to-dos, the default), notes (meeting notes), done or all.",
+            inputSchema: Schema.object(
+                [
+                    "list": ("string", "List name"), "context": ("string", "Context name"),
+                    "query": ("string", "Words of title or notes"), "state": ("string", "open, notes, done or all"),
+                    "limit": ("string", "Most tasks to return, default 50, at most 200"),
+                ])),
+        CommandDescriptor(
+            name: "task_done",
+            description:
+                "Tick a task off when the user says it is done (a recurring one moves to its next date), or reopen it with reopen true. Without task: this session's task. A session Mina started for a task may tick off only that task.",
+            inputSchema: Schema.object(
+                [
+                    "task": ("string", "Task id or words of its title"),
+                    "reopen": ("string", "true to reopen a done task"),
+                ])),
+        CommandDescriptor(
+            name: "automation_list",
+            description: "Mina's automations, for a session without a task: schedule, on or off, the last run.",
+            inputSchema: Schema.object([:])),
+        CommandDescriptor(
+            name: "automation_read",
+            description:
+                "Read an automation, for a session without a task: its prompt, schedule, contexts and the results of its last runs.",
+            inputSchema: Schema.object(["automation": ("string", "Automation id or title")], required: ["automation"])),
         CommandDescriptor(
             name: "automation_state_get",
             description: "Read this automation's saved state (for example the last message seen).",
@@ -188,7 +234,7 @@ public struct CommandTable: Sendable {
         "context_index": { table, _, scope in try await table.contextIndex(scope) },
         "context_read": { table, arguments, scope in try await table.contextRead(arguments, scope: scope) },
         "knowledge_search": { table, arguments, _ in try await table.knowledgeSearch(arguments) },
-        "mina_overview": { table, _, _ in await table.overview() },
+        "mina_overview": { table, _, scope in await table.overview(scope) },
         "task_find": { table, arguments, _ in try await table.taskFind(arguments) },
         "session_link": { table, arguments, scope in try await table.sessionLink(arguments, scope: scope).0 },
         "task_start": { table, arguments, scope in try await table.taskStart(arguments, scope: scope).0 },
@@ -201,6 +247,11 @@ public struct CommandTable: Sendable {
         "knowledge_propose": { table, arguments, scope in try await table.knowledgePropose(arguments, scope: scope) },
         "ask_user": { table, arguments, scope in try await table.askUser(arguments, scope: scope) },
         "plan_read": { table, arguments, _ in try await table.planRead(arguments) },
+        "task_read": { table, arguments, scope in try await table.taskRead(arguments, scope: scope) },
+        "task_list": { table, arguments, scope in try await table.taskList(arguments, scope: scope) },
+        "task_done": { table, arguments, scope in try await table.taskDone(arguments, scope: scope) },
+        "automation_list": { table, _, scope in try await table.automationList(scope) },
+        "automation_read": { table, arguments, scope in try await table.automationRead(arguments, scope: scope) },
         "automation_state_get": { table, _, scope in try await table.automationGet(scope) },
         "automation_state_set": { table, arguments, scope in try await table.automationSet(arguments, scope: scope) },
     ]

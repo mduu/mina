@@ -109,7 +109,11 @@ struct MCPServerHostTests {
 
         let unscoped = await fixture.host.register(scope: CommandScope(taskID: nil, hostID: "host"))
         _ = try await fixture.initialize(token: unscoped)
-        let refused = try await fixture.callTool("context_index", token: unscoped)
+        let all = try await fixture.callTool("context_index", token: unscoped)
+        #expect(!all.isError)
+        #expect(all.text.hasPrefix("All contexts of Mina:"))
+
+        let refused = try await fixture.callTool("task_list", token: scoped)
         #expect(refused.isError)
         #expect(refused.text.contains("Not allowed"))
     }

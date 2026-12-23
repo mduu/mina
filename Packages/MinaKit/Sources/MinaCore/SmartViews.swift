@@ -30,10 +30,16 @@ public struct PlanningRules: Sendable {
         calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
     }
 
+    /// An open task that is something to do: not done and not a meeting note (a note belongs to its meeting). The one
+    /// rule for the planning views and for what agents are told is open.
+    public func isToDo(_ task: TaskItem) -> Bool {
+        !task.isDone && task.meeting == nil
+    }
+
     /// Open tasks that started, are due today or are overdue.
     /// Meeting notes are not in it: they are reached through their meeting, not done on their own.
     public func isInToday(_ task: TaskItem) -> Bool {
-        guard !task.isDone, task.meeting == nil else { return false }
+        guard isToDo(task) else { return false }
         if let start = task.start, start.date(in: calendar) < endOfToday { return true }
         if let due = task.due, due.date(in: calendar) < endOfToday { return true }
         return false
@@ -62,7 +68,7 @@ public struct PlanningRules: Sendable {
 
     /// The section of *Scheduled* for an open task with a start or due date; nil for tasks without dates.
     public func bucket(_ task: TaskItem) -> Bucket? {
-        guard !task.isDone, task.meeting == nil, let date = planningDate(task) else { return nil }
+        guard isToDo(task), let date = planningDate(task) else { return nil }
         if isOverdue(task) { return .overdue }
         guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now) else { return .later }
         if date < thisWeek.end { return .thisWeek }

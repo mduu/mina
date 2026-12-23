@@ -14,11 +14,22 @@ extension CommandTable {
         return snapshot.effectiveContexts(of: task).compactMap { snapshot.context($0.id) }
     }
 
-    func contextIndex(_ scope: CommandScope) async throws -> String {
-        let task = try await scopedTask(scope)
+    /// The contexts a caller may read: those of its task, or all of them for a caller that reads all of Mina.
+    func readableContexts(_ scope: CommandScope) async throws -> (task: TaskItem?, contexts: [ContextItem]) {
         let snapshot = await store.current
-        let contexts = await contexts(of: task)
-        var lines = ["Task: \(task.title)"]
+        let task = scope.taskID.flatMap(snapshot.task)
+        if scope.readsAll {
+            guard let task else { return (nil, snapshot.contexts) }
+            return (task, await contexts(of: task))
+        }
+        let scoped = try await scopedTask(scope)
+        return (scoped, await contexts(of: scoped))
+    }
+
+    func contextIndex(_ scope: CommandScope) async throws -> String {
+        let snapshot = await store.current
+        let (task, contexts) = try await readableContexts(scope)
+        var lines = [task.map { "Task: \($0.title)" } ?? "All contexts of Mina:"]
         if contexts.isEmpty { lines.append("No contexts.") }
         for context in contexts {
             lines.append("\nContext \"\(context.name)\"")
@@ -36,22 +47,31 @@ extension CommandTable {
             }
             for document in context.documents { lines.append("Document: \(document)") }
         }
+        if scope.readsAll {
+            let shown = Set(contexts.flatMap(\.knowledge))
+            let others = snapshot.topics.filter { !shown.contains($0.id) }
+            if !others.isEmpty {
+                lines.append("\nKnowledge topics in no context above (read them with context_read too):")
+                lines += others.map { "- \($0.title): \($0.summary)" }
+            }
+        }
         return lines.joined(separator: "\n")
     }
 
     func contextRead(_ arguments: [String: JSONValue], scope: CommandScope) async throws -> String {
-        let task = try await scopedTask(scope)
         let snapshot = await store.current
-        let contexts = await contexts(of: task)
+        let contexts = scope.readsAll ? snapshot.contexts : try await readableContexts(scope).contexts
         switch arguments.text("kind") {
         case "context":
             guard let name = arguments.text("name") else { throw CommandError.missing("name") }
             guard let context = contexts.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) else {
-                throw CommandError.notInScope("context \(name)")
+                throw scope.readsAll
+                    ? CommandError.notFound("context \(name)") : CommandError.notInScope("context \(name)")
             }
             return context.body
         case "page", "memory":
-            return try readKnowledge(arguments, allowed: Set(contexts.flatMap(\.knowledge)), topics: snapshot.topics)
+            let allowed = scope.readsAll ? Set(snapshot.topics.map(\.id)) : Set(contexts.flatMap(\.knowledge))
+            return try readKnowledge(arguments, allowed: allowed, topics: snapshot.topics)
         default:
             throw CommandError.missing("kind (context, page or memory)")
         }
@@ -187,35 +207,6 @@ extension CommandTable {
             hostID: scope.hostID, taskID: task.id, key: "state", value: SessionState.needsYou.rawValue)
         await onAsk(task.id, question)
         return "Asked. The answer comes as your next prompt."
-    }
-
-    func planRead(_ arguments: [String: JSONValue]) async throws -> String {
-        let rules = PlanningRules()
-        let calendar = Calendar.current
-        let start = calendar.startOfDay(for: Date())
-        let week = arguments.text("range") == "week"
-        let end = calendar.date(byAdding: .day, value: week ? 7 : 1, to: start) ?? start
-        let tasks = await store.current.allTasks.filter { task in
-            guard !task.isDone else { return false }
-            if week { return rules.planningDate(task).map { $0 < end } ?? false }
-            return rules.isInToday(task)
-        }
-        var lines = tasks.map { task in
-            var parts = ["- \(task.title)"]
-            if let due = task.due { parts.append("due \(due.text())") }
-            if let estimate = task.estimate { parts.append("estimate \(estimate.text)") }
-            if rules.isOverdue(task) { parts.append("overdue") }
-            return parts.joined(separator: ", ")
-        }
-        let events = await meetings(start, end).filter(\.isBusy)
-        if !events.isEmpty {
-            lines.append("\nMeetings:")
-            lines += events.map {
-                "- \($0.start.formatted(date: week ? .abbreviated : .omitted, time: .shortened)) \($0.title)"
-            }
-        }
-        lines.append("\nPlanned: \(rules.plannedEffort(tasks).text)")
-        return lines.joined(separator: "\n")
     }
 
     func automationGet(_ scope: CommandScope) async throws -> String {

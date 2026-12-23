@@ -5,18 +5,30 @@ import MinaStore
 /// Commands for sessions started outside Mina (`mina mcp`): find what to work on, link the session to a task or
 /// start one for it, and get the task's prompt with its contexts (`specs/architecture.md` §6).
 extension CommandTable {
-    func overview() async -> String {
+    func overview(_ scope: CommandScope) async -> String {
         let snapshot = await store.current
-        var lines = ["Lists:", "- Inbox"]
+        let rules = PlanningRules()
+        func count(_ list: ListRef) -> String {
+            " — \(snapshot.tasks(in: list).filter(rules.isToDo).count) open"
+        }
+        var lines = ["Lists:", "- Inbox" + count(.inbox)]
         for list in snapshot.lists {
             let group = list.group.flatMap(snapshot.group).map { " (\($0.title))" } ?? ""
-            lines.append("- \(list.title)\(group)")
+            lines.append("- \(list.title)\(group)" + count(.list(list.id)))
         }
         lines.append("Contexts:")
         for context in snapshot.contexts {
             let first = context.body.split(whereSeparator: \.isNewline).first.map { " — \($0)" } ?? ""
             lines.append("- \(context.name)\(first)")
         }
+        guard scope.readsAll else { return lines.joined(separator: "\n") }
+        lines.append("Knowledge topics:")
+        lines += snapshot.topics.map { "- \($0.title): \($0.summary)" }
+        lines.append("Automations:")
+        lines += snapshot.automations.map { "- \($0.title)\($0.enabled ? "" : " (off)")" }
+        lines.append(
+            "This session may read all of Mina: task_list, task_read, context_read, plan_read, automation_list, "
+                + "automation_read.")
         return lines.joined(separator: "\n")
     }
 
@@ -25,8 +37,8 @@ extension CommandTable {
         let snapshot = await store.current
         let hits = Self.openTasks(matching: query, in: snapshot)
         guard !hits.isEmpty else { return "No open task matches “\(query)”." }
-        return hits.prefix(20).map { "\($0.id) · \($0.title) · \(listName(of: $0, in: snapshot))" }
-            .joined(separator: "\n")
+        let rules = PlanningRules()
+        return hits.prefix(20).map { Self.line($0, in: snapshot, rules: rules) }.joined(separator: "\n")
     }
 
     /// Links this session to an existing task; returns the text for the agent and the task.
@@ -107,10 +119,5 @@ extension CommandTable {
             throw CommandError.notFound("one context “\(name)” (mina_overview lists them)")
         }
         return context
-    }
-
-    private func listName(of task: TaskItem, in snapshot: Snapshot) -> String {
-        if case .list(let id) = snapshot.listRef(of: task.id), let list = snapshot.list(id) { return list.title }
-        return "Inbox"
     }
 }

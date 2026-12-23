@@ -125,11 +125,17 @@ An agent cannot change the knowledge directly through Mina. It sends a proposal,
 
 The app gives its sessions an MCP server on the loopback interface. Each session has its own token. For other sessions, `mina mcp` gives the same tools over stdio.
 
+A session that Mina starts for a task can read only that task, its contexts and their knowledge. It can tick off only that task. A session that started without a task can read all of Mina and tick off any task. Examples are a Claude Code session outside Mina with `mina mcp`, or an automation without a task. Thus you can ask such a session questions about your tasks, knowledge and automations.
+
+A meeting note is not a to-do. The tools show it with its meeting, and the note of a past meeting needs nothing.
+
 | Tools | Function |
 |---|---|
 | `context_index`, `context_read`, `knowledge_search` | Read the context and the knowledge. |
-| `mina_overview`, `task_find`, `plan_read` | Find lists, contexts and tasks, and read the plan of a day or a week. |
+| `mina_overview`, `task_find`, `task_read`, `task_list`, `plan_read` | Find and read lists, contexts and tasks, and read the plan of a period with its meetings and their notes. |
+| `automation_list`, `automation_read` | Read the automations and the results of their last runs. |
 | `task_add`, `task_start`, `session_link` | Add a task, or link a session to a task. |
+| `task_done` | Tick off a task that the user says is done, or reopen it. |
 | `task_note`, `task_estimate`, `task_link` | Propose notes, steps and an estimate, or link a pull request. |
 | `knowledge_propose` | Propose a page, a change or a memory entry. |
 | `ask_user` | Ask the user a question. |

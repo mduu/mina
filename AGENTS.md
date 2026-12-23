@@ -83,7 +83,7 @@ scripts/test.sh        # package tests (swift test) + app build
 scripts/lint.sh        # SwiftLint + swift format lint
 scripts/format.sh      # swift format (in place)
 scripts/screenshot.sh  # build, launch Mina and capture its window (docs/screenshots/<name>.png)
-scripts/demo-data.py   # write a made-up container for screenshots (--data-root=<dir> --demo-calendar [--appearance=dark])
+scripts/demo-data.py <dir>  # write a made-up container for screenshots (deletes <dir> first); then run Mina with --data-root=<dir> --demo-calendar [--appearance=dark]
 scripts/frame-ios.py   # put iPhone simulator screenshots into a drawn iPhone frame, side by side
 scripts/testflight.sh  # archive the iOS app and upload it to App Store Connect for TestFlight (new build number first)
 ```

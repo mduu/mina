@@ -51,7 +51,8 @@ struct CommandTableTests {
             scope: scope)
         #expect(page.contains("Signals: freshness."))
         await #expect(throws: CommandError.self) {
-            _ = try await table.call("context_index", arguments: [:], scope: CommandScope(taskID: nil, hostID: "h1"))
+            _ = try await table.call(
+                "context_index", arguments: [:], scope: CommandScope(taskID: nil, hostID: "h1", readsAll: false))
         }
     }
 
