@@ -168,7 +168,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var model: AppModel?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
-        MainActor.assumeIsolated { AppearanceSetting.apply(.stored) }
+        MainActor.assumeIsolated {
+            AppearanceSetting.apply(.stored)
+            TitleBarDoubleClick.install()
+        }
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
